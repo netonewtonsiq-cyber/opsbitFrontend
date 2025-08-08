@@ -1,0 +1,301 @@
+# Cursor Rules
+
+## Project Overview
+
+This is a Next.js 14+ application using TypeScript, App Router, and modern React patterns.
+
+## Folder Structure & Organization
+
+### Root Level
+
+```
+├── public/           # Static assets (images, icons, manifests)
+├── src/             # Source code
+├── components.json  # shadcn/ui configuration
+├── next.config.ts   # Next.js configuration
+├── package.json     # Dependencies and scripts
+├── tsconfig.json    # TypeScript configuration
+└── .cursorrules     # This file
+```
+
+### Source Directory Structure
+
+```
+src/
+├── api/             # API layer - HTTP client functions
+├── app/             # Next.js App Router pages and layouts
+├── components/      # Reusable React components
+├── constants/       # Application constants
+├── hooks/           # Custom React hooks
+├── lib/             # Utility libraries and configurations
+├── store/           # State management (stores)
+└── types/           # TypeScript type definitions
+```
+
+## File Naming Conventions
+
+### General Rules
+
+- Use kebab-case for directories: `company-select`, `bottom-sheets`
+- Use PascalCase for React components folder: `LoginForm/index.tsx`, `UserModal/index.tsx`
+- Use camelCase for utility files: `utils.ts`, `authStore.ts`
+- Use lowercase for configuration files: `globals.css`, `layout.tsx`
+
+### Component Files
+
+- Component files should use PascalCase: `AuthContainer/index.tsx`
+- Component from ui files should use PascalCase: `compoments/ui/AuthContainer.tsx`
+- Component directories should use PascalCase: `UserModal/index.tsx`
+- Always include `index.tsx` in component directories for clean imports
+
+### API Files
+
+- API files should use PascalCase for entity names: `Companies/index.ts`
+- Group related API functions in directories by domain
+
+### Store Files
+
+- Store files should use camelCase with "Store" suffix: `authStore.ts`, `usersStore.ts`
+- Admin stores should be in `admin/` subdirectory
+
+## Directory Organization Rules
+
+### `/src/api/` - API Layer
+
+```
+api/
+├── admin/           # Admin-specific API calls
+│   ├── Companies/
+│   ├── CompaniesUnities/
+│   └── Users/
+├── Auth/            # Authentication API
+├── documents/       # Document-related APIs
+│   ├── Externals/
+│   ├── Internals/
+│   ├── Licenses/
+│   └── Registers/
+└── User/            # User-related APIs
+```
+
+**Rules:**
+
+- Each API module should have an `index.ts` file exporting all functions
+- Use descriptive function names: `getUserProfile`, `createCompany`
+- Group related endpoints in the same directory
+
+### `/src/app/` - Next.js App Router
+
+```
+app/
+├── cadastro-geral/  # General registration pages
+├── documentos/      # Document management pages
+├── home/            # Dashboard/home page
+├── login/           # Authentication pages
+├── recuperar-senha/ # Password recovery
+├── layout.tsx       # Root layout
+├── page.tsx         # Root page
+└── globals.css      # Global styles
+```
+
+**Rules:**
+
+- Use Portuguese for page routes (business requirement)
+- Each page should have a `page.tsx` file
+- Shared components for a page should be in `components/` subdirectory
+- Page-specific types should be in `types.ts` file within the page directory
+
+### `/src/components/` - Reusable Components
+
+```
+components/
+├── bottomshets/     # Bottom sheet components
+├── buttons/         # Button components
+├── forms/           # Form components
+├── layout/          # Layout-related components
+├── modals/          # Modal components
+├── providers/       # React context providers
+├── tables/          # Table components
+└── ui/              # shadcn/ui components
+```
+
+**Rules:**
+
+- Each component directory should have an `index.tsx` file
+- Large components should be broken into subdirectories with related components
+- Use composition over inheritance
+- Keep components focused on single responsibility
+
+### `/src/store/` - State Management
+
+```
+store/
+├── admin/           # Admin-specific stores
+├── documents/       # Document-related stores
+├── authStore.ts     # Authentication state
+├── userStore.ts     # User-specific state
+└── index.ts         # Store exports and integration
+```
+
+**Rules:**
+
+- Use consistent naming: `[entity]Store.ts`
+- Each store should handle one domain/entity
+- Export store hooks for easy consumption
+
+### `/src/types/` - TypeScript Definitions
+
+```
+types/
+├── Company/
+├── CompanyUnity/
+├── DocumentExternal/
+├── DocumentInternal/
+├── DocumentLicense/
+├── DocumentRegister/
+└── User/
+```
+
+**Rules:**
+
+- Each entity should have its own directory
+- Use PascalCase for type names
+- Export types from `index.ts` in each directory
+- Keep types close to their usage domain
+
+## Import/Export Patterns
+
+### Import Order
+
+1. React and Next.js imports
+2. Third-party library imports
+3. Internal API imports
+4. Component imports
+5. Hook imports
+6. Type imports
+7. Utility imports
+
+```typescript
+import React from 'react';
+import { NextPage } from 'next';
+import { Button } from '@/components/ui/button';
+import { useUser } from '@/hooks/useUser';
+import { User } from '@/types/User';
+import { formatDate } from '@/lib/utils';
+```
+
+### Export Patterns
+
+- Use named exports for utilities and hooks
+- Use default exports for React components
+- Always re-export from `index.ts` files for clean imports
+
+## Component Architecture
+
+### Component Structure
+
+```typescript
+// Component props interface
+interface ComponentProps {
+  // props definition
+}
+
+// Main component
+export default function Component({ prop1, prop2 }: ComponentProps) {
+  // hooks
+  // state
+  // effects
+  // handlers
+  // render
+}
+```
+
+### Modal Components
+
+- All modals should be in `/src/components/modals/`
+- Use consistent naming: `[Entity]Modal`
+- Include proper TypeScript interfaces for props
+
+### Table Components
+
+- All tables should be in `/src/components/tables/`
+- Include resume cards for data summary when applicable
+- Use consistent naming: `[Entity]Table`
+
+## Styling Guidelines
+
+### CSS Organization
+
+- Global styles in `app/globals.css`
+- Use Tailwind CSS for component styling
+- Component-specific styles should be inline with Tailwind classes
+
+### UI Components
+
+- Use shadcn/ui components from `/src/components/ui/`
+- Extend base components rather than creating new ones
+- Maintain consistent design system
+
+## API Integration
+
+### SWR Pattern
+
+- Use SWR for data fetching
+- Configure SWR provider in `/src/components/providers/SWRProvider.tsx`
+- Keep API keys and configuration in `/src/lib/swr.ts`
+
+### Error Handling
+
+- Implement consistent error boundaries
+- Use proper TypeScript error types
+- Handle loading and error states in components
+
+## Best Practices
+
+### General
+
+- Use TypeScript strictly - no `any` types
+- Implement proper error handling
+- Follow React best practices (hooks rules, etc.)
+- Use semantic HTML elements
+- Ensure accessibility compliance
+
+### Performance
+
+- Use React.memo for expensive components
+- Implement proper code splitting
+- Optimize images and assets
+- Use proper caching strategies
+
+### Security
+
+- Validate all user inputs
+- Implement proper authentication checks
+- Use environment variables for sensitive data
+- Follow OWASP security guidelines
+
+## Development Workflow
+
+### File Creation
+
+1. Create component directory with PascalCase name
+2. Add `index.tsx` file with component implementation
+3. Add TypeScript interfaces in appropriate `/src/types/` directory
+4. Update store if state management is needed
+5. Add API functions if backend integration is required
+
+### Code Review Checklist
+
+- [ ] Follows naming conventions
+- [ ] Proper TypeScript types
+- [ ] Consistent import/export patterns
+- [ ] Error handling implemented
+- [ ] Accessible markup
+- [ ] Performance considerations
+- [ ] Proper file organization
+
+## Notes
+
+- This project uses Portuguese for user-facing content and routes
+- Backend API integration should go through the `/src/api/` layer
+- State management uses custom stores pattern
+- UI components are based on shadcn/ui library
