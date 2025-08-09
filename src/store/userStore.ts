@@ -1,34 +1,25 @@
 import UserAPI from '@/api/User';
+import { IUser } from '@/types/User';
+import { toast } from 'sonner';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-
-export interface UserProfile {
-  _id: string;
-  name: string;
-  email: string;
-  password?: string;
-  type?: string;
-  avatar?: string;
-  isActive?: boolean;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
 interface UserState {
   // User data (now primarily from SWR cache, but kept for fallback)
-  user: UserProfile | null;
+  user: IUser | null;
   isLoading: boolean;
   error: string | null;
 
   // Actions
-  setProfile: (user: UserProfile) => void;
-  updateProfile: (updates: Partial<UserProfile>) => Promise<void>;
+  setUser: (user: IUser) => void;
+  updateUser: (updates: Partial<IUser>) => Promise<boolean>;
   getMe: () => Promise<void>;
+  deleteAccount: () => Promise<boolean>;
+  firstAccess: () => Promise<boolean>;
   clearUser: () => void;
   clearError: () => void;
 
   // SWR integration helpers
-  syncFromAPI: (user: UserProfile) => void;
+  syncFromAPI: (user: IUser) => void;
 }
 
 export const useUserStore = create<UserState>()(
@@ -38,45 +29,44 @@ export const useUserStore = create<UserState>()(
       isLoading: false,
       error: null,
 
-      setProfile: (user) => {
+      setUser: (user) => {
         set({ user, error: null });
       },
 
-      updateProfile: async (updates) => {
+      updateUser: async (updates) => {
         set({ isLoading: true, error: null });
 
         try {
-          const currentProfile = get().user;
-          if (!currentProfile) {
+          const currentUser = get().user;
+          if (!currentUser) {
             throw new Error('No user to update');
           }
 
           // Use the UserAPI for actual updates
           await UserAPI.update({
-            _id: currentProfile._id,
+            _id: currentUser._id as string,
             ...updates,
           });
 
-          const updatedProfile = {
-            ...currentProfile,
+          const updatedUser = {
+            ...currentUser,
             ...updates,
-            updatedAt: new Date().toISOString(),
+            updatedAt: new Date(),
           };
 
           set({
-            user: updatedProfile,
+            user: updatedUser,
             isLoading: false,
             error: null,
           });
-
-          console.log('Profile updated successfully:', updatedProfile);
+          return true;
         } catch (error) {
-          console.error('Profile update error:', error);
           set({
             error: 'Erro ao atualizar perfil. Tente novamente.',
             isLoading: false,
           });
-          throw error;
+          toast.error(error?.data?.message || 'Erro ao atualizar perfil. Tente novamente.');
+          return false;
         }
       },
 
@@ -101,6 +91,32 @@ export const useUserStore = create<UserState>()(
             isLoading: false,
           });
           throw error;
+        }
+      },
+
+      deleteAccount: async () => {
+        set({ isLoading: true, error: null });
+        try {
+          await UserAPI.deleteAccount();
+          set({ isLoading: false });
+          return true;
+        } catch (error) {
+          set({ isLoading: false });
+          toast.error(error?.data?.message || 'Erro ao deletar conta. Tente novamente.');
+          return false;
+        }
+      },
+
+      firstAccess: async () => {
+        set({ isLoading: true, error: null });
+        try {
+          await UserAPI.firstAccess();
+          set({ isLoading: false });
+          return true;
+        } catch (error) {
+          set({ isLoading: false });
+          toast.error(error?.data?.message || 'Erro ao realizar primeiro acesso. Tente novamente.');
+          return false;
         }
       },
 

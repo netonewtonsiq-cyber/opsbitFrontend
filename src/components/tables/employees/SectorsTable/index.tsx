@@ -36,7 +36,7 @@ import ConfirmDeleteModal from '@/components/modals/ConfirmDeleteModal';
 import SectorModal from '@/components/modals/employees/SectorModal';
 import Pagination from '@/components/ui/pagination';
 import { useSectorsStore } from '@/store/employees/sectors.store';
-import { ISector } from '@/types/Sector';
+import { ISector } from '@/types/UserIntegrations';
 import { toast } from 'sonner';
 import ResumeCards from './components/ResumeCards';
 

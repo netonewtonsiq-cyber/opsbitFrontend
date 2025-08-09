@@ -1,126 +1,83 @@
 'use client';
 
-import type { Integration } from '@/app/integracoes/types';
 import IntegrationCard from '@/components/cards/integration-card';
+import ConfirmDeleteModal from '@/components/modals/ConfirmDeleteModal';
+import EditIntegrationModal from '@/components/modals/EditIntegrationModal';
 import IntegrationModal from '@/components/modals/IntegrationModal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useIntegrationTypesStore } from '@/store/integrationTypes.store';
+import { useUserIntegrationsStore } from '@/store/userIntegrations.store';
+import { UserIntegrationsStatusEnum } from '@/types/UserIntegrations';
 import { Plus, Search } from 'lucide-react';
 import * as React from 'react';
-
-const MOCK_INTEGRATIONS: Integration[] = [
-  {
-    id: 'lnm',
-    name: 'LNMarkets API',
-    provider: 'LNMarkets',
-    status: 'pending',
-    updatedAt: '27/01/2025, 07:30',
-    description: 'Lightning Network derivatives trading platform',
-    apiKey: 'lnm_live_2vbld8x9p0q1',
-    scopes: ['read', 'trade'],
-  },
-  {
-    id: 'binance-spot',
-    name: 'Binance Spot',
-    provider: 'Binance',
-    status: 'connected',
-    updatedAt: '27/01/2025, 08:45',
-    description: 'Spot trading on Binance exchange',
-    apiKey: 'bin_spot_ka91n29s8d1',
-    scopes: ['read', 'trade', 'withdraw'],
-  },
-  {
-    id: 'tradingview',
-    name: 'TradingView Signals',
-    provider: 'TradingView',
-    status: 'connected',
-    updatedAt: '27/01/2025, 08:50',
-    description: 'Automated trading signals from TradingView',
-    scopes: ['read'],
-  },
-  {
-    id: 'telegram',
-    name: 'Telegram Notifications',
-    provider: 'Telegram',
-    status: 'error',
-    updatedAt: '26/01/2025, 05:20',
-    description: 'Real-time trading notifications via Telegram',
-    scopes: ['send_messages'],
-  },
-];
 
 export default function IntegracoesScreen() {
   const [query, setQuery] = React.useState('');
   const [status, setStatus] = React.useState<string>('all');
   const [openModal, setOpenModal] = React.useState(false);
-  const [items, setItems] = React.useState<Integration[]>(MOCK_INTEGRATIONS);
+  const [editing, setEditing] = React.useState<{ open: boolean; id?: string }>(() => ({ open: false }));
+  const [deleting, setDeleting] = React.useState<{ open: boolean; id?: string }>(() => ({ open: false }));
+
+  const { get: getIntegrationTypes, integrationTypes, isLoading: isLoadingTypes } = useIntegrationTypesStore();
+  const { get: getUserIntegrations, userIntegrations, isLoading: isLoadingUser } = useUserIntegrationsStore();
+
+  // Map userIntegrations to IntegrationCard props
+  const cards = React.useMemo(() => {
+    return userIntegrations.map((ui) => {
+      const type = integrationTypes.find((t) => t._id === ui.integrationId);
+      const mappedStatus: 'connected' | 'pending' | 'error' =
+        ui.status === UserIntegrationsStatusEnum.ACTIVE
+          ? 'connected'
+          : ui.status === UserIntegrationsStatusEnum.PENDING
+          ? 'pending'
+          : 'error';
+      return {
+        id: ui._id || `${ui.integrationId}`,
+        name: ui.integrationData?.name || type?.name || 'Integração',
+        provider: type?.slug || type?.name || '—',
+        description: type?.description,
+        status: mappedStatus,
+        updatedAt: ui.updatedAt ? new Date(ui.updatedAt).toLocaleString('pt-BR') : undefined,
+        scopes: [],
+      };
+    });
+  }, [userIntegrations, integrationTypes]);
 
   const filtered = React.useMemo(() => {
     const q = query.trim().toLowerCase();
-    return items.filter((it) => {
+    return cards.filter((it) => {
       const matchesQuery = q
         ? [it.name, it.provider, it.description ?? '', it.scopes?.join(' ') ?? ''].join(' ').toLowerCase().includes(q)
         : true;
       const matchesStatus = status === 'all' ? true : it.status === status;
       return matchesQuery && matchesStatus;
     });
-  }, [query, status, items]);
+  }, [query, status, cards]);
 
-  const modalOptions = React.useMemo(
-    () => [
-      {
-        id: 'lnm',
-        name: 'LNMarkets API',
-        provider: 'LNMarkets',
-        description: 'Lightning Network derivatives trading platform',
-        requiresApiKey: true,
-        scopes: ['read', 'trade'],
-      },
-      {
-        id: 'binance-spot',
-        name: 'Binance Spot',
-        provider: 'Binance',
-        description: 'Spot trading on Binance exchange',
-        requiresApiKey: true,
-        scopes: ['read', 'trade', 'withdraw'],
-      },
-      {
-        id: 'tradingview',
-        name: 'TradingView Signals',
-        provider: 'TradingView',
-        description: 'Automated trading signals from TradingView',
-        requiresApiKey: false,
-        scopes: ['read'],
-      },
-      {
-        id: 'telegram',
-        name: 'Telegram Notifications',
-        provider: 'Telegram',
-        description: 'Real-time trading notifications via Telegram',
-        requiresApiKey: true,
-        scopes: ['send_messages'],
-      },
-    ],
-    [],
-  );
+  const editingIntegration = React.useMemo(() => {
+    if (!editing.open || !editing.id) return null;
+    return userIntegrations.find((ui) => ui._id === editing.id) || null;
+  }, [editing, userIntegrations]);
 
-  const handleCreateIntegration = async ({ optionId, apiKey }: { optionId: string; apiKey?: string }) => {
-    const opt = modalOptions.find((o) => o.id === optionId);
-    if (!opt) return;
-    const newItem: Integration = {
-      id: `${optionId}-${Date.now()}`,
-      name: opt.name,
-      provider: opt.provider,
-      description: opt.description,
-      scopes: opt.scopes,
-      status: 'connected',
-      updatedAt: new Date().toLocaleString('pt-BR'),
-      apiKey,
-    };
-    setItems((prev) => [newItem, ...prev]);
-  };
+  const deletingIntegration = React.useMemo(() => {
+    if (!deleting.open || !deleting.id) return null;
+    return userIntegrations.find((ui) => ui._id === deleting.id) || null;
+  }, [deleting, userIntegrations]);
+
+  React.useEffect(() => {
+    getUserIntegrations();
+  }, [getUserIntegrations]);
+
+  React.useEffect(() => {
+    // Ensure we have integration types to enrich cards
+    if (integrationTypes.length === 0) {
+      getIntegrationTypes();
+    }
+  }, [integrationTypes.length, getIntegrationTypes]);
 
   return (
     <div className="flex flex-col gap-4 p-6">
@@ -173,16 +130,61 @@ export default function IntegracoesScreen() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {filtered.map((intg) => (
-          <IntegrationCard key={intg.id} {...intg} />
-        ))}
+        {isLoadingUser || (integrationTypes.length === 0 && isLoadingTypes)
+          ? Array.from({ length: 6 }).map((_, idx) => (
+              <div key={`skeleton-${idx}`} className="rounded-lg border p-4">
+                <div className="grid grid-cols-[auto_1fr_auto] gap-3 items-start">
+                  <Skeleton className="h-6 w-6 rounded-md" />
+                  <div className="flex flex-col gap-2">
+                    <Skeleton className="h-4 w-1/2" />
+                    <Skeleton className="h-3 w-1/3" />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Skeleton className="h-8 w-8 rounded-md" />
+                    <Skeleton className="h-8 w-8 rounded-md" />
+                  </div>
+                </div>
+                <div className="space-y-3 mt-4">
+                  <div className="flex items-center gap-2">
+                    <Skeleton className="h-4 w-20" />
+                    <Skeleton className="h-4 w-16 ml-auto" />
+                  </div>
+                  <Skeleton className="h-10 w-full" />
+                </div>
+              </div>
+            ))
+          : filtered.map((intg) => (
+              <IntegrationCard
+                key={intg.id}
+                {...intg}
+                onEdit={(id) => setEditing({ open: true, id })}
+                onDelete={(id) => setDeleting({ open: true, id })}
+              />
+            ))}
       </div>
 
-      <IntegrationModal
-        open={openModal}
-        onOpenChange={setOpenModal}
-        options={modalOptions}
-        onSubmit={handleCreateIntegration}
+      <IntegrationModal open={openModal} onOpenChange={setOpenModal} />
+      <EditIntegrationModal
+        open={editing.open}
+        onOpenChange={(open) => setEditing((prev) => ({ ...prev, open }))}
+        userIntegration={editingIntegration}
+      />
+
+      <ConfirmDeleteModal
+        show={deleting.open}
+        onClose={() => setDeleting({ open: false })}
+        onConfirm={async () => {
+          if (!deleting.id) return;
+          // Call delete action and close modal
+          const ok = await useUserIntegrationsStore.getState().remove(deleting.id);
+          if (ok) setDeleting({ open: false });
+        }}
+        title="Excluir integração"
+        description={
+          deletingIntegration?.integrationData?.name
+            ? `Tem certeza que deseja excluir a integração "${deletingIntegration.integrationData.name}"?`
+            : 'Tem certeza que deseja excluir esta integração?'
+        }
       />
     </div>
   );

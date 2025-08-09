@@ -1,6 +1,5 @@
 'use client';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -10,11 +9,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { useIntegrationTypesStore, useUserIntegrationsStore } from '@/store';
+import { IIntegrationTypes, IntegrationTypesEnum } from '@/types/IntegrationTypes';
+import { IUserIntegrationsLNMarkets } from '@/types/UserIntegrations';
 import { ArrowLeft, CheckCircle2, PlugZap } from 'lucide-react';
 import * as React from 'react';
+import { toast } from 'sonner';
 
 export interface IntegrationOption {
   id: string;
@@ -28,47 +30,72 @@ export interface IntegrationOption {
 export interface IntegrationModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  options: IntegrationOption[];
-  onSubmit: (payload: { optionId: string; apiKey?: string }) => Promise<void> | void;
 }
 
-export default function IntegrationModal({ open, onOpenChange, options, onSubmit }: IntegrationModalProps) {
+const LnmarketsForm = React.lazy(() => import('./components/lnmarkets'));
+
+// Future mapping: integration type -> form component
+
+export default function IntegrationModal({ open, onOpenChange }: IntegrationModalProps) {
   const [step, setStep] = React.useState<1 | 2>(1);
-  const [selected, setSelected] = React.useState<string>('');
-  const [apiKey, setApiKey] = React.useState<string>('');
+  const [selectedIntegrationType, setSelectedIntegrationType] = React.useState<IIntegrationTypes | null>(null);
+  const [integrationData, setIntegrationData] = React.useState<IUserIntegrationsLNMarkets | object>({});
+  const [isFormValid, setIsFormValid] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
-  const selectedOption = React.useMemo(() => options.find((o) => o.id === selected), [options, selected]);
+  const { integrationTypes } = useIntegrationTypesStore();
+  const { create } = useUserIntegrationsStore();
 
   React.useEffect(() => {
     if (!open) {
       setStep(1);
-      setSelected('');
-      setApiKey('');
+      setSelectedIntegrationType(null);
+      setIntegrationData({});
       setIsSubmitting(false);
     }
   }, [open]);
 
+  const handleFormChange = React.useCallback((data: IUserIntegrationsLNMarkets, valid: boolean) => {
+    setIntegrationData(data);
+    setIsFormValid(valid);
+  }, []);
+
   const canContinue = React.useMemo(() => {
-    if (step === 1) return Boolean(selected);
+    if (step === 1) return Boolean(selectedIntegrationType);
     if (step === 2) {
-      if (!selectedOption) return false;
-      if (selectedOption.requiresApiKey === false) return true;
-      return apiKey.trim().length > 0;
+      if (!selectedIntegrationType) return false;
+      return isFormValid && Object.keys(integrationData).length > 0;
     }
     return false;
-  }, [step, selected, selectedOption, apiKey]);
+  }, [step, selectedIntegrationType, integrationData, isFormValid]);
 
   const handleContinue = async () => {
     if (step === 1) {
       setStep(2);
       return;
     }
-    if (!selectedOption) return;
+    if (!selectedIntegrationType) return;
+    handleSubmit({ integrationData: integrationData as IUserIntegrationsLNMarkets });
+  };
+
+  const handleSubmit = async ({ integrationData }: { integrationData: IUserIntegrationsLNMarkets }) => {
+    if (!selectedIntegrationType) return toast.error('Selecione um tipo de integração.');
+
+    if (!integrationData) return toast.error('Informe os dados da integração.');
+
     try {
       setIsSubmitting(true);
-      await onSubmit({ optionId: selectedOption.id, apiKey: apiKey.trim() || undefined });
-      onOpenChange(false);
+      const response = await create({
+        integrationId: selectedIntegrationType?._id as string,
+        integrationData: integrationData as IUserIntegrationsLNMarkets,
+      });
+      if (response) {
+        onOpenChange(false);
+        toast.success('Integração criada com sucesso.');
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error('Erro ao criar integração.');
     } finally {
       setIsSubmitting(false);
     }
@@ -78,94 +105,95 @@ export default function IntegrationModal({ open, onOpenChange, options, onSubmit
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{step === 1 ? 'Nova Integração' : selectedOption?.name}</DialogTitle>
+          <DialogTitle>{step === 1 ? 'Nova Integração' : selectedIntegrationType?.name}</DialogTitle>
           <DialogDescription>
             {step === 1
               ? 'Selecione o tipo de integração que deseja conectar.'
-              : selectedOption?.description ?? 'Informe a chave da API para conectar.'}
+              : selectedIntegrationType?.description ?? 'Informe a chave da API para conectar.'}
           </DialogDescription>
         </DialogHeader>
 
-        {step === 1 ? (
+        {/* Wizard steps with inline back button and labels */}
+        <div className="flex items-center gap-2 mb-2">
+          {step === 2 ? (
+            <Button variant="ghost" size="sm" onClick={() => setStep(1)} aria-label="Voltar" className="-ml-1">
+              <ArrowLeft className="w-4 h-4" />
+            </Button>
+          ) : (
+            <div className="w-7" />
+          )}
+          <div className="flex-1 flex flex-col gap-1">
+            <div className="flex items-center justify-between text-xs">
+              <span className={cn('text-muted-foreground', step >= 1 && 'text-foreground font-medium')}>
+                Selecionar integração
+              </span>
+              <span className={cn('text-muted-foreground', step >= 2 && 'text-foreground font-medium')}>Conectar</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className={cn('h-2 flex-1 rounded-full bg-muted', step >= 1 && 'bg-primary/20')}>
+                <div
+                  className={cn('h-2 rounded-full bg-transparent', step >= 1 && 'bg-primary')}
+                  style={{ width: '100%' }}
+                />
+              </div>
+              <div className={cn('h-2 flex-1 rounded-full bg-muted', step >= 2 && 'bg-primary/20')}>
+                <div
+                  className={cn('h-2 rounded-full', step >= 2 ? 'bg-primary' : 'bg-transparent')}
+                  style={{ width: step >= 2 ? '100%' : 0 }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {step === 1 && (
           <div className="grid gap-4">
             <Label className="mb-1 block">Tipo de integração</Label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {options.map((opt) => {
-                const isActive = selected === opt.id;
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+              {integrationTypes.map((integrationType) => {
+                const isActive = selectedIntegrationType?._id === integrationType._id;
                 return (
                   <Button
-                    key={opt.id}
+                    key={integrationType._id}
                     type="button"
                     variant={isActive ? 'default' : 'outline'}
                     className={cn(
-                      'justify-start h-auto py-3 px-3 rounded-[0.5rem]',
+                      'w-full justify-start h-auto py-3 px-3 rounded-[0.5rem]',
                       isActive && 'bg-primary hover:bg-primary/90 text-primary-foreground',
                     )}
-                    onClick={() => setSelected(opt.id)}
+                    onClick={() => setSelectedIntegrationType(integrationType)}
                     aria-pressed={isActive}
                   >
-                    <div className="flex items-center gap-3 w-full">
-                      <div className={cn('rounded-md p-2', isActive ? 'bg-white/20' : 'bg-muted/50')}>
+                    <div className="flex items-start gap-3 w-full">
+                      <div className={cn('rounded-md p-2 shrink-0', isActive ? 'bg-white/20' : 'bg-muted/50')}>
                         <PlugZap className={cn('w-4 h-4', isActive ? 'text-primary-foreground' : 'text-primary')} />
                       </div>
-                      <div className="flex-1 text-left">
-                        <div className="font-medium leading-tight">{opt.name}</div>
-                        <div className="text-xs text-muted-foreground">{opt.provider}</div>
-                        {opt.scopes && opt.scopes.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-2">
-                            {opt.scopes.map((s) => (
-                              <Badge key={s} variant="secondary" className="bg-muted text-foreground/90">
-                                {s}
-                              </Badge>
-                            ))}
-                          </div>
-                        )}
+                      <div className="flex-1 min-w-0 text-left flex flex-col gap-1 justify-between w-full">
+                        <div className="font-medium leading-tight break-words">{integrationType.name}</div>
+                        <div className="text-xs text-muted-foreground break-words whitespace-pre-wrap">
+                          {integrationType.description}
+                        </div>
                       </div>
-                      {isActive && <CheckCircle2 className="w-4 h-4" />}
+                      {isActive && <CheckCircle2 className="w-4 h-4 shrink-0 mt-1" />}
                     </div>
                   </Button>
                 );
               })}
             </div>
           </div>
-        ) : (
-          <div className="grid gap-4">
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" onClick={() => setStep(1)} className="-ml-1">
-                <ArrowLeft className="w-4 h-4 mr-1" /> Voltar
-              </Button>
-              <div className="ml-auto flex items-center gap-1 text-emerald-500 text-sm">
-                <CheckCircle2 className="w-4 h-4" /> Passo 2 de 2
-              </div>
-            </div>
+        )}
 
-            {selectedOption?.requiresApiKey !== false && (
-              <div>
-                <Label htmlFor="apiKey" className="mb-1 block">
-                  API Key
-                </Label>
-                <Input
-                  id="apiKey"
-                  placeholder="cole sua chave da API aqui"
-                  value={apiKey}
-                  onChange={(e) => setApiKey(e.target.value)}
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Sua chave é armazenada com segurança e usada apenas para autenticação com o provedor.
-                </p>
-              </div>
+        {step === 2 && selectedIntegrationType && (
+          <React.Suspense fallback={<div className="text-sm text-muted-foreground">Carregando...</div>}>
+            {selectedIntegrationType.slug === IntegrationTypesEnum.LNMARKETS ? (
+              <LnmarketsForm
+                defaultValues={(integrationData as IUserIntegrationsLNMarkets) || {}}
+                onSubmit={handleFormChange}
+              />
+            ) : (
+              <div className="text-sm text-muted-foreground">Formulário não disponível para esta integração.</div>
             )}
-
-            {selectedOption?.scopes && selectedOption.scopes.length > 0 && (
-              <div className="flex flex-wrap gap-2 pt-1">
-                {selectedOption.scopes.map((s) => (
-                  <Badge key={s} variant="secondary" className="bg-muted text-foreground/90">
-                    {s}
-                  </Badge>
-                ))}
-              </div>
-            )}
-          </div>
+          </React.Suspense>
         )}
 
         <DialogFooter>

@@ -3,6 +3,7 @@ import AuthAPI from '@/api/Auth';
 import { toast } from 'sonner';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { useUserStore } from './userStore';
 
 interface AuthState {
   isLoading: boolean;
@@ -38,10 +39,7 @@ export const useAuthStore = create<AuthState>()(
             error: null,
           });
 
-          // Import and use store integration dynamically to avoid circular dependency
-          import('./storeIntegration').then(({ storeIntegration }) => {
-            storeIntegration.setUserProfileFromAuth(user);
-          });
+          useUserStore.getState().setUser(user);
         } catch (error) {
           console.error('Registration error:', error);
           set({
@@ -70,10 +68,7 @@ export const useAuthStore = create<AuthState>()(
               error: null,
             });
 
-            // Import and use store integration dynamically to avoid circular dependency
-            import('./storeIntegration').then(({ storeIntegration }) => {
-              storeIntegration.setUserProfileFromAuth(user);
-            });
+            useUserStore.getState().setUser(user);
           } else {
             throw new Error(response?.data?.message || 'Email ou senha incorretos.');
           }
@@ -104,10 +99,7 @@ export const useAuthStore = create<AuthState>()(
               error: null,
             });
 
-            // Import and use store integration dynamically to avoid circular dependency
-            import('./storeIntegration').then(({ storeIntegration }) => {
-              storeIntegration.setUserProfileFromAuth(user);
-            });
+            useUserStore.getState().setUser(user);
 
             if (!user?.phone) {
               window.location.href = '/completar-cadastro';

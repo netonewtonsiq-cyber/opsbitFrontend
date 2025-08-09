@@ -15,16 +15,16 @@ export interface UpdateUserRequest {
 
 const update = async (data: UpdateUserRequest) => API.put('/user', data);
 
-const myCompanies = async () => API.get('/user/my-companies');
+const deleteAccount = async () => API.delete('/user');
 
-const updateCompany = async (companyId: string) => API.put('/user/company', { companyId });
+const firstAccess = async () => API.post('/user/first-access');
 
 const UserAPI = {
   logout,
   get,
   update,
-  myCompanies,
-  updateCompany,
+  deleteAccount,
+  firstAccess,
 };
 
 export default UserAPI;

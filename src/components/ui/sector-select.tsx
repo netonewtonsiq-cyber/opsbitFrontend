@@ -5,7 +5,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { useSectorsStore } from '@/store/employees/sectors.store';
-import { ISector } from '@/types/Sector';
+import { ISector } from '@/types/UserIntegrations';
 import { Check, ChevronDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
 

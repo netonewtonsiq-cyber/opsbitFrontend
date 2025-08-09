@@ -1,6 +1,4 @@
 export { useAuthStore } from './authStore';
-export { storeIntegration } from './storeIntegration';
+export { useIntegrationTypesStore } from './integrationTypes.store';
+export { useUserIntegrationsStore } from './userIntegrations.store';
 export { useUserStore } from './userStore';
-
-// Re-export types for convenience
-export type { UserProfile } from './userStore';

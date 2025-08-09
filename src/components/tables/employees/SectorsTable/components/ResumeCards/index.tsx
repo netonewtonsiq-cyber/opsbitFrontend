@@ -2,7 +2,7 @@
 
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ISector } from '@/types/Sector';
+import { ISector } from '@/types/UserIntegrations';
 import { BuildingIcon, CheckCircleIcon, XCircleIcon } from 'lucide-react';
 
 interface ResumeCardsProps {

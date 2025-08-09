@@ -36,7 +36,7 @@ import ConfirmDeleteModal from '@/components/modals/ConfirmDeleteModal';
 import TrainingClassModal from '@/components/modals/employees/TrainingClassModal';
 import Pagination from '@/components/ui/pagination';
 import { useTrainingClassStore } from '@/store/employees/trainingClass.store';
-import { ITrainingClass, TrainingClassStatusEnum } from '@/types/TrainingClass';
+import { ITrainingClass, TrainingClassStatusEnum } from '@/types/IntegrationTypes';
 import { toast } from 'sonner';
 
 interface TrainingClassTableProps {
