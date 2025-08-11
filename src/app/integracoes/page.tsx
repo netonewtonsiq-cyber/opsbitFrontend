@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useIntegrationTypesStore } from '@/store/integrationTypes.store';
 import { useUserIntegrationsStore } from '@/store/userIntegrations.store';
 import { UserIntegrationsStatusEnum } from '@/types/UserIntegrations';
-import { Plus, Search } from 'lucide-react';
+import { Plug, Plus, Search } from 'lucide-react';
 import * as React from 'react';
 
 export default function IntegracoesScreen() {
@@ -79,6 +79,9 @@ export default function IntegracoesScreen() {
     }
   }, [integrationTypes.length, getIntegrationTypes]);
 
+  const isLoading = isLoadingUser || (integrationTypes.length === 0 && isLoadingTypes);
+  const isEmpty = !isLoading && userIntegrations.length === 0;
+
   return (
     <div className="flex flex-col gap-4 p-6">
       <div className="flex items-center justify-between">
@@ -130,37 +133,65 @@ export default function IntegracoesScreen() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {isLoadingUser || (integrationTypes.length === 0 && isLoadingTypes)
-          ? Array.from({ length: 6 }).map((_, idx) => (
-              <div key={`skeleton-${idx}`} className="rounded-lg border p-4">
-                <div className="grid grid-cols-[auto_1fr_auto] gap-3 items-start">
-                  <Skeleton className="h-6 w-6 rounded-md" />
-                  <div className="flex flex-col gap-2">
-                    <Skeleton className="h-4 w-1/2" />
-                    <Skeleton className="h-3 w-1/3" />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Skeleton className="h-8 w-8 rounded-md" />
-                    <Skeleton className="h-8 w-8 rounded-md" />
-                  </div>
+        {isLoading &&
+          Array.from({ length: 6 }).map((_, idx) => (
+            <div key={`skeleton-${idx}`} className="rounded-lg border p-4">
+              <div className="grid grid-cols-[auto_1fr_auto] gap-3 items-start">
+                <Skeleton className="h-6 w-6 rounded-md" />
+                <div className="flex flex-col gap-2">
+                  <Skeleton className="h-4 w-1/2" />
+                  <Skeleton className="h-3 w-1/3" />
                 </div>
-                <div className="space-y-3 mt-4">
-                  <div className="flex items-center gap-2">
-                    <Skeleton className="h-4 w-20" />
-                    <Skeleton className="h-4 w-16 ml-auto" />
-                  </div>
-                  <Skeleton className="h-10 w-full" />
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-8 w-8 rounded-md" />
+                  <Skeleton className="h-8 w-8 rounded-md" />
                 </div>
               </div>
-            ))
-          : filtered.map((intg) => (
-              <IntegrationCard
-                key={intg.id}
-                {...intg}
-                onEdit={(id) => setEditing({ open: true, id })}
-                onDelete={(id) => setDeleting({ open: true, id })}
-              />
-            ))}
+              <div className="space-y-3 mt-4">
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-4 w-20" />
+                  <Skeleton className="h-4 w-16 ml-auto" />
+                </div>
+                <Skeleton className="h-10 w-full" />
+              </div>
+            </div>
+          ))}
+
+        {!isLoading && isEmpty && (
+          <div className="col-span-full rounded-lg border p-10 flex flex-col items-center justify-center text-center gap-3">
+            <div className="p-3 rounded-full bg-muted">
+              <Plug className="w-6 h-6 text-muted-foreground" />
+            </div>
+            <h3 className="text-lg font-semibold">Nenhuma integração ainda</h3>
+            <p className="text-sm text-muted-foreground max-w-md">
+              Conecte uma exchange ou serviço para começar a acompanhar suas integrações.
+            </p>
+            <Button
+              className="mt-2 bg-primary hover:bg-[#00e685] text-primary-foreground rounded-[0.5rem]"
+              onClick={() => setOpenModal(true)}
+            >
+              <Plus className="w-4 h-4 mr-2" /> Nova Integração
+            </Button>
+          </div>
+        )}
+
+        {!isLoading && !isEmpty && filtered.length === 0 && (
+          <div className="col-span-full rounded-lg border p-10 flex flex-col items-center justify-center text-center gap-2">
+            <h3 className="text-lg font-semibold">Nenhuma integração encontrada</h3>
+            <p className="text-sm text-muted-foreground">Ajuste a busca ou o filtro de status.</p>
+          </div>
+        )}
+
+        {!isLoading &&
+          !isEmpty &&
+          filtered.map((intg) => (
+            <IntegrationCard
+              key={intg.id}
+              {...intg}
+              onEdit={(id) => setEditing({ open: true, id })}
+              onDelete={(id) => setDeleting({ open: true, id })}
+            />
+          ))}
       </div>
 
       <IntegrationModal open={openModal} onOpenChange={setOpenModal} />

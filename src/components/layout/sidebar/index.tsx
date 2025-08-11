@@ -1,6 +1,7 @@
 'use client';
 
 import UserAPI from '@/api/User';
+import UserProfileModal from '@/components/modals/UserProfileModal';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,6 +30,7 @@ import { useUserStore } from '@/store/userStore';
 import type { LucideIcon } from 'lucide-react';
 import {
   BookOpen,
+  Bot,
   ChartBar,
   ChevronDown,
   ChevronRight,
@@ -82,6 +84,11 @@ const items: MenuItem[] = [
     icon: FolderOpen,
   },
   {
+    title: 'Automações',
+    url: '/automacoes',
+    icon: Bot,
+  },
+  {
     title: 'Configuracoes',
     url: '/settings',
     icon: Settings,
@@ -117,6 +124,7 @@ export function AppSidebar() {
   const { logout: authLogout } = useAuthStore();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   // Fetch user data when component mounts or on page refresh
   useEffect(() => {
@@ -202,7 +210,7 @@ export function AppSidebar() {
         <DropdownMenuContent align="end" className="w-56" side="top">
           <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="cursor-pointer">
+          <DropdownMenuItem className="cursor-pointer" onClick={() => setIsProfileOpen(true)}>
             <User className="w-4 h-4 mr-2" />
             Perfil
           </DropdownMenuItem>
@@ -255,6 +263,7 @@ export function AppSidebar() {
                   variant="outline"
                   size="sm"
                   className="font-medium bg-card border-border text-foreground cursor-pointer rounded-[0.5rem] px-10 py-2"
+                  onClick={() => setIsProfileOpen(true)}
                 >
                   Perfil
                 </Button>
@@ -423,6 +432,7 @@ export function AppSidebar() {
           </div>
         </SidebarFooter>
       </Sidebar>
+      <UserProfileModal open={isProfileOpen} onOpenChange={setIsProfileOpen} />
     </>
   );
 }
