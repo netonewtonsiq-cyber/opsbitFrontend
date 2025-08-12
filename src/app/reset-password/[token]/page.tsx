@@ -119,20 +119,23 @@ export default function ResetPasswordPage({ params }: ResetPasswordPageProps) {
     setShowConfirmPassword(!showConfirmPassword);
   };
 
-  if (success) {
+  if (true) {
     return (
-      <div className="min-h-screen bg-gray-50 lg:bg-white flex items-center justify-center p-4">
+      <div className="min-h-screen flex items-center justify-center p-4">
         <div className="w-full max-w-md">
-          <div className="bg-white lg:bg-transparent rounded-3xl lg:rounded-none p-8 lg:p-0 shadow-lg lg:shadow-none">
+          <div className="lg:bg-transparent rounded-3xl lg:rounded-none p-8 lg:p-0 shadow-lg lg:shadow-none">
             <div className="text-center space-y-6">
               <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
                 <Check className="w-8 h-8 text-green-600" />
               </div>
               <div>
-                <h1 className="text-2xl font-semibold text-gray-900 mb-2">Senha redefinida!</h1>
+                <h1 className="text-2xl font-semibold text-white mb-2">Senha redefinida!</h1>
                 <p className="text-gray-600">
                   Sua senha foi alterada com sucesso. Você será redirecionado para o login em alguns segundos.
                 </p>
+                <Button onClick={() => router.push('/login')} className="w-full bg-teal-500 hover:bg-teal-600 mt-6">
+                  Entendi
+                </Button>
               </div>
             </div>
           </div>
@@ -142,7 +145,7 @@ export default function ResetPasswordPage({ params }: ResetPasswordPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 lg:bg-white">
+    <div className="min-h-screen">
       <div className="flex items-center justify-center p-4 lg:p-8">
         {/* Left side - Form (Mobile full screen, Desktop left half) */}
         <div className="w-full max-w-md">
@@ -156,7 +159,7 @@ export default function ResetPasswordPage({ params }: ResetPasswordPageProps) {
 
             <div className="space-y-6">
               <div className="text-center">
-                <h1 className="text-3xl font-semibold text-gray-900 lg:text-2xl">Redefinir senha</h1>
+                <h1 className="text-3xl font-semibold text-white lg:text-2xl">Redefinir senha</h1>
                 <p className="text-gray-600 mt-2">Digite sua nova senha abaixo</p>
               </div>
 
@@ -185,7 +188,7 @@ export default function ResetPasswordPage({ params }: ResetPasswordPageProps) {
                       })}
                       onFocus={() => setIsPasswordFocused(true)}
                       onBlur={() => setIsPasswordFocused(false)}
-                      className={`h-14 lg:h-12 rounded-full bg-white lg:bg-background pr-12 lg:pr-10 ${
+                      className={`h-14 lg:h-12 rounded-full pr-12 lg:pr-10 ${
                         errors.password
                           ? 'border-red-500 focus-visible:ring-red-500'
                           : 'border-gray-200 lg:border-input'
@@ -206,7 +209,7 @@ export default function ResetPasswordPage({ params }: ResetPasswordPageProps) {
 
                 {/* Password Requirements - Show when focused */}
                 {isPasswordFocused && (
-                  <div className="bg-white border border-gray-200 rounded-2xl p-4 space-y-2">
+                  <div className="bg-muted border border-muted-foreground rounded-2xl p-4 space-y-2">
                     <div className="space-y-2">
                       <div
                         className={`flex items-center gap-2 text-sm ${

@@ -1,157 +1,188 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import * as React from 'react';
 
-import { Save } from 'lucide-react';
+import { HelpCircle, SearchIcon } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
-import { useAutomationSettingsStore } from '@/store/automationSettings.store';
+import Pagination from '@/components/ui/pagination';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useInsurancesStore } from '@/store/insurances.store';
+import { IInsurance } from '@/types/Insurances';
+import InsuranceCard from './components/InsuranceCard';
 
-export default function SeguroTab() {
-  const { automationSettings, isLoading, updatePriceAlert } = useAutomationSettingsStore();
+export default function SeguraTab() {
+  const { insurances, count, isLoading, get, getInstrumentDates } = useInsurancesStore();
 
-  // Local editable state, hydrated from store
-  const [alertEnabled, setAlertEnabled] = useState<boolean>(false);
-  const [minPrice, setMinPrice] = useState<number>(0);
-  const [maxPrice, setMaxPrice] = useState<number>(0);
-  const [intervalMinutes, setIntervalMinutes] = useState<number>(0);
+  const [page, setPage] = React.useState<number>(1);
+  const [searchInput, setSearchInput] = React.useState<string>('');
+  const [search, setSearch] = React.useState<string>('');
+  const [instrumentDate, setInstrumentDate] = React.useState<string>('');
+  const [instrumentDates, setInstrumentDates] = React.useState<{ raw: string; date: string }[]>([]);
+  const [protectedValue, setProtectedValue] = React.useState<string>('');
 
-  // Hydrate when store data changes
-  useEffect(() => {
-    const s = automationSettings?.priceAlert;
-    if (s) {
-      setAlertEnabled(Boolean(s.isEnabled));
-      setMinPrice(Number(s.minPrice ?? 0));
-      setMaxPrice(Number(s.maxPrice ?? 0));
-      setIntervalMinutes(Number(s.intervalOfAlert ?? 0) / 60);
+  function formatNumber(value?: number | null) {
+    if (value === undefined || value === null) return '-';
+    return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 8 }).format(value);
+  }
+
+  React.useEffect(() => {
+    get({ page, search, instrumentDate: instrumentDate || undefined });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, search, instrumentDate]);
+
+  React.useEffect(() => {
+    (async () => {
+      const dates = await getInstrumentDates({});
+      setInstrumentDates((dates as unknown as { raw: string; date: string }[]) || []);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function handleSearch() {
+    setSearch(searchInput.trim());
+    setPage(1);
+  }
+
+  function handleSearchKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleSearch();
     }
-  }, [automationSettings]);
-
-  const handleSave = async () => {
-    const id = automationSettings?._id;
-    if (!id) return;
-    await updatePriceAlert(id, {
-      isEnabled: alertEnabled,
-      minPrice,
-      maxPrice,
-      intervalOfAlert: Math.round(intervalMinutes * 60),
-    });
-  };
+  }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-      {/* Center: Alerta de Preço Form */}
-      <Card className="lg:col-span-6 col-span-12">
+    <div className="space-y-4">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-lg font-medium">Alerta de Preço</CardTitle>
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-1">
+              <CardTitle className="text-2xl">Central de Ajuda</CardTitle>
+              <CardDescription>
+                Encontre respostas rápidas, tutoriais e formas de contato com o nosso suporte.
+              </CardDescription>
+            </div>
+            <HelpCircle className="w-6 h-6 text-muted-foreground" />
+          </div>
+        </CardHeader>
+        <CardContent className="py-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <div className="text-xs text-muted-foreground">Valor de liquidação</div>
+              <div className="text-lg font-semibold">
+                {formatNumber(
+                  insurances.find((it) => it?.data?.estimated_delivery_price !== undefined)?.data
+                    ?.estimated_delivery_price ?? null,
+                )}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs text-muted-foreground">Proteção disponível</div>
+              <div className="text-lg font-semibold">-</div>
+            </div>
+            <div>
+              <div className="text-xs text-muted-foreground">Valor protegido</div>
+              <Input
+                placeholder="Informe o valor protegido"
+                inputMode="decimal"
+                value={protectedValue}
+                onChange={(e) => setProtectedValue(e.target.value)}
+                className="bg-muted/20"
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Seguros (mercado)</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center justify-between p-3 rounded-md bg-primary/10">
-            <span className="font-medium">Ativar / Desativar</span>
-            <Switch
-              checked={alertEnabled}
-              onCheckedChange={(v: boolean) => setAlertEnabled(Boolean(v))}
-              aria-label="Ativar/Desativar alerta de preço"
-            />
-          </div>
+          <div className="flex flex-col md:flex-row gap-2 md:items-center">
+            <div className="flex-1 flex items-center gap-2">
+              <Input
+                placeholder="Buscar por instrumento, índice..."
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                onKeyDown={handleSearchKeyDown}
+                className="bg-muted/20"
+              />
+              <Button onClick={handleSearch} disabled={isLoading}>
+                <SearchIcon className="h-4 w-4" />
+                Buscar
+              </Button>
+            </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="min-price">Preço mínimo ($)</Label>
-            <Input
-              id="min-price"
-              type="number"
-              min={0}
-              step={1}
-              inputMode="decimal"
-              placeholder="Ex: 85000"
-              value={minPrice}
-              onChange={(e) => setMinPrice(Number(e.target.value))}
-              className="bg-muted/20"
-              disabled={!alertEnabled}
-            />
+            <div className="w-full md:w-56">
+              <Select
+                value={instrumentDate || undefined}
+                onValueChange={(v) => {
+                  if (v === 'all') {
+                    setInstrumentDate('');
+                  } else {
+                    setInstrumentDate(v);
+                  }
+                  setPage(1);
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Vencimento (DDMMMYY)" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas as datas</SelectItem>
+                  {instrumentDates.map((d) => (
+                    <SelectItem key={d.raw} value={d.raw}>
+                      {d.raw}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
+        </CardContent>
+      </Card>
 
-          <div className="space-y-2">
-            <Label htmlFor="max-price">Preço máximo ($)</Label>
-            <Input
-              id="max-price"
-              type="number"
-              min={0}
-              step={1}
-              inputMode="decimal"
-              placeholder="Ex: 87000"
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(Number(e.target.value))}
-              className="bg-muted/20"
-              disabled={!alertEnabled}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="alert-interval">Intervalo de alerta (min)</Label>
-            <Input
-              id="alert-interval"
-              type="number"
-              min={0}
-              step={0.5}
-              inputMode="decimal"
-              placeholder="Ex: 3.5"
-              value={intervalMinutes}
-              onChange={(e) => setIntervalMinutes(Number(e.target.value))}
-              className="bg-muted/20"
-              disabled={!alertEnabled}
-            />
-          </div>
-
-          <div className="pt-2">
+      <Card className="px-4 py-4 gap-2">
+        <div>
+          <h3 className="text-sm font-bold">Vencimentos</h3>
+        </div>
+        <div className="flex flex-row overflow-x-auto gap-2">
+          {instrumentDates.map((d) => (
             <Button
-              onClick={handleSave}
-              className="w-full rounded-[0.5rem]"
-              disabled={!alertEnabled || isLoading || !automationSettings?._id}
+              key={d.raw}
+              className={`flex-shrink-0 cursor-pointer ${
+                instrumentDate === d.raw
+                  ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground'
+                  : 'bg-muted hover:bg-white/10'
+              }`}
+              variant="outline"
+              size="sm"
+              onClick={() => setInstrumentDate(d.raw)}
+              title={d.raw}
             >
-              <Save className="w-4 h-4" />
-              Salvar configurações
+              {d.date}
             </Button>
-          </div>
-        </CardContent>
+          ))}
+        </div>
       </Card>
 
-      {/* Right: Relatório de Automações */}
-      <Card className="lg:col-span-6 col-span-12">
-        <CardHeader>
-          <CardTitle className="text-lg">Alerta de Preço</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div>
-            <div className="space-y-1 text-sm">
-              <div className="flex items-center justify-between">
-                <span>Status</span>
-                <span className="text-primary font-semibold">{alertEnabled ? 'Ativo' : 'Inativo'}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Preço mínimo</span>
-                <span className="text-primary font-semibold">{minPrice || '-'}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Preço máximo</span>
-                <span className="text-primary font-semibold">{maxPrice || '-'}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Intervalo (min)</span>
-                <span className="text-primary font-semibold">{intervalMinutes || '-'}</span>
-              </div>
-            </div>
-            <div className="mt-3 rounded-md border bg-muted/10 p-3 text-sm text-muted-foreground">
-              Quando ativo, você será notificado quando o preço do Bitcoin sair do intervalo configurado entre o mínimo
-              e o máximo, respeitando o intervalo de tempo definido.
-            </div>
+      <div>
+        {insurances.length === 0 ? (
+          <div className="rounded-md border p-6 text-center text-muted-foreground">
+            {isLoading ? 'Carregando...' : 'Nenhum registro encontrado'}
           </div>
-        </CardContent>
-      </Card>
+        ) : (
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+            {insurances.map((it: IInsurance) => (
+              <InsuranceCard key={it._id || `${it.source}-${it.data?.instrument_name}`} insurance={it} />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <Pagination total={count} page={page} setPage={setPage} itemName="seguro" itemNamePlural="seguros" />
     </div>
   );
 }

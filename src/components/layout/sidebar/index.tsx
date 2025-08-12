@@ -31,7 +31,6 @@ import type { LucideIcon } from 'lucide-react';
 import {
   BookOpen,
   Bot,
-  ChartBar,
   ChevronDown,
   ChevronRight,
   ChevronUp,
@@ -40,8 +39,8 @@ import {
   Home,
   LogOut,
   Settings,
+  Shield,
   User,
-  Wallet,
 } from 'lucide-react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -69,14 +68,14 @@ const items: MenuItem[] = [
     icon: Home,
   },
   {
-    title: 'Portfolio',
-    url: '/portfolio',
-    icon: Wallet,
+    title: 'Automações',
+    url: '/automacoes',
+    icon: Bot,
   },
   {
-    title: 'Analytics',
-    url: '/analytics',
-    icon: ChartBar,
+    title: 'Seguros',
+    url: '/seguros',
+    icon: Shield,
   },
   {
     title: 'Integrações',
@@ -84,27 +83,22 @@ const items: MenuItem[] = [
     icon: FolderOpen,
   },
   {
-    title: 'Automações',
-    url: '/automacoes',
-    icon: Bot,
-  },
-  {
     title: 'Configuracoes',
     url: '/settings',
     icon: Settings,
   },
-  {
-    title: 'Market',
-    url: '/market',
-    icon: ChartBar,
-    subitems: [
-      {
-        title: 'Dashboard',
-        url: '/documentos',
-        icon: Home,
-      },
-    ],
-  },
+  // {
+  //   title: 'Market',
+  //   url: '/market',
+  //   icon: ChartBar,
+  //   subitems: [
+  //     {
+  //       title: 'Dashboard',
+  //       url: '/documentos',
+  //       icon: Home,
+  //     },
+  //   ],
+  // },
   {
     title: 'Tutorials',
     url: '/tutorials',

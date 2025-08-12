@@ -15,15 +15,12 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAutomationSettingsStore } from '@/store/automationSettings.store';
 import AutomacaoDeEntradaTab from './components/AutomacaoDeEntradaTab';
 import GerenciamentoDeLucroTab from './components/GerenciamentoDeLucroTab';
 import ProtecaoDeMargemTab from './components/ProtecaoDeMargemTab';
-import SeguraTab from './components/SeguraTab';
 
 export default function AutomacoesPage() {
-  const [activeTab, setActiveTab] = useState('automacao-de-entrada');
   const { automationSettings, isLoading, get, enableOrDisable } = useAutomationSettingsStore();
   const automationEnabled = Boolean(automationSettings?.isEnabled);
 
@@ -102,23 +99,13 @@ export default function AutomacoesPage() {
           )}
         </CardContent>
       </Card>
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <div className="flex justify-center">
-          <TabsList className="bg-card border text-muted-foreground w-full lg:w-full justify-evenly overflow-x-auto">
-            <TabsTrigger value="automacao-de-entrada">Automação de Entrada</TabsTrigger>
-            <TabsTrigger value="seguro">Seguro</TabsTrigger>
-          </TabsList>
-        </div>
 
-        <TabsContent value="automacao-de-entrada" className="mt-6 space-y-6">
-          <AutomacaoDeEntradaTab />
-          <GerenciamentoDeLucroTab />
-          <ProtecaoDeMargemTab />
-        </TabsContent>
-        <TabsContent value="seguro" className="mt-6">
-          <SeguraTab />
-        </TabsContent>
-      </Tabs>
+      <div className="mt-4 space-y-6">
+        <AutomacaoDeEntradaTab />
+        <GerenciamentoDeLucroTab />
+        <ProtecaoDeMargemTab />
+      </div>
+
       {/* Confirm dialog for automation toggle */}
       <Dialog
         open={isConfirmDialogOpen}

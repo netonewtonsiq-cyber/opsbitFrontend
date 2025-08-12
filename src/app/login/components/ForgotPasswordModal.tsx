@@ -121,7 +121,7 @@ export function ForgotPasswordModal({ children }: ForgotPasswordModalProps) {
             </div>
             <div className="text-center space-y-2">
               <p className="text-sm text-gray-600">Link de recuperação enviado para:</p>
-              <p className="font-medium text-gray-900">{email}</p>
+              <p className="font-medium text-white">{email}</p>
             </div>
             <Button onClick={handleClose} className="w-full bg-teal-500 hover:bg-teal-600">
               Entendi
