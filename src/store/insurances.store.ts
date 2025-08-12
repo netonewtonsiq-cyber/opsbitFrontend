@@ -1,0 +1,89 @@
+import InsurancesAPI from '@/api/Insurances';
+import { IInsurance } from '@/types/Insurances';
+import { toast } from 'sonner';
+import { create } from 'zustand';
+
+interface InsurancesState {
+  insurances: IInsurance[];
+  isLoading: boolean;
+  count: number;
+}
+
+interface InsurancesActions {
+  setInsurances: (insurances: IInsurance[]) => void;
+  setLoading: (loading: boolean) => void;
+  setCount: (count: number) => void;
+  get: (params?: {
+    search?: string;
+    page?: number;
+    source?: string;
+    instrumentDate?: string;
+    dateFrom?: string;
+    dateTo?: string;
+    dateField?: string;
+  }) => Promise<void>;
+  getInstrumentDates: (params?: {
+    instrument?: string;
+    source?: string;
+    instrumentDate?: string;
+    dateFrom?: string;
+    dateTo?: string;
+    dateField?: string;
+  }) => Promise<string[]>;
+}
+
+type InsurancesStore = InsurancesState & InsurancesActions;
+
+function extractErrorMessage(error: unknown, fallback: string): string {
+  if (typeof error === 'object' && error !== null) {
+    const withMessage = error as { message?: string; data?: { message?: string } };
+    return withMessage?.data?.message || withMessage?.message || fallback;
+  }
+  return fallback;
+}
+
+export const useInsurancesStore = create<InsurancesStore>((set) => ({
+  // Initial state
+  insurances: [],
+  isLoading: false,
+  count: 0,
+
+  // Actions
+  setInsurances: (insurances) => set({ insurances }),
+  setLoading: (isLoading) => set({ isLoading }),
+  setCount: (count) => set({ count }),
+
+  // API Actions
+  get: async (params) => {
+    set({ isLoading: true });
+    try {
+      const response = await InsurancesAPI.get(params || {});
+      const { data, count } = response.data as { data?: IInsurance[]; count?: number };
+
+      set({
+        insurances: data || [],
+        count: count || 0,
+        isLoading: false,
+      });
+    } catch (error: unknown) {
+      console.error('Error fetching insurances:', error);
+      set({ isLoading: false, insurances: [], count: 0 });
+      toast.error(extractErrorMessage(error, 'Erro ao buscar seguros'));
+    }
+  },
+
+  getInstrumentDates: async (params) => {
+    set({ isLoading: true });
+    try {
+      const response = await InsurancesAPI.instrumentDates(params || {});
+      const dates = (response.data?.data as string[]) || [];
+      set({ isLoading: false });
+      return dates;
+    } catch (error: unknown) {
+      console.error('Error fetching instrument dates:', error);
+      set({ isLoading: false });
+      toast.error(extractErrorMessage(error, 'Erro ao buscar datas do instrumento'));
+      return [];
+    }
+  },
+}));

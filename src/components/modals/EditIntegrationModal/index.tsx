@@ -9,6 +9,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { useIntegrationTypesStore, useUserIntegrationsStore } from '@/store';
 import { IIntegrationTypes, IntegrationTypesEnum } from '@/types/IntegrationTypes';
@@ -29,6 +31,7 @@ export default function EditIntegrationModal({ open, onOpenChange, userIntegrati
   const [integrationData, setIntegrationData] = React.useState<IUserIntegrationsLNMarkets | object>({});
   const [isFormValid, setIsFormValid] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [isEnabled, setIsEnabled] = React.useState(userIntegration?.isEnabled || false);
 
   const { integrationTypes, get: getIntegrationTypes } = useIntegrationTypesStore();
   const { update } = useUserIntegrationsStore();
@@ -45,12 +48,14 @@ export default function EditIntegrationModal({ open, onOpenChange, userIntegrati
       setIntegrationData({});
       setIsSubmitting(false);
       setIsFormValid(false);
+      setIsEnabled(false);
       return;
     }
     if (userIntegration) {
       const type = integrationTypes.find((t) => t._id === userIntegration.integrationId) || null;
       setIntegrationType(type);
       setIntegrationData(userIntegration.integrationData || {});
+      setIsEnabled(userIntegration.isEnabled || false);
     }
   }, [open, userIntegration, integrationTypes]);
 
@@ -67,6 +72,7 @@ export default function EditIntegrationModal({ open, onOpenChange, userIntegrati
       const payload: IUserIntegrations = {
         ...userIntegration,
         integrationData: integrationData as IUserIntegrationsLNMarkets,
+        isEnabled,
       };
       const ok = await update(payload as IUserIntegrations);
       if (ok) {
@@ -103,6 +109,13 @@ export default function EditIntegrationModal({ open, onOpenChange, userIntegrati
             <div className="text-sm text-muted-foreground">Formulário não disponível para esta integração.</div>
           )}
         </React.Suspense>
+
+        {/* TODO: add switch to enable/disable integration */}
+
+        <div className="flex items-center gap-2">
+          <Switch id="airplane-mode" checked={isEnabled} onCheckedChange={(checked) => setIsEnabled(checked)} />
+          <Label htmlFor="airplane-mode">Ativar integração</Label>
+        </div>
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={isSubmitting}>

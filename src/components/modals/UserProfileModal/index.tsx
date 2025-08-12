@@ -104,6 +104,7 @@ export default function UserProfileModal({ open, onOpenChange }: UserProfileModa
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="seu@email.com"
+              disabled={true}
             />
           </div>
 

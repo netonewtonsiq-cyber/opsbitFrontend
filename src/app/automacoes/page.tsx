@@ -17,13 +17,13 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAutomationSettingsStore } from '@/store/automationSettings.store';
-import AlertaDePrecoTab from './components/AlertaDePrecoTab';
 import AutomacaoDeEntradaTab from './components/AutomacaoDeEntradaTab';
 import GerenciamentoDeLucroTab from './components/GerenciamentoDeLucroTab';
 import ProtecaoDeMargemTab from './components/ProtecaoDeMargemTab';
+import SeguraTab from './components/SeguraTab';
 
 export default function AutomacoesPage() {
-  const [activeTab, setActiveTab] = useState('protecao-de-margem');
+  const [activeTab, setActiveTab] = useState('automacao-de-entrada');
   const { automationSettings, isLoading, get, enableOrDisable } = useAutomationSettingsStore();
   const automationEnabled = Boolean(automationSettings?.isEnabled);
 
@@ -61,8 +61,6 @@ export default function AutomacoesPage() {
   }
 
   // Local page state only controls the master automation switch
-
-  console.log(automationSettings);
 
   return (
     <div className="flex flex-col gap-4 p-6">
@@ -105,28 +103,20 @@ export default function AutomacoesPage() {
         </CardContent>
       </Card>
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="bg-card border text-muted-foreground w-full justify-start overflow-x-auto">
-          <TabsTrigger value="protecao-de-margem">Proteção de Margem</TabsTrigger>
-          <TabsTrigger value="alerta-de-preco">Alerta de Preço</TabsTrigger>
-          <TabsTrigger value="gerenciamento-de-lucro">Gerenciamento de Lucro</TabsTrigger>
-          <TabsTrigger value="automacao-de-entrada">Automação de Entrada</TabsTrigger>
-          <TabsTrigger value="seguro">Seguro</TabsTrigger>
-        </TabsList>
+        <div className="flex justify-center">
+          <TabsList className="bg-card border text-muted-foreground w-full lg:w-full justify-evenly overflow-x-auto">
+            <TabsTrigger value="automacao-de-entrada">Automação de Entrada</TabsTrigger>
+            <TabsTrigger value="seguro">Seguro</TabsTrigger>
+          </TabsList>
+        </div>
 
-        <TabsContent value="protecao-de-margem" className="mt-6">
+        <TabsContent value="automacao-de-entrada" className="mt-6 space-y-6">
+          <AutomacaoDeEntradaTab />
+          <GerenciamentoDeLucroTab />
           <ProtecaoDeMargemTab />
         </TabsContent>
-        <TabsContent value="alerta-de-preco" className="mt-6">
-          <AlertaDePrecoTab />
-        </TabsContent>
-        <TabsContent value="gerenciamento-de-lucro" className="mt-6">
-          <GerenciamentoDeLucroTab />
-        </TabsContent>
-        <TabsContent value="automacao-de-entrada" className="mt-6">
-          <AutomacaoDeEntradaTab />
-        </TabsContent>
         <TabsContent value="seguro" className="mt-6">
-          <div className="text-sm text-muted-foreground">Conteúdo em breve.</div>
+          <SeguraTab />
         </TabsContent>
       </Tabs>
       {/* Confirm dialog for automation toggle */}
