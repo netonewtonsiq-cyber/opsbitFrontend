@@ -17,12 +17,16 @@ import {
 import { FloatButton } from '@/components/ui/float-button';
 import { Input } from '@/components/ui/input';
 import Pagination from '@/components/ui/pagination';
+import { useAutomationSettingsStore } from '@/store/automationSettings.store';
 import { useInsurancesStore } from '@/store/insurances.store';
+import { useUserIntegrationsStore } from '@/store/userIntegrations.store';
 import { IInsurance } from '@/types/Insurances';
 import InsuranceCard from './components/InsuranceCard';
 
 export default function SeguroTab() {
   const { insurances, count, isLoading, get, getInstrumentDates } = useInsurancesStore();
+  const { automationSettings, get: getAutomationSettings } = useAutomationSettingsStore();
+  const { userIntegrations, get: getUserIntegrations } = useUserIntegrationsStore();
 
   const [page, setPage] = React.useState<number>(1);
   const [searchInput, setSearchInput] = React.useState<string>('');
@@ -38,6 +42,77 @@ export default function SeguroTab() {
     return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 8 }).format(value);
   }
 
+  const userBalance = React.useMemo(() => {
+    if (!userIntegrations || userIntegrations.length === 0) return null;
+    const active = userIntegrations.find((ui) => ui?.isEnabled && ui?.status === 'ACTIVE') || userIntegrations[0];
+    return active?.integrationData?.user?.balance ?? null;
+  }, [userIntegrations]);
+
+  const settlementPriceUsd = React.useMemo(() => {
+    const maxPrice = automationSettings?.entranceAutomation?.maxPrice;
+    const priceInterval = automationSettings?.entranceAutomation?.priceInterval;
+    const ordersAmount = automationSettings?.entranceAutomation?.ordersAmount;
+
+    if (
+      maxPrice === undefined ||
+      priceInterval === undefined ||
+      ordersAmount === undefined ||
+      maxPrice === null ||
+      priceInterval === null ||
+      ordersAmount === null
+    ) {
+      return null;
+    }
+
+    const maxP = Number(maxPrice);
+    const interval = Number(priceInterval);
+    const orders = Number(ordersAmount);
+    const balanceSats = Number(userBalance ?? 0);
+
+    console.log('--------------------------------');
+
+    console.log('maxP', maxP);
+    console.log('interval', interval);
+    console.log('orders', orders);
+    console.log('balanceSats', balanceSats);
+
+    if (!isFinite(maxP) || !isFinite(interval) || !isFinite(orders)) return null;
+    if (orders <= 0 || interval <= 0) return null;
+
+    // According to the provided formula:
+    // ((1/ ( [sum of (maxPrice - priceInterval), repeated ordersAmount times] / ordersAmount ))
+    //   + ((userBalance/100000000) /(ordersAmount*priceInterval))) ^ (-1)
+    // Calculate the average of the sum of (maxPrice - interval), repeated orders times
+    // That is: sum = (maxPrice - interval) * orders, average = sum / orders = maxPrice - interval
+    // But per instruction, let's explicitly sum (maxPrice - interval) orders times and average
+    const sumOfDiffs = Array.from({ length: orders })
+      .map((_, i) => maxP - interval * (i + 1))
+      .reduce((acc, val) => acc + val, 0);
+    console.log('sumOfDiffs1', sumOfDiffs);
+    const averageOfSum = sumOfDiffs / orders;
+    if (!isFinite(averageOfSum) || averageOfSum === 0) return null;
+
+    console.log('averageOfSum2', averageOfSum);
+
+    const termA = 1 / averageOfSum;
+    const termB = balanceSats / 100000000 / (orders * interval);
+    const sum = termA + termB;
+
+    console.log('termA: 1 / averageOfSum', termA);
+    console.log('termB: balanceSats / 100000000 / (orders * interval)', termB);
+    console.log('sum: termA + termB', sum);
+
+    console.log('sum ** -1', sum ** -1);
+
+    if (!isFinite(sum) || sum === 0) return null;
+    return sum ** -1;
+  }, [
+    automationSettings?.priceAlert?.maxPrice,
+    automationSettings?.entranceAutomation?.priceInterval,
+    automationSettings?.entranceAutomation?.ordersAmount,
+    userBalance,
+  ]);
+
   React.useEffect(() => {
     get({ page, search, instrumentDate: instrumentDate || undefined });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -48,6 +123,16 @@ export default function SeguroTab() {
       const dates = await getInstrumentDates({});
       setInstrumentDates((dates as unknown as { raw: string; date: string }[]) || []);
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  React.useEffect(() => {
+    getAutomationSettings();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  React.useEffect(() => {
+    getUserIntegrations();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -87,7 +172,7 @@ export default function SeguroTab() {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div>
               <div className="text-xs text-muted-foreground">Valor de liquidação</div>
               <div className="text-lg font-semibold">
@@ -97,6 +182,14 @@ export default function SeguroTab() {
                 )}
               </div>
             </div>
+            <div>
+              <div className="text-xs text-muted-foreground">Garantia disponivel</div>
+              <div className="text-lg font-semibold">{formatNumber(userBalance)}</div>
+            </div>
+            {/* <div>
+              <div className="text-xs text-muted-foreground">Garantia disponivel</div>
+              <div className="text-lg font-semibold">{formatNumber(userBalance)}</div>
+            </div> */}
             <div>
               <div className="text-xs text-muted-foreground">Proteção disponível</div>
               <div className="text-lg font-semibold">-</div>
@@ -110,6 +203,26 @@ export default function SeguroTab() {
                 onChange={(e) => setProtectedValue(e.target.value)}
                 className="bg-muted/20"
               />
+            </div>
+            <div>
+              <div className="text-xs text-muted-foreground">Preço de Líquidação (usd):</div>
+              <div className="text-lg font-semibold">{formatNumber(settlementPriceUsd)}</div>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+            <div>
+              <div className="text-xs text-muted-foreground">Alavancagem</div>
+              <div className="text-lg font-semibold">{automationSettings?.entranceAutomation?.leverage ?? '-'}</div>
+            </div>
+            <div>
+              <div className="text-xs text-muted-foreground">Preço máximo para operar</div>
+              <div className="text-lg font-semibold">{formatNumber(automationSettings?.priceAlert?.maxPrice)}</div>
+            </div>
+            <div>
+              <div className="text-xs text-muted-foreground">Intervalo de preço para comprar</div>
+              <div className="text-lg font-semibold">
+                {formatNumber(automationSettings?.entranceAutomation?.priceInterval)}
+              </div>
             </div>
           </div>
           <div className="flex flex-col md:flex-row gap-2 md:items-center mt-6">
@@ -167,6 +280,7 @@ export default function SeguroTab() {
                 insurance={it}
                 setSelectedInsurance={setSelectedInsurance}
                 selectedInsurance={selectedInsurance}
+                settlementPriceUsd={settlementPriceUsd}
               />
             ))}
           </div>

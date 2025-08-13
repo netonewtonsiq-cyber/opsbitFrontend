@@ -41,6 +41,7 @@ export default function IntegracoesScreen() {
         provider: type?.slug || type?.name || '—',
         description: type?.description,
         status: mappedStatus,
+        isEnabled: ui.isEnabled,
         updatedAt: ui.updatedAt ? new Date(ui.updatedAt).toLocaleString('pt-BR') : undefined,
         scopes: [],
       };

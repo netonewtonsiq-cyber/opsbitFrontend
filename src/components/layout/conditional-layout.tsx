@@ -2,7 +2,9 @@
 
 import { AppSidebar } from '@/components/layout/sidebar';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+import { useUserStore } from '@/store/userStore';
 import { MenuIcon } from 'lucide-react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -17,6 +19,27 @@ const excludedPaths = ['login', 'register', '/', 'reset-password'];
 export function ConditionalLayout({ children }: ConditionalLayoutProps) {
   const pathname = usePathname().split('/')[1];
   const shouldShowSidebar = !excludedPaths.includes(pathname) && pathname !== '';
+  const { user } = useUserStore();
+
+  const badgeLabel = (() => {
+    const subscription = user?.subscription;
+    if (!subscription) return null;
+    const endsAt = subscription.subscriptionEndsAt ? new Date(subscription.subscriptionEndsAt) : null;
+    const notEnded = !endsAt || endsAt.getTime() > Date.now();
+    if (!notEnded) return null;
+    if (subscription.isTrialing) return 'TRIAL';
+    if (subscription.isActive) return 'PRO';
+    return null;
+  })();
+
+  const shouldShowSubscribe = (() => {
+    const subscription = user?.subscription;
+    if (!subscription) return true;
+    const endsAt = subscription.subscriptionEndsAt ? new Date(subscription.subscriptionEndsAt) : null;
+    const ended = endsAt ? endsAt.getTime() <= Date.now() : false;
+    const inactive = !subscription.isActive && !subscription.isTrialing;
+    return ended || inactive;
+  })();
 
   if (!shouldShowSidebar) {
     return <>{children}</>;
@@ -50,10 +73,23 @@ export function ConditionalLayout({ children }: ConditionalLayoutProps) {
                 <Image src="/logo.png" alt="Logo CryptoBot" width={30} height={20} />
               </div>
               <span className="text-white text-lg font-bold">CryptoBot</span>
-              <Badge variant="secondary" className="bg-purple-100 text-purple-700 text-xs font-medium px-2 py-0.5">
-                PRO
-              </Badge>
+              {badgeLabel && (
+                <Badge variant="secondary" className="bg-purple-100 text-purple-700 text-xs font-medium px-2 py-0.5">
+                  {badgeLabel}
+                </Badge>
+              )}
             </div>
+          </div>
+
+          {/* Right side - Subscribe CTA */}
+          <div className="flex items-center">
+            {shouldShowSubscribe && (
+              <a href="/assinatura">
+                <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
+                  Assinar
+                </Button>
+              </a>
+            )}
           </div>
         </header>
 

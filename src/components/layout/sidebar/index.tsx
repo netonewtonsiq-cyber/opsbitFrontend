@@ -43,6 +43,7 @@ import {
   User,
 } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -82,11 +83,11 @@ const items: MenuItem[] = [
     url: '/integracoes',
     icon: FolderOpen,
   },
-  {
-    title: 'Configuracoes',
-    url: '/settings',
-    icon: Settings,
-  },
+  // {
+  //   title: 'Configuracoes',
+  //   url: '/settings',
+  //   icon: Settings,
+  // },
   // {
   //   title: 'Market',
   //   url: '/market',
@@ -274,14 +275,14 @@ export function AppSidebar() {
             <div className="p-4 flex-1">
               <div className="grid grid-cols-2 gap-3">
                 {items.map((item) => (
-                  <a
+                  <Link
                     key={item.title}
                     href={item.url}
                     className="bg-card border border-border rounded-[0.75rem] p-4 flex flex-col items-center text-center justify-center gap-1 shadow-sm hover:bg-muted/20 transition-colors min-h-[100px] cursor-pointer"
                   >
                     <item.icon className="w-6 h-6 text-primary" />
                     <span className="text-sm font-medium text-foreground leading-tight">{item.title}</span>
-                  </a>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -342,12 +343,12 @@ export function AppSidebar() {
                             )}
                           </div>
 
-                          <a
+                          <Link
                             href={item.url}
                             className="items-center gap-3 w-full hidden group-data-[collapsible=icon]:flex"
                           >
                             <item.icon className="w-5 h-5 text-muted-foreground" />
-                          </a>
+                          </Link>
                         </SidebarMenuButton>
 
                         {/* Subitems */}
@@ -365,7 +366,7 @@ export function AppSidebar() {
                                     : 'text-muted-foreground'
                                 } text-sm`}
                               >
-                                <a href={subitem.url} className="flex items-center gap-3">
+                                <Link href={subitem.url} className="flex items-center gap-3">
                                   <subitem.icon
                                     className={`w-4 h-4 ${
                                       pathname === subitem.url ? 'text-primary' : 'text-muted-foreground'
@@ -380,7 +381,7 @@ export function AppSidebar() {
                                   >
                                     {subitem.title}
                                   </span>
-                                </a>
+                                </Link>
                               </SidebarMenuButton>
                             ))}
                           </div>
@@ -398,7 +399,7 @@ export function AppSidebar() {
                             : 'text-muted-foreground'
                         }`}
                       >
-                        <a href={item.url} className="flex items-center gap-3">
+                        <Link href={item.url} className="flex items-center gap-3">
                           <item.icon
                             className={`w-5 h-5 ${pathname === item.url ? 'text-primary' : 'text-muted-foreground'}`}
                           />
@@ -409,7 +410,7 @@ export function AppSidebar() {
                           >
                             {item.title}
                           </span>
-                        </a>
+                        </Link>
                       </SidebarMenuButton>
                     )}
                   </SidebarMenuItem>

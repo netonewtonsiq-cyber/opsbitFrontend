@@ -21,7 +21,7 @@ export default function AutomacaoDeEntradaTab() {
   const [ordersCount, setOrdersCount] = useState<number>(0);
   const [priceIntervalUsd, setPriceIntervalUsd] = useState<number>(0);
   const [initialPriceUsd, setInitialPriceUsd] = useState<number>(0);
-  const [takeProfitPercent, setTakeProfitPercent] = useState<number>(0);
+  const [maxPriceUsd, setMaxPriceUsd] = useState<number>(0);
   const [operationType, setOperationType] = useState<'compra' | 'venda'>('compra');
   const [leverageX, setLeverageX] = useState<number>(0);
 
@@ -34,7 +34,7 @@ export default function AutomacaoDeEntradaTab() {
       setOrdersCount(Number(s.ordersAmount ?? 0));
       setPriceIntervalUsd(Number(s.priceInterval ?? 0));
       setInitialPriceUsd(Number(s.minPrice ?? 0));
-      setTakeProfitPercent(Number(s.takeProfit ?? 0));
+      setMaxPriceUsd(Number(s.maxPrice ?? 0));
       setLeverageX(Number(s.leverage ?? 0));
       setOperationType(s.operationType === 'SELL' ? 'venda' : 'compra');
     }
@@ -49,7 +49,7 @@ export default function AutomacaoDeEntradaTab() {
       ordersAmount: ordersCount,
       priceInterval: priceIntervalUsd,
       minPrice: initialPriceUsd,
-      takeProfit: takeProfitPercent,
+      maxPrice: maxPriceUsd,
       leverage: leverageX,
       operationType: operationType === 'venda' ? 'SELL' : 'BUY',
     });
@@ -72,84 +72,123 @@ export default function AutomacaoDeEntradaTab() {
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="total-sats">Valor total (sats)</Label>
-            <Input
-              id="total-sats"
-              type="number"
-              min={0}
-              step={1}
-              inputMode="decimal"
-              placeholder="Ex: 1000"
-              value={totalInSats}
-              onChange={(e) => setTotalInSats(Number(e.target.value))}
-              className="bg-muted/20"
-              disabled={!enabled}
-            />
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="max-price">
+                Preço máximo do Bitcoin
+                <span className="text-xs text-muted-foreground">($)</span>
+              </Label>
+              <div className="relative">
+                <Input
+                  id="max-price"
+                  type="number"
+                  min={0}
+                  step={1}
+                  inputMode="decimal"
+                  placeholder="Ex: 90000"
+                  value={maxPriceUsd}
+                  onChange={(e) => setMaxPriceUsd(Number(e.target.value))}
+                  className="bg-muted/20 pr-12"
+                  disabled={!enabled}
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                  USD
+                </span>
+              </div>
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="orders-count">Quantidade de ordens</Label>
-            <Input
-              id="orders-count"
-              type="number"
-              min={1}
-              step={1}
-              inputMode="decimal"
-              placeholder="Ex: 5"
-              value={ordersCount}
-              onChange={(e) => setOrdersCount(Number(e.target.value))}
-              className="bg-muted/20"
-              disabled={!enabled}
-            />
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="leverage">
+                Alavancagem
+                <span className="text-xs text-muted-foreground">(x)</span>
+              </Label>
+              <div className="relative">
+                <Input
+                  id="leverage"
+                  type="number"
+                  min={1}
+                  step={1}
+                  inputMode="decimal"
+                  placeholder="Ex: 10"
+                  value={leverageX}
+                  onChange={(e) => setLeverageX(Number(e.target.value))}
+                  className="bg-muted/20 pr-10"
+                  disabled={!enabled}
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                  x
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="total-sats">
+                Valor total
+                <span className="text-xs text-muted-foreground">($)</span>
+              </Label>
+
+              <div className="relative">
+                <Input
+                  id="total-sats"
+                  type="number"
+                  min={0}
+                  step={1}
+                  inputMode="decimal"
+                  placeholder="Ex: 1000"
+                  value={totalInSats}
+                  onChange={(e) => setTotalInSats(Number(e.target.value))}
+                  className="bg-muted/20 pr-12"
+                  disabled={!enabled}
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                  USD
+                </span>
+              </div>
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="price-interval">Intervalo de preço ($)</Label>
-            <Input
-              id="price-interval"
-              type="number"
-              min={0}
-              step={1}
-              inputMode="decimal"
-              placeholder="Ex: 100"
-              value={priceIntervalUsd}
-              onChange={(e) => setPriceIntervalUsd(Number(e.target.value))}
-              className="bg-muted/20"
-              disabled={!enabled}
-            />
-          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="orders-count">Quantidade de ordens</Label>
+              <Input
+                id="orders-count"
+                type="number"
+                min={1}
+                step={1}
+                inputMode="decimal"
+                placeholder="Ex: 5"
+                value={ordersCount}
+                onChange={(e) => setOrdersCount(Number(e.target.value))}
+                className="bg-muted/20"
+                disabled={!enabled}
+              />
+            </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="initial-price">Preço inicial do Bitcoin ($)</Label>
-            <Input
-              id="initial-price"
-              type="number"
-              min={0}
-              step={1}
-              inputMode="decimal"
-              placeholder="Ex: 85000"
-              value={initialPriceUsd}
-              onChange={(e) => setInitialPriceUsd(Number(e.target.value))}
-              className="bg-muted/20"
-              disabled={!enabled}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="takeprofit">TakeProfit (%)</Label>
-            <Input
-              id="takeprofit"
-              type="number"
-              min={0}
-              step={0.1}
-              inputMode="decimal"
-              placeholder="Ex: 1.5"
-              value={takeProfitPercent}
-              onChange={(e) => setTakeProfitPercent(Number(e.target.value))}
-              className="bg-muted/20"
-              disabled={!enabled}
-            />
+            <div className="space-y-2">
+              <Label htmlFor="price-interval">
+                Intervalo de preço
+                <span className="text-xs text-muted-foreground">($)</span>
+              </Label>
+              <div className="relative">
+                <Input
+                  id="price-interval"
+                  type="number"
+                  min={0}
+                  step={1}
+                  inputMode="decimal"
+                  placeholder="Ex: 100"
+                  value={priceIntervalUsd}
+                  onChange={(e) => setPriceIntervalUsd(Number(e.target.value))}
+                  className="bg-muted/20 pr-12"
+                  disabled={!enabled}
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                  USD
+                </span>
+              </div>
+            </div>
           </div>
 
           <div className="space-y-2">
@@ -167,22 +206,6 @@ export default function AutomacaoDeEntradaTab() {
                 <SelectItem value="venda">Venda</SelectItem>
               </SelectContent>
             </Select>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="leverage">Alavancagem (X)</Label>
-            <Input
-              id="leverage"
-              type="number"
-              min={1}
-              step={1}
-              inputMode="decimal"
-              placeholder="Ex: 10"
-              value={leverageX}
-              onChange={(e) => setLeverageX(Number(e.target.value))}
-              className="bg-muted/20"
-              disabled={!enabled}
-            />
           </div>
 
           <div className="pt-2">
@@ -243,12 +266,8 @@ export default function AutomacaoDeEntradaTab() {
                 <span className="text-primary font-semibold">{priceIntervalUsd || '-'}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span>Preço inicial</span>
-                <span className="text-primary font-semibold">{initialPriceUsd || '-'}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>TakeProfit por ordem</span>
-                <span className="text-primary font-semibold">{takeProfitPercent ? `${takeProfitPercent}%` : '-'}</span>
+                <span>Preço máximo</span>
+                <span className="text-primary font-semibold">{maxPriceUsd || '-'}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span>Tipo de operação</span>

@@ -3,9 +3,10 @@
 import ApiTokenInput from '@/components/forms/ApiTokenInput';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { IUserIntegrationsLNMarkets } from '@/types/UserIntegrations';
 import { useEffect, useMemo, useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 
 interface LnmarketsFormProps {
   defaultValues?: Partial<IUserIntegrationsLNMarkets>;
@@ -16,6 +17,7 @@ export default function LnmarketsForm({ defaultValues, onSubmit }: LnmarketsForm
   const {
     register,
     watch,
+    control,
     formState: { errors, isValid },
   } = useForm<IUserIntegrationsLNMarkets>({
     mode: 'onChange',
@@ -24,19 +26,21 @@ export default function LnmarketsForm({ defaultValues, onSubmit }: LnmarketsForm
       apiKey: defaultValues?.apiKey ?? '',
       apiSecret: defaultValues?.apiSecret ?? '',
       apiPassphrase: defaultValues?.apiPassphrase ?? '',
+      useTestnet: defaultValues?.useTestnet ?? false,
     },
   });
 
   // Watch only the fields we care about to build a stable payload
-  const watched = watch(['name', 'apiKey', 'apiSecret', 'apiPassphrase']);
+  const watched = watch(['name', 'apiKey', 'apiSecret', 'apiPassphrase', 'useTestnet']);
 
   const payload = useMemo<IUserIntegrationsLNMarkets>(() => {
-    const [name, apiKey, apiSecret, apiPassphrase] = watched as [string, string, string, string];
+    const [name, apiKey, apiSecret, apiPassphrase, useTestnet] = watched as [string, string, string, string, boolean];
     return {
       name: name || undefined,
       apiKey,
       apiSecret,
       apiPassphrase,
+      useTestnet,
     };
   }, [watched]);
 
@@ -93,6 +97,20 @@ export default function LnmarketsForm({ defaultValues, onSubmit }: LnmarketsForm
           {...register('apiPassphrase', { required: 'API Passphrase é obrigatória' })}
         />
         {errors.apiPassphrase && <p className="text-xs text-red-500 mt-1">{errors.apiPassphrase.message}</p>}
+      </div>
+
+      <div className="flex items-center justify-between">
+        <div className="space-y-0.5">
+          <Label htmlFor="useTestnet" className="mb-1 block">
+            Usar Testnet
+          </Label>
+          <p className="text-xs text-muted-foreground">Ative para usar o ambiente de testes.</p>
+        </div>
+        <Controller
+          name="useTestnet"
+          control={control}
+          render={({ field }) => <Switch id="useTestnet" checked={!!field.value} onCheckedChange={field.onChange} />}
+        />
       </div>
     </div>
   );

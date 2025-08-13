@@ -31,6 +31,7 @@ export interface IntegrationCardProps {
   updatedAt?: string; // formatted date string
   apiKey?: string;
   scopes?: string[]; // e.g., ["read", "trade", "withdraw"]
+  isEnabled?: boolean;
   className?: string;
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
@@ -72,6 +73,7 @@ export default function IntegrationCard({
   updatedAt,
   apiKey,
   scopes = [],
+  isEnabled,
   className,
   onEdit,
   onDelete,
@@ -126,7 +128,17 @@ export default function IntegrationCard({
         <div className="flex items-center gap-2 text-sm">
           <Icon className={cn('w-4 h-4', getStatusMeta(status).className)} />
           <span className={cn('font-medium', getStatusMeta(status).className)}>{label}</span>
-          {updatedAt ? <span className="text-xs text-muted-foreground ml-auto">{updatedAt}</span> : null}
+
+          <span
+            className={cn(
+              'ml-2 inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium',
+              !!isEnabled
+                ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
+                : 'bg-red-500/10 text-red-500 border-red-500/20',
+            )}
+          >
+            {!!isEnabled ? 'Ativa' : 'Inativa'}
+          </span>
         </div>
 
         {description ? <p className="text-sm text-muted-foreground leading-relaxed">{description}</p> : null}

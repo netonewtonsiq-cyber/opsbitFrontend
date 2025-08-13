@@ -26,7 +26,7 @@ export interface IAutomationSettings {
     ordersAmount?: number;
     priceInterval?: number;
     minPrice?: number;
-    takeProfit?: number;
+    maxPrice?: number;
     leverage?: number;
     operationType?: string;
     isEnabled?: boolean;
