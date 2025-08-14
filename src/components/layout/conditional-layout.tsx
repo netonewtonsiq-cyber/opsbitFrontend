@@ -57,7 +57,7 @@ export function ConditionalLayout({ children }: ConditionalLayoutProps) {
       <AppSidebar />
       <SidebarInset>
         {/* Toolbar */}
-        <header className="flex items-center justify-between px-4 py-3 bg-background shrink-0">
+        <header className="flex items-center justify-between px-4 py-3 bg-background shrink-0 max-w-screen-xl">
           {/* Left side - Hamburger menu (SidebarTrigger) */}
           <SidebarTrigger
             className="p-2 hover:bg-gray-100/10 rounded-lg transition-colors -ml-1 text-white"
@@ -70,9 +70,8 @@ export function ConditionalLayout({ children }: ConditionalLayoutProps) {
           <div className="flex items-center justify-center flex-1 mx-4">
             <div className="flex items-center gap-0 animate-in slide-in-from-bottom-2 duration-200 gap-2">
               <div className="flex items-center rounded-lg p-2">
-                <Image src="/logo.png" alt="Logo CryptoBot" width={30} height={20} />
+                <Image src="/logo.png" alt="Logo ProteusTrade" width={100} height={100} />
               </div>
-              <span className="text-white text-lg font-bold">CryptoBot</span>
               {badgeLabel && (
                 <Badge variant="secondary" className="bg-purple-100 text-purple-700 text-xs font-medium px-2 py-0.5">
                   {badgeLabel}
@@ -94,7 +93,7 @@ export function ConditionalLayout({ children }: ConditionalLayoutProps) {
         </header>
 
         {/* Page Content */}
-        <div className="flex-1 overflow-auto bg-background">{children}</div>
+        <div className="flex-1 overflow-auto bg-background max-w-screen-xl">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );

@@ -29,9 +29,9 @@ const FAQS: FaqItem[] = [
   {
     id: 'q1',
     category: 'geral',
-    question: 'O que é o CryptoBot?',
+    question: 'O que é o ProteusTrade?',
     answer:
-      'O CryptoBot é uma plataforma para gestão de investimentos em criptomoedas, permitindo conectar integrações, acompanhar métricas e otimizar suas operações.',
+      'O ProteusTrade é uma plataforma para gestão de investimentos em criptomoedas, permitindo conectar integrações, acompanhar métricas e otimizar suas operações.',
   },
   {
     id: 'q2',
@@ -204,9 +204,9 @@ export default function SuportePage() {
               <CardDescription>Fale com a nossa equipe de suporte.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <a href="mailto:suporte@cryptobot.com.br" className="block">
+              <a href="mailto:suporte@proteustrade.app" className="block">
                 <Button className="w-full rounded-[0.5rem]">
-                  <Mail className="w-4 h-4 mr-2" /> suporte@cryptobot.com.br
+                  <Mail className="w-4 h-4 mr-2" /> suporte@proteustrade.app
                 </Button>
               </a>
               <Separator />

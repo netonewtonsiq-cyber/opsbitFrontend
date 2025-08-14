@@ -1,0 +1,344 @@
+'use client';
+
+import * as React from 'react';
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useBitcoinStore } from '@/store/bitcoin.store';
+import { useUserInsurancesStore } from '@/store/userInsurances.store';
+import { IUserInsurances, UserInsurancesStatusEnum } from '@/types/UserInsurances';
+import { Check, DollarSign } from 'lucide-react';
+
+function formatNumber(value?: number | null) {
+  if (value === undefined || value === null) return '-';
+  return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(value);
+}
+
+function formatDate(value?: Date | string) {
+  if (!value) return '-';
+  const d = typeof value === 'string' ? new Date(value) : value;
+  if (Number.isNaN(d.getTime())) return '-';
+  return d.toLocaleString('pt-BR');
+}
+
+export default function MyInsuranceTab() {
+  const { userInsurances, isLoading, get, sell } = useUserInsurancesStore();
+  const [openSellId, setOpenSellId] = React.useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = React.useState<boolean>(false);
+  const { bitcoin, get: getBitcoin } = useBitcoinStore();
+  const selectedInsurance = React.useMemo(() => {
+    return userInsurances.find((x) => x._id === openSellId) || null;
+  }, [openSellId, userInsurances]);
+
+  function parseDeribitExpiry(code?: string): Date | null {
+    if (!code) return null;
+    const match = code.match(/^(\d{2})([A-Z]{3})(\d{2})$/i);
+    if (!match) return null;
+    const [, ddStr, mmmStr, yyStr] = match;
+    const day = Number(ddStr);
+    const months = {
+      JAN: 0,
+      FEB: 1,
+      MAR: 2,
+      APR: 3,
+      MAY: 4,
+      JUN: 5,
+      JUL: 6,
+      AUG: 7,
+      SEP: 8,
+      OCT: 9,
+      NOV: 10,
+      DEC: 11,
+    } as const;
+    const month = (months as Record<string, number>)[mmmStr.toUpperCase()];
+    if (month === undefined) return null;
+    const year = 2000 + Number(yyStr);
+    const date = new Date(Date.UTC(year, month, day));
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  function getRemainingDaysUntil(date?: Date | null): number | null {
+    if (!date) return null;
+    const now = new Date();
+    const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const end = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+    const msPerDay = 24 * 60 * 60 * 1000;
+    const diff = Math.ceil((end - start) / msPerDay);
+    return diff <= 0 ? 1 : diff;
+  }
+
+  function getStatusBadgeClass(status?: string): string {
+    switch ((status || '').toUpperCase()) {
+      case UserInsurancesStatusEnum.ACTIVE:
+        return 'bg-green-100 text-green-700 border-green-200';
+      case UserInsurancesStatusEnum.PENDING:
+        return 'bg-amber-100 text-amber-700 border-amber-200';
+      case UserInsurancesStatusEnum.INACTIVE:
+      default:
+        return 'bg-muted text-muted-foreground';
+    }
+  }
+
+  React.useEffect(() => {
+    get();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  React.useEffect(() => {
+    if (!bitcoin) {
+      getBitcoin();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bitcoin]);
+
+  return (
+    <div className="space-y-4">
+      <hr className="mb-6 mt-8" />
+      <div className="mb-4">
+        <h2 className="text-md font-bold">Meus Seguros</h2>
+        <p className="text-sm text-muted-foreground">Acompanhe os seguros comprados.</p>
+      </div>
+
+      {isLoading ? (
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Card key={`skeleton-${i}`}>
+              <CardContent className="p-4 space-y-3">
+                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-4 w-1/4" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : userInsurances.length === 0 ? (
+        <div className="rounded-md border p-6 text-center text-muted-foreground">Nenhum seguro encontrado</div>
+      ) : (
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+          {userInsurances.map((u: IUserInsurances) => {
+            const data = (u.insuranceData || {}) as {
+              instrument_name?: string;
+              underlying_index?: string;
+              volume?: number;
+            };
+            const instrument = data?.instrument_name;
+            const parts = instrument?.split('-') || [];
+            const expiryCode = parts[1];
+            const expiryDate = parseDeribitExpiry(expiryCode);
+            const remainingDays = getRemainingDaysUntil(expiryDate);
+            const targetStr = parts[2];
+            const targetUsd = targetStr !== undefined ? Number(targetStr) : NaN;
+            const buyPriceUsd =
+              u.buyPrice != null && bitcoin?.btcUsd != null ? u.buyPrice * bitcoin.btcUsd * 0.9 : null;
+            const pricePerDay =
+              buyPriceUsd != null && remainingDays != null ? (buyPriceUsd / remainingDays) * 0.9 : null;
+            const sellPriceUsd = u.sellPrice != null && bitcoin?.btcUsd != null ? u.sellPrice * bitcoin.btcUsd : null;
+            const isActive = true; //|| (u.status === UserInsurancesStatusEnum.ACTIVE && !u.sellDate);
+            return (
+              <Card key={u._id} className="h-full relative">
+                {u.status ? (
+                  <Badge className={`absolute right-3 top-3 ${getStatusBadgeClass(u.status)}`}>{u.status}</Badge>
+                ) : null}
+                <CardContent className="p-4 pb-0 grid grid-cols-2 gap-3">
+                  <div>
+                    <div className="text-xs text-muted-foreground">Target</div>
+                    <div className="font-medium">
+                      {Number.isNaN(targetUsd) ? '-' : `${formatNumber(targetUsd)} USD`}
+                    </div>
+                  </div>
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <div className="text-xs text-muted-foreground">Strike</div>
+                      <div className="font-medium">{expiryCode || '-'}</div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-xs text-muted-foreground">Preço por dia</div>
+                    <div className="font-medium">
+                      {pricePerDay == null ? '-' : `${formatNumber(pricePerDay)} USD / dia`}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">Preço total</div>
+                    <div className="font-medium">{formatNumber(buyPriceUsd)} USD</div>
+                  </div>
+
+                  <div>
+                    <div className="text-xs text-muted-foreground">Contratos</div>
+                    <div className="font-medium">{formatNumber(data?.volume)}</div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">Preço atualizado em</div>
+                    <div className="text-xs text-muted-foreground font-medium">
+                      {formatDate(u.updatedAt || u.createdAt)}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-xs text-muted-foreground">Índice</div>
+                    <div className="font-medium">{data?.underlying_index || '-'}</div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">Fonte</div>
+                    <div className="font-medium">{u.source || '-'}</div>
+                  </div>
+
+                  {u.sellPrice != null || u.sellDate ? (
+                    <div className="col-span-2 grid grid-cols-2 gap-3">
+                      <div>
+                        <div className="text-xs text-muted-foreground">Preço de venda</div>
+                        <div className="font-medium">{formatNumber(sellPriceUsd)} USD</div>
+                      </div>
+                      <div>
+                        <div className="text-xs text-muted-foreground">Data da venda</div>
+                        <div className="text-xs text-muted-foreground font-medium">{formatDate(u.sellDate)}</div>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  <div className="col-span-2 mt-2">
+                    {isActive ? (
+                      <Button
+                        variant="outline"
+                        className={`w-full hover:bg-background hover:border-primary hover:text-primary ${
+                          u.status === UserInsurancesStatusEnum.ACTIVE ? 'hover:text-red-500 hover:border-red-500' : ''
+                        }`}
+                        onClick={() => setOpenSellId(u._id || null)}
+                        disabled={isSubmitting}
+                      >
+                        {isSubmitting && openSellId === u._id ? (
+                          <Check className="w-4 h-4" />
+                        ) : (
+                          <DollarSign className="w-4 h-4" />
+                        )}
+                        {isSubmitting && openSellId === u._id ? (
+                          <span>Processando...</span>
+                        ) : (
+                          <span>Vender seguro</span>
+                        )}
+                      </Button>
+                    ) : (
+                      <Button variant="outline" className="w-full" disabled>
+                        {u.sellDate ? 'Seguro vendido' : 'Indisponível para venda'}
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      <Dialog open={!!openSellId} onOpenChange={(o) => !isSubmitting && setOpenSellId(o ? openSellId : null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirmar venda do seguro</DialogTitle>
+            <DialogDescription>Essa ação irá vender seu seguro pelo preço de mercado atual.</DialogDescription>
+          </DialogHeader>
+
+          {(() => {
+            const data = (selectedInsurance?.insuranceData || {}) as {
+              instrument_name?: string;
+              underlying_index?: string;
+              volume?: number;
+            };
+            const instrument = data?.instrument_name;
+            const parts = instrument?.split('-') || [];
+            const expiryCode = parts[1];
+            const expiryDate = parseDeribitExpiry(expiryCode);
+            const remainingDays = getRemainingDaysUntil(expiryDate);
+            const targetStr = parts[2];
+            const targetUsd = targetStr !== undefined ? Number(targetStr) : NaN;
+            const buyPriceUsd =
+              selectedInsurance?.buyPrice != null && bitcoin?.btcUsd != null
+                ? selectedInsurance.buyPrice * bitcoin.btcUsd * 0.9
+                : null;
+            const pricePerDay =
+              buyPriceUsd != null && remainingDays != null ? (buyPriceUsd / remainingDays) * 0.9 : null;
+
+            return (
+              <div className="space-y-3 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Índice</span>
+                  <span className="font-medium">{data?.underlying_index || '-'}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Strike</span>
+                  <span className="font-medium">{expiryCode || '-'}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Target</span>
+                  <span className="font-medium">
+                    {Number.isNaN(targetUsd) ? '-' : `${formatNumber(targetUsd)} USD`}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Preço por dia</span>
+                  <span className="font-medium">
+                    {pricePerDay === null ? '-' : `${formatNumber(pricePerDay)} USD / dia`}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Preço total</span>
+                  <span className="font-medium">{buyPriceUsd === null ? '-' : `${formatNumber(buyPriceUsd)} USD`}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Data da compra</span>
+                  <span className="font-medium">{formatDate(selectedInsurance?.buyDate)}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Fonte</span>
+                  <span className="font-medium">{selectedInsurance?.source || '-'}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Status</span>
+                  <span className="font-medium">{selectedInsurance?.status || '-'}</span>
+                </div>
+                {instrument ? (
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Instrumento</span>
+                    <span className="font-medium">{instrument}</span>
+                  </div>
+                ) : null}
+              </div>
+            );
+          })()}
+
+          <DialogFooter>
+            <Button variant="secondary" onClick={() => setOpenSellId(null)} disabled={isSubmitting}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={async () => {
+                if (!openSellId) return;
+                try {
+                  setIsSubmitting(true);
+                  const ok = await sell({ _id: openSellId });
+                  if (ok) setOpenSellId(null);
+                } finally {
+                  setIsSubmitting(false);
+                }
+              }}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Confirmando...' : 'Confirmar venda'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

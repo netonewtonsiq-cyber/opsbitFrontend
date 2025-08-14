@@ -16,7 +16,6 @@ interface AutomationSettingsActions {
 
   get: () => Promise<void>;
   updateMarginProtection: (_id: string, data: NonNullable<IAutomationSettings['marginProtection']>) => Promise<boolean>;
-  updatePriceAlert: (_id: string, data: NonNullable<IAutomationSettings['priceAlert']>) => Promise<boolean>;
   updateTakeProfit: (_id: string, data: NonNullable<IAutomationSettings['takeProfit']>) => Promise<boolean>;
   updateStopGain: (_id: string, data: NonNullable<IAutomationSettings['stopGain']>) => Promise<boolean>;
   updateEntranceAutomation: (
@@ -24,6 +23,7 @@ interface AutomationSettingsActions {
     data: NonNullable<IAutomationSettings['entranceAutomation']>,
   ) => Promise<boolean>;
   enableOrDisable: (_id: string, data: Partial<IAutomationSettings>) => Promise<boolean>;
+  refreshBalance: () => Promise<boolean>;
 }
 
 type AutomationSettingsStore = AutomationSettingsState & AutomationSettingsActions;
@@ -79,27 +79,6 @@ export const useAutomationSettingsStore = create<AutomationSettingsStore>((set, 
       console.error('Error updating margin protection:', error);
       set({ isLoading: false, error: 'Erro ao atualizar proteção de margem' });
       toast.error(extractErrorMessage(error, 'Erro ao atualizar proteção de margem'));
-      return false;
-    }
-  },
-
-  updatePriceAlert: async (_id, data) => {
-    set({ isLoading: true, error: null });
-    try {
-      const response = await AutomationSettingsAPI.updatePriceAlert({ _id, priceAlert: data });
-      const newAutomationSettings = response.data.data as IAutomationSettings;
-      if (newAutomationSettings) {
-        set({ automationSettings: newAutomationSettings || null, isLoading: false });
-      } else {
-        await get().get();
-      }
-      set({ isLoading: false });
-      toast.success('Alerta de preço atualizado');
-      return true;
-    } catch (error: unknown) {
-      console.error('Error updating price alert:', error);
-      set({ isLoading: false, error: 'Erro ao atualizar alerta de preço' });
-      toast.error(extractErrorMessage(error, 'Erro ao atualizar alerta de preço'));
       return false;
     }
   },
@@ -184,6 +163,27 @@ export const useAutomationSettingsStore = create<AutomationSettingsStore>((set, 
       console.error('Error updating entrance automation:', error);
       set({ isLoading: false, error: 'Erro ao atualizar automação de entrada' });
       toast.error(extractErrorMessage(error, 'Erro ao atualizar automação de entrada'));
+      return false;
+    }
+  },
+
+  refreshBalance: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      const response = await AutomationSettingsAPI.refreshBalance();
+      const newAutomationSettings = response.data.data as IAutomationSettings;
+      if (newAutomationSettings) {
+        set({ automationSettings: newAutomationSettings || null, isLoading: false });
+      } else {
+        await get().get();
+      }
+      set({ isLoading: false });
+      toast.success('Saldo atualizado');
+      return true;
+    } catch (error: unknown) {
+      console.error('Error refreshing balance:', error);
+      set({ isLoading: false, error: 'Erro ao atualizar saldo' });
+      toast.error(extractErrorMessage(error, 'Erro ao atualizar saldo'));
       return false;
     }
   },

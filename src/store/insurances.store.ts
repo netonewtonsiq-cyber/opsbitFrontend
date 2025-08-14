@@ -1,5 +1,5 @@
 import InsurancesAPI from '@/api/Insurances';
-import { IInsurance } from '@/types/Insurances';
+import { IBestInsurancesGroup, IInsurance } from '@/types/Insurances';
 import { toast } from 'sonner';
 import { create } from 'zustand';
 
@@ -7,12 +7,14 @@ interface InsurancesState {
   insurances: IInsurance[];
   isLoading: boolean;
   count: number;
+  bestInsurances?: IBestInsurancesGroup[];
 }
 
 interface InsurancesActions {
   setInsurances: (insurances: IInsurance[]) => void;
   setLoading: (loading: boolean) => void;
   setCount: (count: number) => void;
+  setBestInsurances?: (groups: IBestInsurancesGroup[]) => void;
   get: (params?: {
     search?: string;
     page?: number;
@@ -30,6 +32,7 @@ interface InsurancesActions {
     dateTo?: string;
     dateField?: string;
   }) => Promise<string[]>;
+  getBestInsurances?: () => Promise<IBestInsurancesGroup[]>;
 }
 
 type InsurancesStore = InsurancesState & InsurancesActions;
@@ -47,11 +50,13 @@ export const useInsurancesStore = create<InsurancesStore>((set) => ({
   insurances: [],
   isLoading: false,
   count: 0,
+  bestInsurances: [],
 
   // Actions
   setInsurances: (insurances) => set({ insurances }),
   setLoading: (isLoading) => set({ isLoading }),
   setCount: (count) => set({ count }),
+  setBestInsurances: (bestInsurances) => set({ bestInsurances }),
 
   // API Actions
   get: async (params) => {
@@ -84,6 +89,21 @@ export const useInsurancesStore = create<InsurancesStore>((set) => ({
       set({ isLoading: false });
       toast.error(extractErrorMessage(error, 'Erro ao buscar datas do instrumento'));
       return [];
+    }
+  },
+
+  getBestInsurances: async () => {
+    set({ isLoading: true });
+    try {
+      const response = await InsurancesAPI.getBestInsurances();
+      const groups = (response?.data?.data as IBestInsurancesGroup[]) || [];
+      set({ bestInsurances: groups, isLoading: false });
+      return groups;
+    } catch (error: unknown) {
+      console.error('Error fetching best insurances:', error);
+      set({ isLoading: false });
+      toast.error(extractErrorMessage(error, 'Erro ao buscar melhores seguros'));
+      return [] as IBestInsurancesGroup[];
     }
   },
 }));

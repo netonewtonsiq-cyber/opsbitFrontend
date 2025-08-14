@@ -3,7 +3,6 @@
 import UserAPI from '@/api/User';
 import UserProfileModal from '@/components/modals/UserProfileModal';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,11 +28,11 @@ import { useAuthStore } from '@/store/authStore';
 import { useUserStore } from '@/store/userStore';
 import type { LucideIcon } from 'lucide-react';
 import {
-  BookOpen,
   Bot,
   ChevronDown,
   ChevronRight,
   ChevronUp,
+  DollarSign,
   FolderOpen,
   HelpCircle,
   Home,
@@ -100,10 +99,15 @@ const items: MenuItem[] = [
   //     },
   //   ],
   // },
+  // {
+  //   title: 'Tutorials',
+  //   url: '/tutorials',
+  //   icon: BookOpen,
+  // },
   {
-    title: 'Tutorials',
-    url: '/tutorials',
-    icon: BookOpen,
+    title: 'Conversor',
+    url: '/conversor',
+    icon: DollarSign,
   },
   {
     title: 'Suporte',
@@ -246,33 +250,19 @@ export function AppSidebar() {
           <SidebarContent className="w-full min-h-screen">
             {/* Mobile User Profile Section */}
             <div className="p-6 pb-0">
-              <div className="flex flex-col items-center text-center mb-6">
+              <div className="flex flex-col items-center text-center">
                 <Avatar className="w-20 h-20 mb-4">
                   <AvatarImage src={userAvatar || '/api/placeholder/80/80'} />
                   <AvatarFallback className="bg-primary/20 text-primary text-xl font-semibold">
                     {userInitials}
                   </AvatarFallback>
                 </Avatar>
-                <h2 className="text-lg font-semibold text-foreground mb-1">{userName}</h2>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="font-medium bg-card border-border text-foreground cursor-pointer rounded-[0.5rem] px-10 py-2"
-                  onClick={() => setIsProfileOpen(true)}
-                >
-                  Perfil
-                </Button>
+                <h2 className="text-lg font-semibold text-foreground mb-1 capitalize">{userName}</h2>
               </div>
-
-              {/* Configurações Button */}
-              <Button className="w-full bg-primary hover:bg-[#00e685] text-primary-foreground rounded-[0.5rem]">
-                <Settings className="w-4 h-4 mr-2" />
-                Configurações
-              </Button>
             </div>
 
             {/* Navigation Cards Grid */}
-            <div className="p-4 flex-1">
+            <div className="p-4 flex-1 pt-2">
               <div className="grid grid-cols-2 gap-3">
                 {items.map((item) => (
                   <Link
@@ -308,13 +298,13 @@ export function AppSidebar() {
             {/* Show logo only in expanded state */}
             <div className="group-data-[collapsible=icon]:hidden">
               <div className="flex items-center rounded-lg p-2">
-                <Image src="/logo.png" alt="Logo CryptoBot" width={100} height={50} />
+                <Image src="/logo.png" alt="Logo ProteusTrade" width={100} height={50} />
               </div>
             </div>
 
             {/* Show logo only in minimized state */}
             <div className="group-data-[collapsible=icon]:flex hidden">
-              <Image src="/favicon-32x32.png" alt="Logo CryptoBot" width={30} height={30} />
+              <Image src="/favicon-32x32.png" alt="Logo ProteusTrade" width={30} height={30} />
             </div>
           </div>
         </SidebarHeader>
@@ -324,7 +314,7 @@ export function AppSidebar() {
             <SidebarGroupContent>
               <SidebarMenu>
                 {items.map((item) => (
-                  <SidebarMenuItem key={item.title}>
+                  <SidebarMenuItem key={item.title} className="border-b border-border/90 last:border-b-0">
                     {item.subitems ? (
                       // Item with subitems - expandable
                       <div>

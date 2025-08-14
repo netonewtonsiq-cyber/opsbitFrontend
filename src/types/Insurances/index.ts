@@ -33,3 +33,16 @@ export interface IInsurance {
 export const InsuranceSourceEnum = {
   DERIBIT: 'DERIBIT',
 };
+
+// Best insurances grouped response types
+export interface IBestInsuranceItem {
+  insurance: IInsurance;
+  coefficient: number;
+  strike: number;
+}
+
+export interface IBestInsurancesGroup {
+  expiryRaw: string; // e.g., "29AUG25"
+  expiryDate: string; // ISO date string
+  items: IBestInsuranceItem[];
+}

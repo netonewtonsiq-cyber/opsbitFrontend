@@ -35,7 +35,7 @@ export function AuthContainer() {
           <Zap className="text-primary-foreground" />
         </div>
         <div className="text-center">
-          <h1 className="text-3xl font-semibold text-white">CryptoBot Pro</h1>
+          <h1 className="text-3xl font-semibold text-white">ProteusTrade Pro</h1>
           <p className="text-sm text-muted-foreground">Entre na sua conta</p>
         </div>
       </div>
@@ -50,7 +50,7 @@ export function AuthContainer() {
       </div>
 
       {/* Footer */}
-      <p className="mt-8 text-xs text-muted-foreground">© 2025 CryptoBot Pro. Todos os direitos reservados.</p>
+      <p className="mt-8 text-xs text-muted-foreground">© 2025 ProteusTrade Pro. Todos os direitos reservados.</p>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { API } from '@/api/index';
+import { IBestInsurancesGroup } from '@/types/Insurances';
 
 const get = async (query: {
   search?: string;
@@ -21,9 +22,12 @@ interface InstrumentDatesQuery {
 const instrumentDates = async (query: InstrumentDatesQuery) =>
   API.get('/insurances/instrument-dates', { params: query });
 
+const getBestInsurances = async () => API.get<{ data: IBestInsurancesGroup[] }>('/insurances/best-insurances');
+
 const InsurancesAPI = {
   get,
   instrumentDates,
+  getBestInsurances,
 };
 
 export default InsurancesAPI;

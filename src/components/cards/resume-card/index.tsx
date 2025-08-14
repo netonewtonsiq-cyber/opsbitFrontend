@@ -41,8 +41,9 @@ export function ResumeCard({ card, isLoading }: ResumeCardProps) {
   return (
     <Card key={card.title} className="hover:shadow-md transition-shadow gap-0">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-0">
-        <CardTitle className="text-sm font-medium text-gray-800">
-          <span className="text-2xl font-bold mr-2 text-black">{card.value || '0'}</span>
+        <CardTitle className="text-sm font-medium text-gray-300">
+          <span className="text-2xl font-bold mr-2 text-white">{card.value || '0'}</span>
+          <br />
           {card.title}
         </CardTitle>
         <div className={`p-2 rounded-full ${card.bgColor || 'bg-gray-100'}`}>

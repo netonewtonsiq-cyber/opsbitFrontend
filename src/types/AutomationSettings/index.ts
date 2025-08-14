@@ -6,29 +6,23 @@ export interface IAutomationSettings {
     newSettlementDistance?: number;
     isEnabled?: boolean;
   };
-  priceAlert?: {
-    minPrice?: number;
-    maxPrice?: number;
-    intervalOfAlert?: number;
-    isEnabled?: boolean;
-  };
   takeProfit?: {
-    takeProfit?: number;
+    amount?: number;
     isEnabled?: boolean;
   };
   stopGain?: {
-    stopGain?: number;
+    amount?: number;
     interval?: number;
     isEnabled?: boolean;
   };
   entranceAutomation?: {
-    totalAmount?: number;
-    ordersAmount?: number;
+    settlementPrice?: number;
+    balance?: number;
+    orderPrice?: number;
+    maxOrders?: number;
     priceInterval?: number;
-    minPrice?: number;
     maxPrice?: number;
     leverage?: number;
-    operationType?: string;
     isEnabled?: boolean;
   };
   isEnabled?: boolean;
@@ -36,8 +30,3 @@ export interface IAutomationSettings {
   createdAt?: Date;
   updatedAt?: Date;
 }
-
-export const AutomationSettingsOperationType = {
-  BUY: 'BUY',
-  SELL: 'SELL',
-};

@@ -2,18 +2,17 @@
 
 import { useEffect, useState } from 'react';
 
-import { Save } from 'lucide-react';
+import { RefreshCcw, Save } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { useAutomationSettingsStore } from '@/store/automationSettings.store';
 
 export default function AutomacaoDeEntradaTab() {
-  const { automationSettings, isLoading, updateEntranceAutomation } = useAutomationSettingsStore();
+  const { automationSettings, isLoading, updateEntranceAutomation, refreshBalance } = useAutomationSettingsStore();
 
   // Form state
   const [enabled, setEnabled] = useState<boolean>(false);
@@ -22,7 +21,6 @@ export default function AutomacaoDeEntradaTab() {
   const [priceIntervalUsd, setPriceIntervalUsd] = useState<number>(0);
   const [initialPriceUsd, setInitialPriceUsd] = useState<number>(0);
   const [maxPriceUsd, setMaxPriceUsd] = useState<number>(0);
-  const [operationType, setOperationType] = useState<'compra' | 'venda'>('compra');
   const [leverageX, setLeverageX] = useState<number>(0);
 
   // Hydrate local state from store
@@ -30,13 +28,12 @@ export default function AutomacaoDeEntradaTab() {
     const s = automationSettings?.entranceAutomation;
     if (s) {
       setEnabled(Boolean(s.isEnabled));
-      setTotalInSats(Number(s.totalAmount ?? 0));
-      setOrdersCount(Number(s.ordersAmount ?? 0));
+      setTotalInSats(Number(s.balance ?? 0));
+      setOrdersCount(Number(s.maxOrders ?? 0));
       setPriceIntervalUsd(Number(s.priceInterval ?? 0));
-      setInitialPriceUsd(Number(s.minPrice ?? 0));
+      setInitialPriceUsd(Number(s.orderPrice ?? 0));
       setMaxPriceUsd(Number(s.maxPrice ?? 0));
       setLeverageX(Number(s.leverage ?? 0));
-      setOperationType(s.operationType === 'SELL' ? 'venda' : 'compra');
     }
   }, [automationSettings]);
 
@@ -45,13 +42,12 @@ export default function AutomacaoDeEntradaTab() {
     if (!id) return;
     await updateEntranceAutomation(id, {
       isEnabled: enabled,
-      totalAmount: totalInSats,
-      ordersAmount: ordersCount,
+      maxOrders: ordersCount,
       priceInterval: priceIntervalUsd,
-      minPrice: initialPriceUsd,
       maxPrice: maxPriceUsd,
       leverage: leverageX,
-      operationType: operationType === 'venda' ? 'SELL' : 'BUY',
+      balance: totalInSats,
+      orderPrice: initialPriceUsd,
     });
   };
 
@@ -96,6 +92,44 @@ export default function AutomacaoDeEntradaTab() {
                 </span>
               </div>
             </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="total-sats">
+                Valor total de garantias
+                <span className="text-xs text-muted-foreground">(sats)</span>
+              </Label>
+
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Input
+                    id="total-sats"
+                    type="number"
+                    min={0}
+                    step={1}
+                    inputMode="decimal"
+                    placeholder="Ex: 1000"
+                    value={totalInSats}
+                    onChange={(e) => setTotalInSats(Number(e.target.value))}
+                    className="bg-muted/20 pr-12"
+                    disabled={!enabled}
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                    sats
+                  </span>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={refreshBalance}
+                  disabled={isLoading}
+                  aria-label="Atualizar saldo"
+                  title="Atualizar saldo"
+                >
+                  <RefreshCcw className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -124,21 +158,20 @@ export default function AutomacaoDeEntradaTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="total-sats">
-                Valor total
+              <Label htmlFor="price-interval">
+                Intervalo de preço
                 <span className="text-xs text-muted-foreground">($)</span>
               </Label>
-
               <div className="relative">
                 <Input
-                  id="total-sats"
+                  id="price-interval"
                   type="number"
                   min={0}
                   step={1}
                   inputMode="decimal"
-                  placeholder="Ex: 1000"
-                  value={totalInSats}
-                  onChange={(e) => setTotalInSats(Number(e.target.value))}
+                  placeholder="Ex: 100"
+                  value={priceIntervalUsd}
+                  onChange={(e) => setPriceIntervalUsd(Number(e.target.value))}
                   className="bg-muted/20 pr-12"
                   disabled={!enabled}
                 />
@@ -167,20 +200,20 @@ export default function AutomacaoDeEntradaTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="price-interval">
-                Intervalo de preço
+              <Label htmlFor="order-price">
+                Preço da ordem
                 <span className="text-xs text-muted-foreground">($)</span>
               </Label>
               <div className="relative">
                 <Input
-                  id="price-interval"
+                  id="order-price"
                   type="number"
                   min={0}
                   step={1}
                   inputMode="decimal"
-                  placeholder="Ex: 100"
-                  value={priceIntervalUsd}
-                  onChange={(e) => setPriceIntervalUsd(Number(e.target.value))}
+                  placeholder="Ex: 85000"
+                  value={initialPriceUsd}
+                  onChange={(e) => setInitialPriceUsd(Number(e.target.value))}
                   className="bg-muted/20 pr-12"
                   disabled={!enabled}
                 />
@@ -189,23 +222,6 @@ export default function AutomacaoDeEntradaTab() {
                 </span>
               </div>
             </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label>Tipo de operação</Label>
-            <Select
-              value={operationType}
-              onValueChange={(v: 'compra' | 'venda') => setOperationType(v)}
-              disabled={!enabled}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Selecione" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="compra">Compra</SelectItem>
-                <SelectItem value="venda">Venda</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
 
           <div className="pt-2">
@@ -254,25 +270,26 @@ export default function AutomacaoDeEntradaTab() {
             <div className="font-semibold text-primary mb-2">AUTOMAÇÃO DE ENTRADA</div>
             <div className="text-sm space-y-2">
               <div className="flex items-center justify-between">
-                <span>Valor total em satoshi</span>
-                <span className="text-primary font-semibold">{totalInSats || '-'}</span>
+                <span>Valor total de garantias em satoshi</span>
+                <span className="text-primary font-semibold">{totalInSats || '-'} sats</span>
               </div>
               <div className="flex items-center justify-between">
                 <span>Quantidade de ordens</span>
                 <span className="text-primary font-semibold">{ordersCount || '-'}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span>Variação de preço</span>
-                <span className="text-primary font-semibold">{priceIntervalUsd || '-'}</span>
+                <span>Preço da ordem</span>
+                <span className="text-primary font-semibold">{initialPriceUsd || '-'} USD</span>
               </div>
               <div className="flex items-center justify-between">
-                <span>Preço máximo</span>
-                <span className="text-primary font-semibold">{maxPriceUsd || '-'}</span>
+                <span>Variação de preço entre ordens</span>
+                <span className="text-primary font-semibold">{priceIntervalUsd || '-'} USD</span>
               </div>
               <div className="flex items-center justify-between">
-                <span>Tipo de operação</span>
-                <span className="text-primary font-semibold">{operationType === 'compra' ? 'Compra' : 'Venda'}</span>
+                <span>Preço máximo do Bitcoin para operar</span>
+                <span className="text-primary font-semibold">{maxPriceUsd || '-'} USD</span>
               </div>
+
               <div className="flex items-center justify-between">
                 <span>Alavancagem</span>
                 <span className="text-primary font-semibold">{leverageX ? `${leverageX}x` : '-'}</span>

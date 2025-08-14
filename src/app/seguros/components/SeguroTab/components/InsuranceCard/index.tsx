@@ -1,9 +1,10 @@
 'use client';
 
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { IInsurance } from '@/types/Insurances';
-import { Check, ShieldCheck } from 'lucide-react';
+import { Check, Crown, ShieldCheck } from 'lucide-react';
 
 function formatNumber(value?: number | null) {
   if (value === undefined || value === null) return '-';
@@ -17,26 +18,76 @@ function formatDate(value?: Date | string) {
   return d.toLocaleString('pt-BR');
 }
 
+function parseDeribitExpiry(code?: string): Date | null {
+  if (!code) return null;
+  // Expected like "24JAN25"
+  const match = code.match(/^(\d{2})([A-Z]{3})(\d{2})$/i);
+  if (!match) return null;
+  const [, ddStr, mmmStr, yyStr] = match;
+  const day = Number(ddStr);
+  const months = {
+    JAN: 0,
+    FEB: 1,
+    MAR: 2,
+    APR: 3,
+    MAY: 4,
+    JUN: 5,
+    JUL: 6,
+    AUG: 7,
+    SEP: 8,
+    OCT: 9,
+    NOV: 10,
+    DEC: 11,
+  } as const;
+  const month = (months as Record<string, number>)[mmmStr.toUpperCase()];
+  if (month === undefined) return null;
+  const year = 2000 + Number(yyStr);
+  const date = new Date(Date.UTC(year, month, day));
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function getRemainingDaysUntil(date?: Date | null): number | null {
+  if (!date) return null;
+  const now = new Date();
+  // Normalize to UTC midnight for day-diff stability
+  const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const end = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+  const msPerDay = 24 * 60 * 60 * 1000;
+  const diff = Math.ceil((end - start) / msPerDay);
+  return diff <= 0 ? 1 : diff;
+}
+
 export default function InsuranceCard({
   insurance,
   setSelectedInsurance,
   selectedInsurance,
-  settlementPriceUsd,
+  isBestInsurance,
+  btcUsd,
 }: {
   insurance: IInsurance;
   setSelectedInsurance: (insurance: IInsurance) => void;
   selectedInsurance: IInsurance | null;
-  settlementPriceUsd: number | null;
+  isBestInsurance?: boolean;
+  btcUsd?: number;
 }) {
-  const ask_price = insurance.data?.ask_price ? insurance.data.ask_price * 120000 : null;
+  const ask_price = insurance.data?.ask_price ? insurance.data.ask_price * (btcUsd ?? 0) : null;
   const targetStr = insurance.data?.instrument_name?.split('-')[2];
   const targetUsd = targetStr !== undefined ? Number(targetStr) : NaN;
-  const insurancePrice =
-    typeof settlementPriceUsd === 'number' && !Number.isNaN(targetUsd)
-      ? (Number(targetUsd) - settlementPriceUsd) / (ask_price ?? 0)
-      : null;
+  const expiryCode = insurance.data?.instrument_name?.split('-')[1];
+  const expiryDate = parseDeribitExpiry(expiryCode);
+  const remainingDays = getRemainingDaysUntil(expiryDate);
+  const pricePerDay = ask_price !== null && remainingDays !== null ? ask_price / remainingDays : null;
+
   return (
-    <Card key={insurance._id || `${insurance.source}-${insurance.data?.instrument_name}`} className="h-full">
+    <Card
+      key={insurance._id || `${insurance.source}-${insurance.data?.instrument_name}`}
+      className={`h-full relative ${isBestInsurance ? 'bg-background border-primary/20' : ''}`}
+    >
+      {isBestInsurance ? (
+        <Badge variant="secondary" className="absolute right-3 top-3 bg-primary/30 text-primary">
+          <Crown className="w-3 h-3" /> AI Suggestion
+        </Badge>
+      ) : null}
       {/* <CardHeader className="pb-2">
         <div className="flex items-start justify-between gap-2">
           <div>
@@ -59,17 +110,23 @@ export default function InsuranceCard({
         </div>
 
         <div>
-          <div className="text-xs text-muted-foreground">Contratos</div>
-          <div className="font-medium">{formatNumber(insurance.data?.volume)}</div>
+          <div className="text-xs text-muted-foreground">Preço por dia</div>
+          <div className="font-medium">{formatNumber(pricePerDay)} USD / dia</div>
+        </div>
+        <div>
+          <div className="text-xs text-muted-foreground">Preço total</div>
+          <div className="font-medium">{formatNumber(ask_price)} USD</div>
         </div>
 
         <div>
-          <div className="text-xs text-muted-foreground">Preço do seguro</div>
-          <div className="font-medium">{formatNumber(insurancePrice)} USD</div>
+          <div className="text-xs text-muted-foreground">Contratos</div>
+          <div className="font-medium">{formatNumber(insurance.data?.volume)}</div>
         </div>
         <div>
           <div className="text-xs text-muted-foreground">Preço atualizado em</div>
-          <div className="font-medium">{formatDate(insurance.updatedAt || insurance.createdAt)}</div>
+          <div className="text-xs text-muted-foreground font-medium">
+            {formatDate(insurance.updatedAt || insurance.createdAt)}
+          </div>
         </div>
 
         <div className="col-span-2">

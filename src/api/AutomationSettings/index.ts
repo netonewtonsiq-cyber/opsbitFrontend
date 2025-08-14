@@ -20,6 +20,8 @@ const updateStopGain = async (data: Partial<IAutomationSettings>) => API.put('/a
 const updateEntranceAutomation = async (data: Partial<IAutomationSettings>) =>
   API.put('/automation-settings/entrance-automation', data);
 
+const refreshBalance = async () => API.get('/automation-settings/refresh-balance');
+
 const AutomationSettingsAPI = {
   get,
   enableOrDisable,
@@ -28,6 +30,7 @@ const AutomationSettingsAPI = {
   updateTakeProfit,
   updateStopGain,
   updateEntranceAutomation,
+  refreshBalance,
 };
 
 export default AutomationSettingsAPI;
