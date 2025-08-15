@@ -172,7 +172,9 @@ export default function MyInsuranceTab() {
                   </div>
                   <div>
                     <div className="text-xs text-muted-foreground">Preço do seguro ($)</div>
-                    <div className="font-medium">{formatNumber(u.buyPrice ?? 0 * (bitcoin?.btcUsd ?? 0))} USD</div>
+                    <div className="font-medium">
+                      {formatNumber(Number(u.buyPrice ?? 0) * Number(bitcoin?.btcUsd ?? 0))} USD
+                    </div>
                   </div>
 
                   <div>
