@@ -4,8 +4,6 @@ interface RegisterProps {
   email: string;
   password: string;
   name: string;
-  phone: string;
-  agreeToContact: boolean;
 }
 
 const register = (body: RegisterProps) => API.post('/auth/register', body);

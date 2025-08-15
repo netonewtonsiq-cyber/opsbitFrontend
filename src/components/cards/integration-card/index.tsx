@@ -70,7 +70,6 @@ export default function IntegrationCard({
   provider,
   description,
   status,
-  updatedAt,
   apiKey,
   scopes = [],
   isEnabled,
@@ -81,14 +80,14 @@ export default function IntegrationCard({
   const [showKey, setShowKey] = React.useState(false);
   const masked = React.useMemo(() => (apiKey ? '•'.repeat(Math.max(12, Math.min(apiKey.length, 24))) : ''), [apiKey]);
 
-  const { Icon, label, badgeClass } = getStatusMeta(status);
+  const { Icon, label } = getStatusMeta(status);
 
   const handleCopy = async () => {
     if (!apiKey) return;
     try {
       await navigator.clipboard.writeText(apiKey);
     } catch (e) {
-      // no-op
+      console.error(e);
     }
   };
 

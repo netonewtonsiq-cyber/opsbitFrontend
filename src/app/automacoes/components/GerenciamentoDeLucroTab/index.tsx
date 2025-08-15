@@ -29,11 +29,11 @@ export default function GerenciamentoDeLucroTab() {
     const sg = automationSettings?.stopGain;
     if (tp) {
       setTakeProfitEnabled(Boolean(tp.isEnabled));
-      setTakeProfitPercent(Number(tp.takeProfit ?? 0));
+      setTakeProfitPercent(Number(tp.amount ?? 0));
     }
     if (sg) {
       setStopGainEnabled(Boolean(sg.isEnabled));
-      setStopGainPercent(Number(sg.stopGain ?? 0));
+      setStopGainPercent(Number(sg.amount ?? 0));
       setStopGainIntervalUsd(Number(sg.interval ?? 0));
     }
   }, [automationSettings]);
@@ -43,7 +43,7 @@ export default function GerenciamentoDeLucroTab() {
     if (!id) return;
     await updateTakeProfit(id, {
       isEnabled: takeProfitEnabled,
-      takeProfit: takeProfitPercent,
+      amount: takeProfitPercent,
     });
   };
 
@@ -52,7 +52,7 @@ export default function GerenciamentoDeLucroTab() {
     if (!id) return;
     await updateStopGain(id, {
       isEnabled: stopGainEnabled,
-      stopGain: stopGainPercent,
+      amount: stopGainPercent,
       interval: stopGainIntervalUsd,
     });
   };

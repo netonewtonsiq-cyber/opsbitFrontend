@@ -94,6 +94,10 @@ export default function InsuranceConfirmDialog({
     }
   };
 
+  // valor protegido = percentual * (balance / 100_000_000) * settlementPriceUsd
+
+  // (percentual * (strike - settlementPriceUsd)) / settlementPriceUsd)
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>

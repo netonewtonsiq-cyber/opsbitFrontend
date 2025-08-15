@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-import { ArrowRight, RefreshCcw } from 'lucide-react';
+import { ArrowRight, RefreshCcw, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -41,12 +41,13 @@ export default function SeguroTab() {
   const search = '';
   const [instrumentDate, setInstrumentDate] = React.useState<string>('');
   const [instrumentDates, setInstrumentDates] = React.useState<{ raw: string; date: string }[]>([]);
-  const [protectionPercent, setProtectionPercent] = React.useState<number>(0);
+  const [protectionPercent, setProtectionPercent] = React.useState<number>(100);
   const [selectedInsurance, setSelectedInsurance] = React.useState<IInsurance | null>(null);
   const [isConfirmOpen, setIsConfirmOpen] = React.useState<boolean>(false);
   const [enabled, setEnabled] = React.useState<boolean>(false);
   const [totalInSats, setTotalInSats] = React.useState<number>(0);
   const [activeExpiryFilters, setActiveExpiryFilters] = React.useState<string[]>([]);
+  const [isRefreshingBest, setIsRefreshingBest] = React.useState<boolean>(false);
 
   function formatNumber(value?: number | null) {
     if (value === undefined || value === null) return '-';
@@ -131,6 +132,15 @@ export default function SeguroTab() {
     await updateEntranceAutomation(id, { balance: Number(totalInSats) });
   }
 
+  async function handleRefreshBestInsurances() {
+    try {
+      setIsRefreshingBest(true);
+      await getBestInsurances?.();
+    } finally {
+      setIsRefreshingBest(false);
+    }
+  }
+
   // Confirmation dialog handled in `InsuranceConfirmDialog`
 
   return (
@@ -188,23 +198,38 @@ export default function SeguroTab() {
               </div>
             </div>
           </div>
-          <div className="mt-4">
-            <div className="text-xs text-muted-foreground">Percentual de proteção (%)</div>
-            <div className="mt-2">
-              <div className="flex items-center gap-3">
-                <div className="flex-1">
-                  <Slider
-                    min={0}
-                    max={100}
-                    step={1}
-                    value={[protectionPercent]}
-                    onValueChange={(v) => setProtectionPercent(Number(v?.[0] ?? 0))}
-                    disabled={!enabled}
-                    aria-label="Percentual de proteção"
-                  />
+
+          <div className="mt-4 w-full flex justify-between items-center gap-4">
+            <div className="w-full">
+              <div className="text-xs text-muted-foreground">Percentual de proteção (%)</div>
+              <div className="mt-2">
+                <div className="flex items-center gap-3">
+                  <div className="flex-1">
+                    <Slider
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={[protectionPercent]}
+                      onValueChange={(v) => setProtectionPercent(Number(v?.[0] ?? 0))}
+                      disabled={!enabled}
+                      aria-label="Percentual de proteção"
+                    />
+                  </div>
+                  <span className="text-xs w-10 text-right">{protectionPercent}%</span>
                 </div>
-                <span className="text-xs w-10 text-right">{protectionPercent}%</span>
               </div>
+            </div>
+            <div className="mt-4">
+              <Button
+                size="sm"
+                onClick={handleRefreshBestInsurances}
+                disabled={isRefreshingBest}
+                aria-label="Atualizar melhores opções"
+                title="Atualizar melhores opções"
+              >
+                <Sparkles className={`w-4 h-4 mr-2 ${isRefreshingBest ? 'animate-spin' : ''}`} />
+                Analisar com IA
+              </Button>
             </div>
           </div>
         </CardContent>
@@ -254,6 +279,9 @@ export default function SeguroTab() {
                   selectedInsurance={selectedInsurance}
                   btcUsd={bitcoin?.btcUsd}
                   isBestInsurance
+                  protectionPercent={protectionPercent}
+                  settlementPriceUsd={settlementPriceUsd ?? 0}
+                  balance={totalInSats}
                 />
               ))}
             </div>
@@ -305,7 +333,10 @@ export default function SeguroTab() {
                   insurance={it}
                   setSelectedInsurance={setSelectedInsurance}
                   selectedInsurance={selectedInsurance}
-                  settlementPriceUsd={settlementPriceUsd}
+                  protectionPercent={protectionPercent}
+                  settlementPriceUsd={settlementPriceUsd ?? 0}
+                  btcUsd={bitcoin?.btcUsd}
+                  balance={totalInSats}
                 />
               ))}
             </div>

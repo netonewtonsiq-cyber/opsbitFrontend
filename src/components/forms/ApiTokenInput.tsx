@@ -15,7 +15,6 @@ function setRef<T>(ref: React.Ref<T> | undefined, value: T) {
   if (typeof ref === 'function') {
     ref(value);
   } else {
-    // @ts-expect-error - intentionally assigning to .current
     ref.current = value;
   }
 }

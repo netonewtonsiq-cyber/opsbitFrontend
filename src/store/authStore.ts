@@ -46,7 +46,7 @@ export const useAuthStore = create<AuthState>()(
             error: 'Erro ao criar conta. Tente novamente.',
             isLoading: false,
           });
-          toast.error((error as any)?.message || 'Erro ao criar conta. Tente novamente.');
+          toast.error((error as unknown as { message: string })?.message || 'Erro ao criar conta. Tente novamente.');
           throw error;
         }
       },
@@ -73,7 +73,7 @@ export const useAuthStore = create<AuthState>()(
             throw new Error(response?.data?.message || 'Email ou senha incorretos.');
           }
         } catch (error) {
-          toast.error((error as any)?.message || 'Email ou senha incorretos.');
+          toast.error((error as unknown as { message: string })?.message || 'Email ou senha incorretos.');
           set({
             error: 'Email ou senha incorretos.',
             isLoading: false,
@@ -136,7 +136,7 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'auth-storage',
-      partialize: (state) => ({}),
+      partialize: () => ({}),
     },
   ),
 );

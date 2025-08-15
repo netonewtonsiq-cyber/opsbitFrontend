@@ -65,7 +65,9 @@ export const useUserStore = create<UserState>()(
             error: 'Erro ao atualizar perfil. Tente novamente.',
             isLoading: false,
           });
-          toast.error(error?.data?.message || 'Erro ao atualizar perfil. Tente novamente.');
+          toast.error(
+            (error as { data?: { message?: string } })?.data?.message || 'Erro ao atualizar perfil. Tente novamente.',
+          );
           return false;
         }
       },
@@ -102,7 +104,9 @@ export const useUserStore = create<UserState>()(
           return true;
         } catch (error) {
           set({ isLoading: false });
-          toast.error(error?.data?.message || 'Erro ao deletar conta. Tente novamente.');
+          toast.error(
+            (error as { data?: { message?: string } })?.data?.message || 'Erro ao deletar conta. Tente novamente.',
+          );
           return false;
         }
       },
@@ -115,7 +119,10 @@ export const useUserStore = create<UserState>()(
           return true;
         } catch (error) {
           set({ isLoading: false });
-          toast.error(error?.data?.message || 'Erro ao realizar primeiro acesso. Tente novamente.');
+          toast.error(
+            (error as { data?: { message?: string } })?.data?.message ||
+              'Erro ao realizar primeiro acesso. Tente novamente.',
+          );
           return false;
         }
       },

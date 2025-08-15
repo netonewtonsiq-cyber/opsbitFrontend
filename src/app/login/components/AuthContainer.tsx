@@ -35,7 +35,7 @@ export function AuthContainer() {
           <Zap className="text-primary-foreground" />
         </div>
         <div className="text-center">
-          <h1 className="text-3xl font-semibold text-white">ProteusTrade Pro</h1>
+          <h1 className="text-3xl font-semibold text-white">ProteusTrade</h1>
           <p className="text-sm text-muted-foreground">Entre na sua conta</p>
         </div>
       </div>

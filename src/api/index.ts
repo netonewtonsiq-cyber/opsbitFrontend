@@ -19,7 +19,7 @@ export const API_FILES = Axios.create({
   },
 });
 
-export function useSWRFetch<Data = any, Error = any>(url: string, params?: any) {
+export function useSWRFetch<Data = unknown, Error = unknown>(url: string, params?: object) {
   const { data, error } = useSWR<Data, Error>(url, async (url: string) => {
     const response = await API.get(url, { params });
     return response.data;

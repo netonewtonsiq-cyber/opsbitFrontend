@@ -81,7 +81,7 @@ export const useUserIntegrationsStore = create<UserIntegrationsStore>((set, get)
       set({
         isLoading: false,
       });
-      toast.error(error?.message || 'Erro ao criar integração');
+      toast.error((error as { message?: string })?.message || 'Erro ao criar integração');
       return false;
     }
   },
@@ -101,7 +101,7 @@ export const useUserIntegrationsStore = create<UserIntegrationsStore>((set, get)
       set({
         isLoading: false,
       });
-      toast.error(error?.message || 'Erro ao atualizar integração');
+      toast.error((error as { message?: string })?.message || 'Erro ao atualizar integração');
       return false;
     }
   },
@@ -121,7 +121,7 @@ export const useUserIntegrationsStore = create<UserIntegrationsStore>((set, get)
       set({
         isLoading: false,
       });
-      toast.error(error?.message || 'Erro ao excluir integração');
+      toast.error((error as { message?: string })?.message || 'Erro ao excluir integração');
       return false;
     }
   },

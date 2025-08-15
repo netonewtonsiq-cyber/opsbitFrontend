@@ -8,7 +8,7 @@ import { Check, Crown, ShieldCheck } from 'lucide-react';
 
 function formatNumber(value?: number | null) {
   if (value === undefined || value === null) return '-';
-  return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 8 }).format(value);
+  return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(value);
 }
 
 function formatDate(value?: Date | string) {
@@ -63,20 +63,36 @@ export default function InsuranceCard({
   selectedInsurance,
   isBestInsurance,
   btcUsd,
+  protectionPercent,
+  settlementPriceUsd,
+  balance,
 }: {
   insurance: IInsurance;
   setSelectedInsurance: (insurance: IInsurance) => void;
   selectedInsurance: IInsurance | null;
   isBestInsurance?: boolean;
   btcUsd?: number;
+  protectionPercent?: number;
+  settlementPriceUsd?: number;
+  balance?: number;
 }) {
   const ask_price = insurance.data?.ask_price ? insurance.data.ask_price * (btcUsd ?? 0) : null;
   const targetStr = insurance.data?.instrument_name?.split('-')[2];
   const targetUsd = targetStr !== undefined ? Number(targetStr) : NaN;
   const expiryCode = insurance.data?.instrument_name?.split('-')[1];
   const expiryDate = parseDeribitExpiry(expiryCode);
+  const contracts =
+    protectionPercent && balance && settlementPriceUsd
+      ? Math.ceil(
+          (((protectionPercent / 100) * (balance / 100_000_000) * settlementPriceUsd) /
+            (targetUsd - settlementPriceUsd)) *
+            10,
+        ) / 10
+      : 0;
+
   const remainingDays = getRemainingDaysUntil(expiryDate);
-  const pricePerDay = ask_price !== null && remainingDays !== null ? ask_price / remainingDays : null;
+
+  const pricePerDay = ask_price !== null && remainingDays !== null ? (ask_price * contracts) / remainingDays : null;
 
   return (
     <Card
@@ -101,31 +117,36 @@ export default function InsuranceCard({
       </CardHeader> */}
       <CardContent className="grid grid-cols-2 gap-3">
         <div>
-          <div className="text-xs text-muted-foreground">Target</div>
+          <div className="text-xs text-muted-foreground">Strike ($)</div>
           <div className="font-medium">{formatNumber(Number.isNaN(targetUsd) ? undefined : targetUsd)} USD</div>
         </div>
         <div>
-          <div className="text-xs text-muted-foreground">Strike</div>
+          <div className="text-xs text-muted-foreground">Vencimento</div>
           <div className="font-medium">{insurance.data?.instrument_name?.split('-')[1] || '-'}</div>
         </div>
 
         <div>
-          <div className="text-xs text-muted-foreground">Preço por dia</div>
+          <div className="text-xs text-muted-foreground">Preço por dia ($)</div>
           <div className="font-medium">{formatNumber(pricePerDay)} USD / dia</div>
         </div>
         <div>
-          <div className="text-xs text-muted-foreground">Preço total</div>
-          <div className="font-medium">{formatNumber(ask_price)} USD</div>
+          <div className="text-xs text-muted-foreground">Preço do seguro ($)</div>
+          <div className="font-medium">{formatNumber(ask_price ? ask_price * contracts : 0)} USD</div>
+        </div>
+
+        {/* slider * garantia / (strike - valor de liquidacao) */}
+        <div>
+          <div className="text-xs text-muted-foreground">Contratos</div>
+          <div className="font-medium">{contracts ?? '-'}</div>
         </div>
 
         <div>
-          <div className="text-xs text-muted-foreground">Contratos</div>
-          <div className="font-medium">{formatNumber(insurance.data?.volume)}</div>
+          <div className="text-xs text-muted-foreground">Preço do contrato ($)</div>
+          <div className="font-medium">{formatNumber(ask_price)} USD</div>
         </div>
-        <div>
-          <div className="text-xs text-muted-foreground">Preço atualizado em</div>
-          <div className="text-xs text-muted-foreground font-medium">
-            {formatDate(insurance.updatedAt || insurance.createdAt)}
+        <div className="col-span-2">
+          <div className="text-xs text-muted-foreground">
+            Preço atualizado em {formatDate(insurance.updatedAt || insurance.createdAt)}
           </div>
         </div>
 

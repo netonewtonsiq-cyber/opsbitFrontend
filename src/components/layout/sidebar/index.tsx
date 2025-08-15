@@ -181,7 +181,7 @@ export function AppSidebar() {
   // Get user name and email from Zustand store or use defaults
   const userName = user?.name || '';
   const userEmail = user?.email;
-  const userAvatar = user?.avatar;
+  const userAvatar = '';
 
   // Get user initials for avatar
   const userInitials = userName

@@ -79,7 +79,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
 
   useEffect(() => {
     clearError();
-  }, [0]);
+  }, [clearError]);
 
   // Handle form submission
   const onSubmit = async (data: FormData) => {

@@ -22,7 +22,6 @@ export default function SatsConverter() {
   const [usdText, setUsdText] = React.useState<string>('');
   const [btcText, setBtcText] = React.useState<string>('');
   const [satsText, setSatsText] = React.useState<string>('');
-  const [lastEdited, setLastEdited] = React.useState<'USD' | 'BTC' | 'SATS'>('SATS');
   const [btcUsdPrice, setBtcUsdPrice] = React.useState<number | null>(null);
 
   // Fetch BTC-USD spot price (refresh every 60s)
@@ -40,6 +39,7 @@ export default function SatsConverter() {
           setBtcUsdPrice(amount);
         }
       } catch (err) {
+        console.error(err);
         // Leave price as is on error
       }
     }
@@ -60,13 +60,11 @@ export default function SatsConverter() {
       setUsdText(formatNumberPtBR(usd, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
       setBtcText(formatNumberPtBR(btc, { maximumFractionDigits: 8 }));
       setSatsText(formatNumberPtBR(initialSats, { maximumFractionDigits: 0 }));
-      setLastEdited('SATS');
     }
   }, [btcUsdPrice, satsText]);
 
   function recalcFromUSD(nextUsdText: string) {
     setUsdText(nextUsdText);
-    setLastEdited('USD');
     const usd = parsePtBRNumber(nextUsdText);
     if (!btcUsdPrice || btcUsdPrice === 0) return;
     const btc = usd / btcUsdPrice;
@@ -77,7 +75,6 @@ export default function SatsConverter() {
 
   function recalcFromBTC(nextBtcText: string) {
     setBtcText(nextBtcText);
-    setLastEdited('BTC');
     const btc = parsePtBRNumber(nextBtcText);
     const sats = Math.round(btc * SATS_PER_BTC);
     setSatsText(formatNumberPtBR(sats, { maximumFractionDigits: 0 }));
@@ -89,7 +86,6 @@ export default function SatsConverter() {
   function recalcFromSATS(nextSatsText: string) {
     // allow only integers visually but still parse gracefully
     setSatsText(nextSatsText);
-    setLastEdited('SATS');
     const sats = Math.max(0, Math.floor(parsePtBRNumber(nextSatsText)));
     const btc = sats / SATS_PER_BTC;
     setBtcText(formatNumberPtBR(btc, { maximumFractionDigits: 8 }));
