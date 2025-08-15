@@ -13,22 +13,27 @@ import {
 } from '@/components/ui/dialog';
 import { useUserInsurancesStore } from '@/store/userInsurances.store';
 import { IInsurance } from '@/types/Insurances';
+import { Check } from 'lucide-react';
 
 interface InsuranceConfirmDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  insurance: IInsurance;
+  insurance: IInsurance & { additionalData?: Record<string, unknown> };
   protectedUsd: number;
+  protectionPercent: number;
+  settlementPriceUsd: number;
 }
 
 export default function InsuranceConfirmDialog({
   open,
   onOpenChange,
   insurance,
-  protectedUsd,
+  protectionPercent,
+  settlementPriceUsd,
 }: InsuranceConfirmDialogProps) {
   const { buy } = useUserInsurancesStore();
   const [isSubmitting, setIsSubmitting] = React.useState<boolean>(false);
+  const [isSuccessOpen, setIsSuccessOpen] = React.useState<boolean>(false);
 
   function formatNumber(value?: number | null) {
     if (value === undefined || value === null) return '-';
@@ -81,67 +86,115 @@ export default function InsuranceConfirmDialog({
   const targetStr = insurance?.data?.instrument_name?.split('-')[2];
   const targetUsd = targetStr !== undefined ? Number(targetStr) : NaN;
 
+  function getAdditionalNumber(data: unknown, key: 'pricePerDay' | 'ask_price'): number | null {
+    if (!data || typeof data !== 'object') return null;
+    const value = (data as Record<string, unknown>)[key];
+    return typeof value === 'number' ? value : null;
+  }
+
+  const pricePerDayAdditional = getAdditionalNumber(insurance?.additionalData, 'pricePerDay');
+  const askPriceAdditional = getAdditionalNumber(insurance?.additionalData, 'ask_price');
+  const pricePerDayDisplay = pricePerDayAdditional ?? pricePerDay;
+  const askPriceTotalDisplay = askPriceAdditional ?? askPriceTotal;
+
   const handleConfirm = async () => {
     if (!insurance) return;
     try {
       setIsSubmitting(true);
-      const success = await buy(insurance);
+      const payloadNoAdditional = { ...(insurance as IInsurance) } as Partial<IInsurance> & {
+        additionalData?: Record<string, unknown>;
+      };
+      // Remove UI-only helper data before sending to API
+      delete (payloadNoAdditional as { additionalData?: unknown }).additionalData;
+      const success = await buy({ ...(payloadNoAdditional as Partial<IInsurance>), protectionPercent });
       if (success) {
         onOpenChange(false);
+        setIsSuccessOpen(true);
       }
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // valor protegido = percentual * (balance / 100_000_000) * settlementPriceUsd
-
-  // (percentual * (strike - settlementPriceUsd)) / settlementPriceUsd)
-
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Confirmar compra do seguro</DialogTitle>
-          <DialogDescription>Revise os detalhes antes de confirmar.</DialogDescription>
-        </DialogHeader>
+    <>
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirmar compra do seguro</DialogTitle>
+            <DialogDescription>Revise os detalhes antes de confirmar.</DialogDescription>
+          </DialogHeader>
 
-        <div className="space-y-3 text-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground">Índice</span>
-            <span className="font-medium">{insurance?.data?.underlying_index || '-'}</span>
+          <div className="space-y-3 text-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Índice</span>
+              <span className="font-medium">{insurance?.data?.underlying_index || '-'}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Vencimento</span>
+              <span className="font-medium">{expiryCode || '-'}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Strike</span>
+              <span className="font-medium">{Number.isNaN(targetUsd) ? '-' : `${formatNumber(targetUsd)} USD`}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Preço por dia</span>
+              <span className="font-medium">
+                {pricePerDayDisplay === null ? '-' : `${formatNumber(pricePerDayDisplay)} USD / dia`}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Preço total do seguro</span>
+              <span className="font-medium">
+                {askPriceTotalDisplay === null ? '-' : `${formatNumber(askPriceTotalDisplay)} USD`}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Valor protegido (USD)</span>
+              <span className="font-medium">
+                {formatNumber((targetUsd * settlementPriceUsd) / settlementPriceUsd)} USD
+              </span>
+            </div>
           </div>
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground">Strike</span>
-            <span className="font-medium">{expiryCode || '-'}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground">Target</span>
-            <span className="font-medium">{Number.isNaN(targetUsd) ? '-' : `${formatNumber(targetUsd)} USD`}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground">Preço por dia</span>
-            <span className="font-medium">{pricePerDay === null ? '-' : `${formatNumber(pricePerDay)} USD / dia`}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground">Preço total</span>
-            <span className="font-medium">{askPriceTotal === null ? '-' : `${formatNumber(askPriceTotal)} USD`}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground">Valor protegido (USD)</span>
-            <span className="font-medium">{formatNumber(protectedUsd)}</span>
-          </div>
-        </div>
 
-        <DialogFooter>
-          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
-            Cancelar
-          </Button>
-          <Button onClick={handleConfirm} disabled={isSubmitting}>
-            {isSubmitting ? 'Confirmando...' : 'Confirmar'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          <DialogFooter>
+            <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
+              Cancelar
+            </Button>
+            <Button onClick={handleConfirm} disabled={isSubmitting}>
+              {isSubmitting ? 'Confirmando...' : 'Confirmar'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isSuccessOpen} onOpenChange={setIsSuccessOpen}>
+        <DialogContent>
+          <DialogHeader className="flex items-center justify-center">
+            <Check className="w-20 h-20 mr-2 text-primary" />
+            <DialogTitle>Compra concluída</DialogTitle>
+            <DialogDescription>Seu seguro foi adquirido com sucesso.</DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 text-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Instrumento</span>
+              <span className="font-medium">{insurance?.data?.instrument_name || '-'}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Preço do seguro</span>
+              <span className="font-medium">
+                {askPriceTotalDisplay === null ? '-' : `${formatNumber(askPriceTotalDisplay)} USD`}
+              </span>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button onClick={() => setIsSuccessOpen(false)}>Ok</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

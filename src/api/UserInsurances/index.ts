@@ -6,7 +6,8 @@ const get = async () => API.get('/user-insurances');
 
 const sell = async (payload: Partial<IUserInsurances>) => API.post('/user-insurances/sell', payload);
 
-const buy = async (payload: Partial<IInsurance>) => API.post('/user-insurances/buy', payload);
+const buy = async (payload: Partial<IInsurance> & { protectionPercent: number }) =>
+  API.post('/user-insurances/buy', payload);
 
 const UserInsurancesAPI = {
   get,

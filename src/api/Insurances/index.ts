@@ -22,7 +22,8 @@ interface InstrumentDatesQuery {
 const instrumentDates = async (query: InstrumentDatesQuery) =>
   API.get('/insurances/instrument-dates', { params: query });
 
-const getBestInsurances = async () => API.get<{ data: IBestInsurancesGroup[] }>('/insurances/best-insurances');
+const getBestInsurances = async (query?: { protectionPercent?: number }) =>
+  API.get<{ data: IBestInsurancesGroup[] }>('/insurances/best-insurances', { params: query });
 
 const InsurancesAPI = {
   get,

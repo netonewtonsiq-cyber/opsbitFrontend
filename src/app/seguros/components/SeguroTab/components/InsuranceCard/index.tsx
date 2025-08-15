@@ -68,7 +68,7 @@ export default function InsuranceCard({
   balance,
 }: {
   insurance: IInsurance;
-  setSelectedInsurance: (insurance: IInsurance) => void;
+  setSelectedInsurance: (insurance: IInsurance & { additionalData?: Record<string, unknown> }) => void;
   selectedInsurance: IInsurance | null;
   isBestInsurance?: boolean;
   btcUsd?: number;
@@ -93,6 +93,10 @@ export default function InsuranceCard({
   const remainingDays = getRemainingDaysUntil(expiryDate);
 
   const pricePerDay = ask_price !== null && remainingDays !== null ? (ask_price * contracts) / remainingDays : null;
+
+  if (!contracts || contracts <= 0 || !ask_price || !remainingDays) {
+    return null;
+  }
 
   return (
     <Card
@@ -158,7 +162,22 @@ export default function InsuranceCard({
                 ? 'bg-primary text-primary-foreground border-primary hover:bg-primary hover:text-primary-foreground'
                 : ''
             }`}
-            onClick={() => setSelectedInsurance(insurance)}
+            onClick={() =>
+              setSelectedInsurance({
+                ...insurance,
+                additionalData: {
+                  contract_ask_price: ask_price,
+                  ask_price: ask_price * contracts,
+                  contractsToBuy: contracts,
+                  pricePerDay,
+                  remainingDays,
+                  targetUsd,
+                  expiryCode,
+                  expiryDate,
+                  targetStr,
+                },
+              })
+            }
           >
             {selectedInsurance?._id === insurance._id ? (
               <Check className="w-4 h-4" />

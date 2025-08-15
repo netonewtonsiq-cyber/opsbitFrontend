@@ -4,7 +4,9 @@ export interface IUserInsurances {
   insuranceId?: string;
   source?: string;
   insuranceData?: object;
+  contractsBought?: number;
   buyPrice?: number;
+  buyPricePerContact?: number;
   buyDate?: Date;
   sellPrice?: number;
   sellDate?: Date;

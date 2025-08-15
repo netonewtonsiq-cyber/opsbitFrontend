@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-import { ArrowRight, RefreshCcw, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronDown, RefreshCcw, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -42,12 +42,15 @@ export default function SeguroTab() {
   const [instrumentDate, setInstrumentDate] = React.useState<string>('');
   const [instrumentDates, setInstrumentDates] = React.useState<{ raw: string; date: string }[]>([]);
   const [protectionPercent, setProtectionPercent] = React.useState<number>(100);
-  const [selectedInsurance, setSelectedInsurance] = React.useState<IInsurance | null>(null);
+  const [selectedInsurance, setSelectedInsurance] = React.useState<
+    (IInsurance & { additionalData?: Record<string, unknown> }) | null
+  >(null);
   const [isConfirmOpen, setIsConfirmOpen] = React.useState<boolean>(false);
   const [enabled, setEnabled] = React.useState<boolean>(false);
   const [totalInSats, setTotalInSats] = React.useState<number>(0);
   const [activeExpiryFilters, setActiveExpiryFilters] = React.useState<string[]>([]);
   const [isRefreshingBest, setIsRefreshingBest] = React.useState<boolean>(false);
+  const [showAllOptions, setShowAllOptions] = React.useState<boolean>(false);
 
   function formatNumber(value?: number | null) {
     if (value === undefined || value === null) return '-';
@@ -135,7 +138,7 @@ export default function SeguroTab() {
   async function handleRefreshBestInsurances() {
     try {
       setIsRefreshingBest(true);
-      await getBestInsurances?.();
+      await getBestInsurances?.({ protectionPercent: protectionPercent ?? 100 });
     } finally {
       setIsRefreshingBest(false);
     }
@@ -290,60 +293,77 @@ export default function SeguroTab() {
       </div>
 
       <div>
-        <div>
-          <div className="mb-2">
-            <h3 className="text-lg font-bold">Todas as opções</h3>
-            <p className="text-sm text-muted-foreground">
-              Gerencie seus seguros e proteções. Selecione o vencimento e o percentual de proteção.
-            </p>
+        {!showAllOptions ? (
+          <div className="flex justify-center">
+            <Button
+              variant="outline"
+              className="text-muted-foreground"
+              type="button"
+              onClick={() => setShowAllOptions(true)}
+              aria-label="Mostrar todas as opções"
+              title="Mostrar todas as opções"
+            >
+              Ver todas as opções <ChevronDown className="w-4 h-4" />
+            </Button>
           </div>
-          <div>
-            <h3 className="text-sm font-bold">Selecione o vencimento:</h3>
-          </div>
-          <div className="flex flex-row overflow-x-auto gap-2 mt-1">
-            {instrumentDates.map((d) => (
-              <Button
-                key={d.raw}
-                className={`flex-shrink-0 cursor-pointer ${
-                  instrumentDate === d.raw
-                    ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground'
-                    : 'bg-muted hover:bg-white/10'
-                }`}
-                variant="outline"
-                size="sm"
-                onClick={() => setInstrumentDate(d.raw)}
-                title={d.raw}
-              >
-                {d.date}
-              </Button>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-4">
-          {insurances.length === 0 ? (
-            <div className="rounded-md border p-6 text-center text-muted-foreground">
-              {isLoadingInsurances ? 'Carregando...' : 'Nenhum registro encontrado'}
+        ) : (
+          <>
+            <div>
+              <div className="mb-2">
+                <h3 className="text-lg font-bold">Todas as opções</h3>
+                <p className="text-sm text-muted-foreground">
+                  Gerencie seus seguros e proteções. Selecione o vencimento e o percentual de proteção.
+                </p>
+              </div>
+              <div>
+                <h3 className="text-sm font-bold">Selecione o vencimento:</h3>
+              </div>
+              <div className="flex flex-row overflow-x-auto gap-2 mt-1">
+                {instrumentDates.map((d) => (
+                  <Button
+                    key={d.raw}
+                    className={`flex-shrink-0 cursor-pointer ${
+                      instrumentDate === d.raw
+                        ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground'
+                        : 'bg-muted hover:bg-white/10'
+                    }`}
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setInstrumentDate(d.raw)}
+                    title={d.raw}
+                  >
+                    {d.date}
+                  </Button>
+                ))}
+              </div>
             </div>
-          ) : (
-            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-              {insurances.map((it: IInsurance) => (
-                <InsuranceCard
-                  key={it._id || `${it.source}-${it.data?.instrument_name}`}
-                  insurance={it}
-                  setSelectedInsurance={setSelectedInsurance}
-                  selectedInsurance={selectedInsurance}
-                  protectionPercent={protectionPercent}
-                  settlementPriceUsd={settlementPriceUsd ?? 0}
-                  btcUsd={bitcoin?.btcUsd}
-                  balance={totalInSats}
-                />
-              ))}
-            </div>
-          )}
-        </div>
 
-        <Pagination total={count} page={page} setPage={setPage} itemName="seguro" itemNamePlural="seguros" />
+            <div className="mt-4">
+              {insurances.length === 0 ? (
+                <div className="rounded-md border p-6 text-center text-muted-foreground">
+                  {isLoadingInsurances ? 'Carregando...' : 'Nenhum registro encontrado'}
+                </div>
+              ) : (
+                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+                  {insurances.map((it: IInsurance) => (
+                    <InsuranceCard
+                      key={it._id || `${it.source}-${it.data?.instrument_name}`}
+                      insurance={it}
+                      setSelectedInsurance={setSelectedInsurance}
+                      selectedInsurance={selectedInsurance}
+                      protectionPercent={protectionPercent}
+                      settlementPriceUsd={settlementPriceUsd ?? 0}
+                      btcUsd={bitcoin?.btcUsd}
+                      balance={totalInSats}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <Pagination total={count} page={page} setPage={setPage} itemName="seguro" itemNamePlural="seguros" />
+          </>
+        )}
       </div>
 
       {selectedInsurance && (
@@ -364,8 +384,10 @@ export default function SeguroTab() {
           <InsuranceConfirmDialog
             open={isConfirmOpen}
             onOpenChange={setIsConfirmOpen}
-            insurance={selectedInsurance as IInsurance}
+            insurance={selectedInsurance as IInsurance & { additionalData?: Record<string, unknown> }}
             protectedUsd={protectedUsd}
+            protectionPercent={protectionPercent}
+            settlementPriceUsd={settlementPriceUsd ?? 0}
           />
         </>
       )}

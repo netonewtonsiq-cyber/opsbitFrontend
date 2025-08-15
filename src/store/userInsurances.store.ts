@@ -15,7 +15,7 @@ interface UserInsurancesActions {
   setLoading: (loading: boolean) => void;
   setCount: (count: number) => void;
   get: (params?: Record<string, unknown>) => Promise<void>;
-  buy: (payload: Partial<IInsurance>) => Promise<boolean>;
+  buy: (payload: Partial<IInsurance> & { protectionPercent: number }) => Promise<boolean>;
   sell: (payload: Partial<IUserInsurances>) => Promise<boolean>;
 }
 
@@ -59,7 +59,7 @@ export const useUserInsurancesStore = create<UserInsurancesStore>((set, get) => 
     }
   },
 
-  buy: async (payload) => {
+  buy: async (payload: Partial<IInsurance> & { protectionPercent: number }) => {
     set({ isLoading: true });
     try {
       await UserInsurancesAPI.buy(payload);

@@ -35,6 +35,7 @@ export default function MyInsuranceTab() {
   const { userInsurances, isLoading, get, sell } = useUserInsurancesStore();
   const [openSellId, setOpenSellId] = React.useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState<boolean>(false);
+  const [isSellSuccessOpen, setIsSellSuccessOpen] = React.useState<boolean>(false);
   const { bitcoin, get: getBitcoin } = useBitcoinStore();
   const selectedInsurance = React.useMemo(() => {
     return userInsurances.find((x) => x._id === openSellId) || null;
@@ -141,8 +142,7 @@ export default function MyInsuranceTab() {
             const targetUsd = targetStr !== undefined ? Number(targetStr) : NaN;
             const buyPriceUsd =
               u.buyPrice != null && bitcoin?.btcUsd != null ? u.buyPrice * bitcoin.btcUsd * 0.9 : null;
-            const pricePerDay =
-              buyPriceUsd != null && remainingDays != null ? (buyPriceUsd / remainingDays) * 0.9 : null;
+            const pricePerDay = buyPriceUsd != null && remainingDays != null ? buyPriceUsd / remainingDays : null;
             const sellPriceUsd = u.sellPrice != null && bitcoin?.btcUsd != null ? u.sellPrice * bitcoin.btcUsd : null;
             const isActive = true; //|| (u.status === UserInsurancesStatusEnum.ACTIVE && !u.sellDate);
             return (
@@ -152,38 +152,38 @@ export default function MyInsuranceTab() {
                 ) : null}
                 <CardContent className="p-4 pb-0 grid grid-cols-2 gap-3">
                   <div>
-                    <div className="text-xs text-muted-foreground">Target</div>
+                    <div className="text-xs text-muted-foreground">Strike ($)</div>
                     <div className="font-medium">
                       {Number.isNaN(targetUsd) ? '-' : `${formatNumber(targetUsd)} USD`}
                     </div>
                   </div>
                   <div className="flex items-start justify-between">
                     <div>
-                      <div className="text-xs text-muted-foreground">Strike</div>
+                      <div className="text-xs text-muted-foreground">Vencimento</div>
                       <div className="font-medium">{expiryCode || '-'}</div>
                     </div>
                   </div>
 
                   <div>
-                    <div className="text-xs text-muted-foreground">Preço por dia</div>
+                    <div className="text-xs text-muted-foreground">Preço por dia ($)</div>
                     <div className="font-medium">
                       {pricePerDay == null ? '-' : `${formatNumber(pricePerDay)} USD / dia`}
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">Preço total</div>
-                    <div className="font-medium">{formatNumber(buyPriceUsd)} USD</div>
+                    <div className="text-xs text-muted-foreground">Preço do seguro ($)</div>
+                    <div className="font-medium">{formatNumber(u.buyPrice ?? 0 * (bitcoin?.btcUsd ?? 0))} USD</div>
                   </div>
 
                   <div>
                     <div className="text-xs text-muted-foreground">Contratos</div>
-                    <div className="font-medium">{formatNumber(data?.volume)}</div>
+                    <div className="font-medium">{formatNumber(u?.contractsBought)}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">Preço atualizado em</div>
-                    <div className="text-xs text-muted-foreground font-medium">
-                      {formatDate(u.updatedAt || u.createdAt)}
-                    </div>
+                    <div className="text-xs text-muted-foreground">Preço do contrato ($)</div>
+                    <div className="font-medium">{`${formatNumber(
+                      (u.buyPricePerContact ?? 0) * (bitcoin?.btcUsd ?? 0),
+                    )} USD`}</div>
                   </div>
 
                   <div>
@@ -268,6 +268,7 @@ export default function MyInsuranceTab() {
                 : null;
             const pricePerDay =
               buyPriceUsd != null && remainingDays != null ? (buyPriceUsd / remainingDays) * 0.9 : null;
+            const perContractPriceUsd = buyPriceUsd != null && data?.volume ? buyPriceUsd / data.volume : null;
 
             return (
               <div className="space-y-3 text-sm">
@@ -276,24 +277,32 @@ export default function MyInsuranceTab() {
                   <span className="font-medium">{data?.underlying_index || '-'}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Strike</span>
+                  <span className="text-muted-foreground">Vencimento</span>
                   <span className="font-medium">{expiryCode || '-'}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Target</span>
+                  <span className="text-muted-foreground">Strike ($)</span>
                   <span className="font-medium">
                     {Number.isNaN(targetUsd) ? '-' : `${formatNumber(targetUsd)} USD`}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Preço por dia</span>
+                  <span className="text-muted-foreground">Preço por dia ($)</span>
                   <span className="font-medium">
                     {pricePerDay === null ? '-' : `${formatNumber(pricePerDay)} USD / dia`}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Preço total</span>
-                  <span className="font-medium">{buyPriceUsd === null ? '-' : `${formatNumber(buyPriceUsd)} USD`}</span>
+                  <span className="text-muted-foreground">Preço do seguro ($)</span>
+                  <span className="font-medium">
+                    {buyPriceUsd === null ? '-' : `${formatNumber(buyPriceUsd * (bitcoin?.btcUsd ?? 0))} USD`}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Preço do contrato ($)</span>
+                  <span className="font-medium">
+                    {perContractPriceUsd == null ? '-' : `${formatNumber(perContractPriceUsd)} USD`}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Data da compra</span>
@@ -327,7 +336,10 @@ export default function MyInsuranceTab() {
                 try {
                   setIsSubmitting(true);
                   const ok = await sell({ _id: openSellId });
-                  if (ok) setOpenSellId(null);
+                  if (ok) {
+                    setOpenSellId(null);
+                    setIsSellSuccessOpen(true);
+                  }
                 } finally {
                   setIsSubmitting(false);
                 }
@@ -336,6 +348,20 @@ export default function MyInsuranceTab() {
             >
               {isSubmitting ? 'Confirmando...' : 'Confirmar venda'}
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isSellSuccessOpen} onOpenChange={setIsSellSuccessOpen}>
+        <DialogContent>
+          <DialogHeader className="flex items-center justify-center">
+            <Check className="w-20 h-20 mr-2 text-primary" />
+            <DialogTitle>Venda concluída</DialogTitle>
+            <DialogDescription>Seu seguro foi vendido com sucesso.</DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter>
+            <Button onClick={() => setIsSellSuccessOpen(false)}>Ok</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

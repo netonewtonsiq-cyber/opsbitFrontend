@@ -32,7 +32,7 @@ interface InsurancesActions {
     dateTo?: string;
     dateField?: string;
   }) => Promise<string[]>;
-  getBestInsurances?: () => Promise<IBestInsurancesGroup[]>;
+  getBestInsurances?: (params?: { protectionPercent?: number }) => Promise<IBestInsurancesGroup[]>;
 }
 
 type InsurancesStore = InsurancesState & InsurancesActions;
@@ -92,10 +92,10 @@ export const useInsurancesStore = create<InsurancesStore>((set) => ({
     }
   },
 
-  getBestInsurances: async () => {
+  getBestInsurances: async (params) => {
     set({ isLoading: true });
     try {
-      const response = await InsurancesAPI.getBestInsurances();
+      const response = await InsurancesAPI.getBestInsurances(params || { protectionPercent: 100 });
       const groups = (response?.data?.data as IBestInsurancesGroup[]) || [];
       set({ bestInsurances: groups, isLoading: false });
       return groups;
