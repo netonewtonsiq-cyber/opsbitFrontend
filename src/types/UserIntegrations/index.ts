@@ -25,11 +25,22 @@ export interface IUserIntegrationsLNMarkets {
   };
 }
 
+export interface IUserIntegrationsDeribit {
+  name?: string;
+  clientId: string;
+  clientSecret: string;
+}
+
+export interface IUserIntegrationsBybit {
+  name?: string;
+  apiKey: string;
+}
+
 export interface IUserIntegrations {
   _id?: string;
   userId?: string;
   integrationId?: string;
-  integrationData?: IUserIntegrationsLNMarkets;
+  integrationData?: IUserIntegrationsLNMarkets | IUserIntegrationsDeribit | IUserIntegrationsBybit;
   status?: string;
   isEnabled?: boolean;
   isActive?: boolean;

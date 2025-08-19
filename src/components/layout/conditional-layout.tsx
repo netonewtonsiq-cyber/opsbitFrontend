@@ -50,7 +50,7 @@ export function ConditionalLayout({ children }: ConditionalLayoutProps) {
       style={
         {
           '--sidebar-width': '16rem',
-          '--sidebar-width-mobile': '100vw',
+          '--sidebar-width-mobile': '4rem',
         } as React.CSSProperties
       }
     >

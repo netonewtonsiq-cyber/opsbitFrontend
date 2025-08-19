@@ -10,4 +10,6 @@ export interface IIntegrationTypes {
 
 export const IntegrationTypesEnum = {
   LNMARKETS: 'LNMARKETS',
+  DERIBIT: 'DERIBIT',
+  BYBIT: 'BYBIT',
 };

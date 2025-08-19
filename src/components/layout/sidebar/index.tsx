@@ -11,7 +11,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Separator } from '@/components/ui/separator';
 import {
   Sidebar,
   SidebarContent,
@@ -29,6 +28,7 @@ import { useUserStore } from '@/store/userStore';
 import type { LucideIcon } from 'lucide-react';
 import {
   Bot,
+  ChartAreaIcon,
   ChevronDown,
   ChevronRight,
   ChevronUp,
@@ -76,6 +76,11 @@ const items: MenuItem[] = [
     title: 'Seguros',
     url: '/seguros',
     icon: Shield,
+  },
+  {
+    title: 'Estratégias',
+    url: '/estrategias',
+    icon: ChartAreaIcon,
   },
   {
     title: 'Integrações',
@@ -193,7 +198,7 @@ export function AppSidebar() {
   const renderUserDropdown = () => {
     return (
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+        <DropdownMenuTrigger asChild className="group-data-[collapsible=icon]:border-none">
           <button className="flex items-center gap-3 w-full p-2 rounded-[0.5rem] bg-card hover:bg-muted/20 transition-colors cursor-pointer border border-border group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0">
             <Avatar className="w-8 h-8">
               <AvatarImage src={userAvatar || '/api/placeholder/32/32'} />
@@ -277,8 +282,6 @@ export function AppSidebar() {
               </div>
             </div>
 
-            <Separator />
-
             <div className="p-2">{renderUserDropdown()}</div>
           </SidebarContent>
 
@@ -290,7 +293,7 @@ export function AppSidebar() {
 
   // Desktop layout with collapsible support
   return (
-    <>
+    <div>
       <LoadingOverlay />
       <Sidebar variant="inset" collapsible="icon">
         <SidebarHeader>
@@ -310,11 +313,11 @@ export function AppSidebar() {
         </SidebarHeader>
 
         <SidebarContent>
-          <SidebarGroup>
+          <SidebarGroup className="p-0 justify-center items-center w-full">
             <SidebarGroupContent>
               <SidebarMenu>
                 {items.map((item) => (
-                  <SidebarMenuItem key={item.title} className="border-b border-border/90 last:border-b-0">
+                  <SidebarMenuItem key={item.title} className="w-full align-center justify-center flex flex-row">
                     {item.subitems ? (
                       // Item with subitems - expandable
                       <div>
@@ -383,7 +386,7 @@ export function AppSidebar() {
                         asChild
                         isActive={pathname === item.url}
                         tooltip={item.title}
-                        className={`h-10 mt-1 ${
+                        className={`h-10 mt-1 group-data-[collapsible=icon]:border ${
                           pathname === item.url
                             ? 'bg-primary/50 border border-primary text-primary'
                             : 'text-muted-foreground'
@@ -412,12 +415,11 @@ export function AppSidebar() {
 
         <SidebarFooter>
           <div className="py-2 w-full">
-            <Separator className="mb-4" />
             <div>{renderUserDropdown()}</div>
           </div>
         </SidebarFooter>
       </Sidebar>
       <UserProfileModal open={isProfileOpen} onOpenChange={setIsProfileOpen} />
-    </>
+    </div>
   );
 }

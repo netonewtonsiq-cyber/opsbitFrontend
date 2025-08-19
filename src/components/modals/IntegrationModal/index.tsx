@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { useIntegrationTypesStore, useUserIntegrationsStore } from '@/store';
 import { IIntegrationTypes, IntegrationTypesEnum } from '@/types/IntegrationTypes';
-import { IUserIntegrationsLNMarkets } from '@/types/UserIntegrations';
+import { IUserIntegrationsBybit, IUserIntegrationsDeribit, IUserIntegrationsLNMarkets } from '@/types/UserIntegrations';
 import { ArrowLeft, CheckCircle2, PlugZap } from 'lucide-react';
 import * as React from 'react';
 import { toast } from 'sonner';
@@ -33,13 +33,17 @@ export interface IntegrationModalProps {
 }
 
 const LnmarketsForm = React.lazy(() => import('./components/lnmarkets'));
+const DeribitForm = React.lazy(() => import('./components/deribit'));
+const BybitForm = React.lazy(() => import('./components/bybit'));
 
 // Future mapping: integration type -> form component
 
 export default function IntegrationModal({ open, onOpenChange }: IntegrationModalProps) {
   const [step, setStep] = React.useState<1 | 2>(1);
   const [selectedIntegrationType, setSelectedIntegrationType] = React.useState<IIntegrationTypes | null>(null);
-  const [integrationData, setIntegrationData] = React.useState<IUserIntegrationsLNMarkets | object>({});
+  const [integrationData, setIntegrationData] = React.useState<
+    IUserIntegrationsLNMarkets | IUserIntegrationsDeribit | IUserIntegrationsBybit | object
+  >({});
   const [isFormValid, setIsFormValid] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
@@ -55,10 +59,13 @@ export default function IntegrationModal({ open, onOpenChange }: IntegrationModa
     }
   }, [open]);
 
-  const handleFormChange = React.useCallback((data: IUserIntegrationsLNMarkets, valid: boolean) => {
-    setIntegrationData(data);
-    setIsFormValid(valid);
-  }, []);
+  const handleFormChange = React.useCallback(
+    (data: IUserIntegrationsLNMarkets | IUserIntegrationsDeribit | IUserIntegrationsBybit, valid: boolean) => {
+      setIntegrationData(data);
+      setIsFormValid(valid);
+    },
+    [],
+  );
 
   const canContinue = React.useMemo(() => {
     if (step === 1) return Boolean(selectedIntegrationType);
@@ -75,10 +82,19 @@ export default function IntegrationModal({ open, onOpenChange }: IntegrationModa
       return;
     }
     if (!selectedIntegrationType) return;
-    handleSubmit({ integrationData: integrationData as IUserIntegrationsLNMarkets });
+    handleSubmit({
+      integrationData: integrationData as
+        | IUserIntegrationsLNMarkets
+        | IUserIntegrationsDeribit
+        | IUserIntegrationsBybit,
+    });
   };
 
-  const handleSubmit = async ({ integrationData }: { integrationData: IUserIntegrationsLNMarkets }) => {
+  const handleSubmit = async ({
+    integrationData,
+  }: {
+    integrationData: IUserIntegrationsLNMarkets | IUserIntegrationsDeribit | IUserIntegrationsBybit;
+  }) => {
     if (!selectedIntegrationType) return toast.error('Selecione um tipo de integração.');
 
     if (!integrationData) return toast.error('Informe os dados da integração.');
@@ -87,7 +103,7 @@ export default function IntegrationModal({ open, onOpenChange }: IntegrationModa
       setIsSubmitting(true);
       const response = await create({
         integrationId: selectedIntegrationType?._id as string,
-        integrationData: integrationData as IUserIntegrationsLNMarkets,
+        integrationData,
       });
       if (response) {
         onOpenChange(false);
@@ -185,14 +201,27 @@ export default function IntegrationModal({ open, onOpenChange }: IntegrationModa
 
         {step === 2 && selectedIntegrationType && (
           <React.Suspense fallback={<div className="text-sm text-muted-foreground">Carregando...</div>}>
-            {selectedIntegrationType.slug === IntegrationTypesEnum.LNMARKETS ? (
+            {selectedIntegrationType.slug === IntegrationTypesEnum.LNMARKETS && (
               <LnmarketsForm
                 defaultValues={(integrationData as IUserIntegrationsLNMarkets) || {}}
-                onSubmit={handleFormChange}
+                onSubmit={(data, valid) => handleFormChange(data, valid)}
               />
-            ) : (
-              <div className="text-sm text-muted-foreground">Formulário não disponível para esta integração.</div>
             )}
+            {selectedIntegrationType.slug === IntegrationTypesEnum.DERIBIT && (
+              <DeribitForm
+                defaultValues={(integrationData as IUserIntegrationsDeribit) || {}}
+                onSubmit={(data, valid) => handleFormChange(data, valid)}
+              />
+            )}
+            {selectedIntegrationType.slug === IntegrationTypesEnum.BYBIT && (
+              <BybitForm
+                defaultValues={(integrationData as IUserIntegrationsBybit) || {}}
+                onSubmit={(data, valid) => handleFormChange(data, valid)}
+              />
+            )}
+            {![IntegrationTypesEnum.LNMARKETS, IntegrationTypesEnum.DERIBIT, IntegrationTypesEnum.BYBIT].includes(
+              selectedIntegrationType.slug || '',
+            ) && <div className="text-sm text-muted-foreground">Formulário não disponível para esta integração.</div>}
           </React.Suspense>
         )}
 
