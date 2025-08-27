@@ -2,6 +2,7 @@
 
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,6 +21,7 @@ type StrategyRow = {
 };
 
 export default function EstrategiasPage() {
+  const router = useRouter();
   const { get: getUserStrategies, userOptionStrategies, isLoading: isLoadingUser } = useUserOptionStrategiesStore();
   const { get: getTypes, optionStrategiesTypes, isLoading: isLoadingTypes } = useOptionStrategiesTypesStore();
 
@@ -99,7 +101,11 @@ export default function EstrategiasPage() {
               </TableHeader>
               <TableBody>
                 {rows.map((s) => (
-                  <TableRow key={s.id}>
+                  <TableRow
+                    key={s.id}
+                    className="cursor-pointer hover:bg-muted/50"
+                    onClick={() => router.push(`/estrategias/${s.id}`)}
+                  >
                     <TableCell className="font-medium">{s.name}</TableCell>
                     <TableCell>{s.type}</TableCell>
                     <TableCell>{s.status}</TableCell>

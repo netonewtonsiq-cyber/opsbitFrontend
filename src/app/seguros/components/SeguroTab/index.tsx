@@ -2,16 +2,15 @@
 
 import * as React from 'react';
 
-import { ArrowRight, ChevronDown, RefreshCcw, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronDown, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FloatButton } from '@/components/ui/float-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Pagination from '@/components/ui/pagination';
 import { Slider } from '@/components/ui/slider';
-import { useAutomationSettingsStore } from '@/store/automationSettings.store';
 import { useBitcoinStore } from '@/store/bitcoin.store';
 import { useInsurancesStore } from '@/store/insurances.store';
 import { IBestInsurancesGroup, IInsurance } from '@/types/Insurances';
@@ -28,13 +27,6 @@ export default function SeguroTab() {
     getInstrumentDates,
     getBestInsurances,
   } = useInsurancesStore();
-  const {
-    automationSettings,
-    get: getAutomationSettings,
-    isLoading: isLoadingAutomationSettings,
-    refreshBalance,
-    updateEntranceAutomation,
-  } = useAutomationSettingsStore();
   const { bitcoin, get: getBitcoin } = useBitcoinStore();
 
   const [page, setPage] = React.useState<number>(1);
@@ -46,41 +38,33 @@ export default function SeguroTab() {
     (IInsurance & { additionalData?: Record<string, unknown> }) | null
   >(null);
   const [isConfirmOpen, setIsConfirmOpen] = React.useState<boolean>(false);
-  const [enabled, setEnabled] = React.useState<boolean>(false);
-  const [totalInSats, setTotalInSats] = React.useState<number>(0);
   const [activeExpiryFilters, setActiveExpiryFilters] = React.useState<string[]>([]);
   const [isRefreshingBest, setIsRefreshingBest] = React.useState<boolean>(false);
   const [showAllOptions, setShowAllOptions] = React.useState<boolean>(false);
+
+  // Form state for settlement calculation
+  const [totalInSats, setTotalInSats] = React.useState<number>(0);
+  const [ordersCount, setOrdersCount] = React.useState<number>(0);
+  const [priceIntervalUsd, setPriceIntervalUsd] = React.useState<number>(0);
+  const [initialPriceUsd, setInitialPriceUsd] = React.useState<number>(0);
+  const [maxPriceUsd, setMaxPriceUsd] = React.useState<number>(0);
+  const [leverageX, setLeverageX] = React.useState<number>(0);
 
   function formatNumber(value?: number | null) {
     if (value === undefined || value === null) return '-';
     return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(value);
   }
 
-  // Hydrate local form state from automation settings
-  React.useEffect(() => {
-    const s = automationSettings?.entranceAutomation;
-    if (s) {
-      setEnabled(Boolean(s.isEnabled));
-      setTotalInSats(Number(s.balance ?? 0));
-    }
-  }, [automationSettings]);
-
-  const settlementPriceUsd = React.useMemo(() => {
-    const settlement = automationSettings?.entranceAutomation?.settlementPrice;
-    if (settlement === undefined || settlement === null) return null;
-    const asNumber = Number(settlement);
-    return Number.isFinite(asNumber) ? asNumber : null;
-  }, [automationSettings?.entranceAutomation?.settlementPrice]);
+  // Calculate settlement price based on form values
+  const settlementPriceUsd = initialPriceUsd;
 
   const protectedUsd = React.useMemo(() => {
-    if (!enabled) return 0;
     const settlement = settlementPriceUsd;
     if (!settlement || !Number.isFinite(settlement)) return 0;
     if (!Number.isFinite(totalInSats)) return 0;
     const usdOfBalance = (totalInSats / 100_000_000) * settlement; // convert sats -> BTC -> USD
     return (usdOfBalance * protectionPercent) / 100;
-  }, [enabled, settlementPriceUsd, totalInSats, protectionPercent]);
+  }, [settlementPriceUsd, totalInSats, protectionPercent]);
 
   React.useEffect(() => {
     get({ page, search, instrumentDate: instrumentDate || undefined });
@@ -96,7 +80,6 @@ export default function SeguroTab() {
   }, []);
 
   React.useEffect(() => {
-    getAutomationSettings();
     getBestInsurances?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -129,12 +112,6 @@ export default function SeguroTab() {
       .filter(Boolean);
   }, [bestInsurances, activeExpiryFilters]);
 
-  async function handleBalanceBlur() {
-    const id = automationSettings?._id;
-    if (!id) return;
-    await updateEntranceAutomation(id, { balance: Number(totalInSats) });
-  }
-
   async function handleRefreshBestInsurances() {
     try {
       setIsRefreshingBest(true);
@@ -147,7 +124,128 @@ export default function SeguroTab() {
   // Confirmation dialog handled in `InsuranceConfirmDialog`
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
+      {/* Settlement Configuration Form */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg font-medium">Configuração de Liquidação</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="total-sats">
+                Valor total de garantias
+                <span className="text-xs text-muted-foreground">(sats)</span>
+              </Label>
+              <div className="relative">
+                <Input
+                  id="total-sats"
+                  type="number"
+                  min={0}
+                  step={1}
+                  inputMode="decimal"
+                  placeholder="Ex: 1000"
+                  value={totalInSats}
+                  onChange={(e) => setTotalInSats(Number(e.target.value))}
+                  className="bg-muted/20 pr-12"
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                  sats
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="leverage">
+                Alavancagem
+                <span className="text-xs text-muted-foreground">(x)</span>
+              </Label>
+              <div className="relative">
+                <Input
+                  id="leverage"
+                  type="number"
+                  min={1}
+                  step={1}
+                  inputMode="decimal"
+                  placeholder="Ex: 10"
+                  value={leverageX}
+                  onChange={(e) => setLeverageX(Number(e.target.value))}
+                  className="bg-muted/20 pr-10"
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                  x
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="price-interval">
+                Intervalo de preço
+                <span className="text-xs text-muted-foreground">($)</span>
+              </Label>
+              <div className="relative">
+                <Input
+                  id="price-interval"
+                  type="number"
+                  min={0}
+                  step={1}
+                  inputMode="decimal"
+                  placeholder="Ex: 100"
+                  value={priceIntervalUsd}
+                  onChange={(e) => setPriceIntervalUsd(Number(e.target.value))}
+                  className="bg-muted/20 pr-12"
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                  USD
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="orders-count">Quantidade de ordens</Label>
+              <Input
+                id="orders-count"
+                type="number"
+                min={1}
+                step={1}
+                inputMode="decimal"
+                placeholder="Ex: 5"
+                value={ordersCount}
+                onChange={(e) => setOrdersCount(Number(e.target.value))}
+                className="bg-muted/20"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="order-price">
+                Preço da ordem (Preço de liquidação)
+                <span className="text-xs text-muted-foreground">($)</span>
+              </Label>
+              <div className="relative">
+                <Input
+                  id="order-price"
+                  type="number"
+                  min={0}
+                  step={1}
+                  inputMode="decimal"
+                  placeholder="Ex: 85000"
+                  value={initialPriceUsd}
+                  onChange={(e) => setInitialPriceUsd(Number(e.target.value))}
+                  className="bg-muted/20 pr-12"
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                  USD
+                </span>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       <hr className="mb-6 mt-8" />
       <div className="mb-4">
         <h2 className="text-md font-bold">Mercado</h2>
@@ -171,7 +269,7 @@ export default function SeguroTab() {
               <div className="flex items-center gap-2">
                 <div className="relative flex-1">
                   <Input
-                    id="total-sats"
+                    id="total-sats-market"
                     type="number"
                     min={0}
                     step={1}
@@ -179,25 +277,12 @@ export default function SeguroTab() {
                     placeholder="Ex: 1000"
                     value={totalInSats}
                     onChange={(e) => setTotalInSats(Number(e.target.value))}
-                    onBlur={handleBalanceBlur}
                     className="bg-muted/20 pr-12"
-                    disabled={!enabled}
                   />
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
                     sats
                   </span>
                 </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  onClick={refreshBalance}
-                  disabled={isLoadingAutomationSettings}
-                  aria-label="Atualizar saldo"
-                  title="Atualizar saldo"
-                >
-                  <RefreshCcw className="w-4 h-4" />
-                </Button>
               </div>
             </div>
           </div>
@@ -214,7 +299,6 @@ export default function SeguroTab() {
                       step={1}
                       value={[protectionPercent]}
                       onValueChange={(v) => setProtectionPercent(Number(v?.[0] ?? 0))}
-                      disabled={!enabled}
                       aria-label="Percentual de proteção"
                     />
                   </div>

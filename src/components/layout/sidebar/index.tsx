@@ -27,7 +27,6 @@ import { useAuthStore } from '@/store/authStore';
 import { useUserStore } from '@/store/userStore';
 import type { LucideIcon } from 'lucide-react';
 import {
-  Bot,
   ChartAreaIcon,
   ChevronDown,
   ChevronRight,
@@ -67,11 +66,11 @@ const items: MenuItem[] = [
     url: '/home',
     icon: Home,
   },
-  {
-    title: 'Automações',
-    url: '/automacoes',
-    icon: Bot,
-  },
+  // {
+  //   title: 'Automações',
+  //   url: '/automacoes',
+  //   icon: Bot,
+  // },
   {
     title: 'Seguros',
     url: '/seguros',

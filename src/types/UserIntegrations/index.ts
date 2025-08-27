@@ -29,11 +29,15 @@ export interface IUserIntegrationsDeribit {
   name?: string;
   clientId: string;
   clientSecret: string;
+  useTestnet?: boolean;
 }
 
 export interface IUserIntegrationsBybit {
   name?: string;
   apiKey: string;
+  apiSecret: string;
+  useTestnet?: boolean;
+  demoTrading?: boolean;
 }
 
 export interface IUserIntegrations {

@@ -94,10 +94,6 @@ export default function InsuranceCard({
 
   const pricePerDay = ask_price !== null && remainingDays !== null ? (ask_price * contracts) / remainingDays : null;
 
-  if (!contracts || contracts <= 0 || !ask_price || !remainingDays) {
-    return null;
-  }
-
   return (
     <Card
       key={insurance._id || `${insurance.source}-${insurance.data?.instrument_name}`}

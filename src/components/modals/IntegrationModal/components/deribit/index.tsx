@@ -3,6 +3,7 @@
 import ApiTokenInput from '@/components/forms/ApiTokenInput';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { IUserIntegrationsDeribit } from '@/types/UserIntegrations';
 import { useEffect, useMemo, useRef } from 'react';
 import { useForm } from 'react-hook-form';
@@ -23,17 +24,19 @@ export default function DeribitForm({ defaultValues, onSubmit }: DeribitFormProp
       name: defaultValues?.name ?? '',
       clientId: defaultValues?.clientId ?? '',
       clientSecret: defaultValues?.clientSecret ?? '',
+      useTestnet: defaultValues?.useTestnet ?? false,
     },
   });
 
-  const watched = watch(['name', 'clientId', 'clientSecret']);
+  const watched = watch(['name', 'clientId', 'clientSecret', 'useTestnet']);
 
   const payload = useMemo<IUserIntegrationsDeribit>(() => {
-    const [name, clientId, clientSecret] = watched as [string, string, string];
+    const [name, clientId, clientSecret, useTestnet] = watched as [string, string, string, boolean];
     return {
       name: name || undefined,
       clientId,
       clientSecret,
+      useTestnet,
     };
   }, [watched]);
 
@@ -78,6 +81,21 @@ export default function DeribitForm({ defaultValues, onSubmit }: DeribitFormProp
           {...register('clientSecret', { required: 'Client Secret é obrigatório' })}
         />
         {errors.clientSecret && <p className="text-xs text-red-500 mt-1">{errors.clientSecret.message}</p>}
+      </div>
+
+      <div className="flex items-center justify-between">
+        <div className="space-y-0.5">
+          <Label htmlFor="useTestnet">Usar Testnet</Label>
+          <p className="text-xs text-muted-foreground">Ative para usar o ambiente de testes da Deribit</p>
+        </div>
+        <Switch
+          id="useTestnet"
+          checked={watched[3]}
+          onCheckedChange={(checked) => {
+            const event = { target: { name: 'useTestnet', value: checked } } as any;
+            register('useTestnet').onChange(event);
+          }}
+        />
       </div>
     </div>
   );

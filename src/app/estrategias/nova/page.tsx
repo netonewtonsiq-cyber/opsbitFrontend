@@ -9,40 +9,56 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { useOptionStrategiesTypesStore } from '@/store/optionStrategiesTypes.store';
-import { IOptionStrategiesTypes } from '@/types/OptionStrategiesTypes';
-import { CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useUserOptionStrategiesStore } from '@/store/userOptionStrategies.store';
+import { useUserStore } from '@/store/userStore';
+import { IUserOptionStrategiesTravaHorizontalData } from '@/types/UserOptionStrategies';
+import { CheckCircle2, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React from 'react';
-import StrategyCard from './components/StrategyCard';
-
-interface StrategyFormState {
-  selectedTypeId: string | null;
-  positionSize: string;
-  strikePrice: string;
-  expiryDate: string;
-}
+import { toast } from 'sonner';
+import Step1StrategySelection from './components/Step1StrategySelection';
+import Step2Parameters from './components/Step2Parameters';
+import Step3Rolling from './components/Step3Rolling';
+import Step4Options from './components/Step4Options';
+import Step5Summary from './components/Step5Summary';
+import { StrategyFormState } from './types';
 
 const STEPS = [
   { id: 1, title: 'Estratégia', description: 'Selecione um tipo de estratégia' },
-  { id: 2, title: 'Parâmetros', description: 'Defina os parâmetros' },
-  { id: 3, title: 'Resumo', description: 'Revise e confirme' },
+  { id: 2, title: 'Parâmetros', description: 'Defina os parâmetros principais' },
+  { id: 3, title: 'Rolling', description: 'Configure o rolling' },
+  { id: 4, title: 'Opções', description: 'Selecione as melhores opções' },
+  { id: 5, title: 'Resumo', description: 'Revise e confirme' },
 ];
 
 export default function NovaEstrategiaPage() {
   const router = useRouter();
   const [currentStep, setCurrentStep] = React.useState<number>(1);
+  const [isCreatingStrategy, setIsCreatingStrategy] = React.useState<boolean>(false);
   const [form, setForm] = React.useState<StrategyFormState>({
-    selectedTypeId: null,
-    positionSize: '',
-    strikePrice: '',
-    expiryDate: '',
+    selectedType: null,
+    maxExpiration: '',
+    contractQuantity: '',
+    maxStructuralRiskUsd: '',
+    optionType: 'CALL',
+    maxStrikeSoldPut: '',
+    minWeeksBetweenExpirations: '',
+    rolling: {
+      mode: 'MANUAL',
+      sendMessage: false,
+      isPartial: false,
+    },
+    selectedOptions: {
+      shortOptionId: null,
+      longOptionId: null,
+      selectedIntegrationId: null,
+    },
   });
   const { get, optionStrategiesTypes, isLoading } = useOptionStrategiesTypesStore();
+  const { createTravaHorizontal } = useUserOptionStrategiesStore();
+  const { user } = useUserStore();
 
   React.useEffect(() => {
     if (optionStrategiesTypes.length === 0) {
@@ -62,7 +78,49 @@ export default function NovaEstrategiaPage() {
     }
   }
 
-  const canContinueFromStep1 = form.selectedTypeId !== null;
+  const canContinueFromStep1 = form?.selectedType?._id !== null;
+
+  const handleCreateStrategy = async () => {
+    if (!user?._id || !form?.selectedType?._id) {
+      toast.error('Dados de usuário ou tipo de estratégia não encontrados');
+      return;
+    }
+
+    setIsCreatingStrategy(true);
+
+    try {
+      // Transform form data to match the API structure
+      const strategyOptionData: IUserOptionStrategiesTravaHorizontalData = {
+        maxExpiration: form.maxExpiration.toString(),
+        contractQuantity: Number(form.contractQuantity),
+        maxStructuralRiskUsd: Number(form.maxStructuralRiskUsd),
+        optionType: form.optionType,
+        maxStrikeSoldPut: Number(form.maxStrikeSoldPut),
+        minWeeksBetweenExpirations: Number(form.minWeeksBetweenExpirations),
+        rolling: {
+          mode: form.rolling.mode,
+          frequency: form.rolling.frequency || 'WEEKLY',
+          valueUsd: form.rolling.valueUsd || 0,
+          sendMessage: form.rolling.sendMessage,
+          minDaysBeforeExpiration: form.rolling.minDaysBeforeExpiration || 0,
+          isPartial: form.rolling.isPartial,
+          isManual: form.rolling.mode === 'MANUAL',
+        },
+      };
+
+      const success = await createTravaHorizontal(user._id, form?.selectedType?._id, strategyOptionData);
+
+      if (success) {
+        toast.success('Estratégia criada com sucesso!');
+        router.push('/estrategias');
+      }
+    } catch (error) {
+      console.error('Error creating strategy:', error);
+      toast.error('Erro ao criar estratégia. Tente novamente.');
+    } finally {
+      setIsCreatingStrategy(false);
+    }
+  };
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
@@ -114,7 +172,7 @@ export default function NovaEstrategiaPage() {
                     <div className={cn('text-sm font-medium', isActive ? 'text-foreground' : 'text-muted-foreground')}>
                       {step.title}
                     </div>
-                    <div className="text-muted-foreground/80 truncate text-xs">{step.description}</div>
+                    <div className="text-muted-foreground/80 truncate text-[8px]">{step.description}</div>
                   </div>
                 </li>
                 {!isLast && <li aria-hidden className={connectorClass} />}
@@ -129,8 +187,8 @@ export default function NovaEstrategiaPage() {
           <Step1StrategySelection
             isLoading={isLoading && optionStrategiesTypes.length === 0}
             types={optionStrategiesTypes}
-            selectedId={form.selectedTypeId}
-            onSelect={(id) => setForm((f) => ({ ...f, selectedTypeId: id }))}
+            selectedId={form.selectedType?._id || null}
+            onSelect={(value) => setForm((f) => ({ ...f, selectedType: value }))}
           />
         )}
 
@@ -138,147 +196,38 @@ export default function NovaEstrategiaPage() {
           <Step2Parameters values={form} onChange={(partial) => setForm((f) => ({ ...f, ...partial }))} />
         )}
 
-        {currentStep === 3 && <Step3Summary values={form} types={optionStrategiesTypes} />}
+        {currentStep === 3 && (
+          <Step3Rolling values={form} onChange={(partial) => setForm((f) => ({ ...f, ...partial }))} />
+        )}
+
+        {currentStep === 4 && (
+          <Step4Options values={form} onChange={(partial) => setForm((f) => ({ ...f, ...partial }))} />
+        )}
+
+        {currentStep === 5 && <Step5Summary values={form} />}
       </section>
 
       <footer className="mt-8 flex items-center justify-between">
         <Button variant="outline" onClick={goPrev} disabled={currentStep === 1}>
           <ChevronLeft /> Voltar
         </Button>
-        {currentStep < 3 ? (
+        {currentStep < 5 ? (
           <Button onClick={goNext} disabled={currentStep === 1 && !canContinueFromStep1}>
             Continuar <ChevronRight />
           </Button>
         ) : (
-          <Button type="button" onClick={() => alert('Estratégia criada!')}>
-            Criar estratégia
+          <Button type="button" onClick={handleCreateStrategy} disabled={isCreatingStrategy}>
+            {isCreatingStrategy ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Criando estratégia...
+              </>
+            ) : (
+              'Criar estratégia'
+            )}
           </Button>
         )}
       </footer>
     </div>
-  );
-}
-
-function Step1StrategySelection({
-  isLoading,
-  types,
-  selectedId,
-  onSelect,
-}: {
-  isLoading: boolean;
-  types: IOptionStrategiesTypes[];
-  selectedId: string | null;
-  onSelect: (id: string) => void;
-}) {
-  return (
-    <div className="grid gap-4">
-      <p className="text-muted-foreground text-sm">Escolha o tipo de estratégia:</p>
-
-      {isLoading ? (
-        <div className="text-sm text-muted-foreground py-6">Carregando tipos de estratégias...</div>
-      ) : types.length === 0 ? (
-        <div className="text-sm text-muted-foreground py-6">Nenhum tipo de estratégia disponível.</div>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {types.map((t) => (
-            <StrategyCard
-              key={t._id || t.slug || t.name}
-              title={t.name}
-              iconUrl={t.icon}
-              shortDescription={t.shortDescription || '—'}
-              longDescription={t.longDescription || t.shortDescription || '—'}
-              isLaunchingSoon={!!t.isLaunchingSoon}
-              selected={selectedId === t._id}
-              onClick={() => {
-                if (!t.isLaunchingSoon && t._id) onSelect(t._id);
-              }}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Step2Parameters({
-  values,
-  onChange,
-}: {
-  values: StrategyFormState;
-  onChange: (partial: Partial<StrategyFormState>) => void;
-}) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Parâmetros da estratégia</CardTitle>
-        <CardDescription>Defina os campos abaixo para personalizar sua estratégia.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="grid gap-2">
-            <Label htmlFor="positionSize">Tamanho da posição (BTC)</Label>
-            <Input
-              id="positionSize"
-              inputMode="decimal"
-              placeholder="0.01"
-              value={values.positionSize}
-              onChange={(e) => onChange({ positionSize: e.target.value })}
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="strikePrice">Preço de exercício (strike)</Label>
-            <Input
-              id="strikePrice"
-              inputMode="decimal"
-              placeholder="95000"
-              value={values.strikePrice}
-              onChange={(e) => onChange({ strikePrice: e.target.value })}
-            />
-          </div>
-          <div className="grid gap-2 sm:col-span-2">
-            <Label htmlFor="expiryDate">Data de expiração</Label>
-            <Input
-              id="expiryDate"
-              type="date"
-              value={values.expiryDate}
-              onChange={(e) => onChange({ expiryDate: e.target.value })}
-            />
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function Step3Summary({ values, types }: { values: StrategyFormState; types: IOptionStrategiesTypes[] }) {
-  const selectedType = types.find((t) => t._id === values.selectedTypeId);
-  const strategyLabel = selectedType?.name || '—';
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Resumo</CardTitle>
-        <CardDescription>Revise os detalhes antes de criar.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <dt className="text-muted-foreground text-xs">Estratégia</dt>
-            <dd className="font-medium">{strategyLabel}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground text-xs">Tamanho da posição</dt>
-            <dd className="font-medium">{values.positionSize || '—'}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground text-xs">Preço de exercício</dt>
-            <dd className="font-medium">{values.strikePrice || '—'}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground text-xs">Data de expiração</dt>
-            <dd className="font-medium">{values.expiryDate || '—'}</dd>
-          </div>
-        </dl>
-      </CardContent>
-    </Card>
   );
 }
