@@ -30,7 +30,8 @@ export default function Home() {
   const satUsd = bitcoin?.satUsd ?? (btcUsd ? btcUsd / 100_000_000 : null);
 
   const lnMarketsBalance = React.useMemo(() => {
-    const first = (userIntegrations?.[0]?.integrationData?.user?.balance ?? 0) / 100_000_000;
+    const balance = (userIntegrations?.[0]?.integrationData?.user as { balance?: number } | undefined)?.balance ?? 0;
+    const first = (balance as number) / 100_000_000;
     return typeof first === 'number' ? first : null;
   }, [userIntegrations]);
 

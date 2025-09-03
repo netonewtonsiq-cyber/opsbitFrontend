@@ -30,6 +30,7 @@ export interface IUserIntegrationsDeribit {
   clientId: string;
   clientSecret: string;
   useTestnet?: boolean;
+  user?: object;
 }
 
 export interface IUserIntegrationsBybit {
@@ -38,6 +39,7 @@ export interface IUserIntegrationsBybit {
   apiSecret: string;
   useTestnet?: boolean;
   demoTrading?: boolean;
+  user?: object;
 }
 
 export interface IUserIntegrations {

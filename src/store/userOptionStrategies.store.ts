@@ -20,11 +20,15 @@ interface UserOptionStrategiesActions {
   remove: (id: string) => Promise<boolean>;
 
   // Trava Horizontal specific methods
-  createTravaHorizontal: (
-    userId: string,
-    optionStrategyTypeId: string,
-    travaData: IUserOptionStrategiesTravaHorizontalData,
-  ) => Promise<boolean>;
+  createTravaHorizontal: ({
+    userIntegrationId,
+    optionStrategyTypeId,
+    travaData,
+  }: {
+    userIntegrationId: string;
+    optionStrategyTypeId: string;
+    travaData: IUserOptionStrategiesTravaHorizontalData;
+  }) => Promise<boolean>;
   updateTravaHorizontalData: (
     strategyId: string,
     travaData: Partial<IUserOptionStrategiesTravaHorizontalData>,
@@ -147,7 +151,7 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
   },
 
   // Trava Horizontal specific methods
-  createTravaHorizontal: async (userId, optionStrategyTypeId, travaData) => {
+  createTravaHorizontal: async ({ userIntegrationId, optionStrategyTypeId, travaData }) => {
     const validation = get().validateTravaHorizontalData(travaData);
     if (!validation.isValid) {
       toast.error(`Dados inválidos: ${validation.errors.join(', ')}`);
@@ -155,7 +159,7 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
     }
 
     const payload: IUserOptionStrategies = {
-      userId,
+      userIntegrationId: userIntegrationId || undefined,
       optionStrategyTypeId,
       optionStrategyData: travaData,
       status: 'PENDING',
@@ -248,19 +252,19 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
 
     // Validate rolling configuration
     if (data.rolling) {
-      if (!['AUTOMATIC', 'MANUAL'].includes(data.rolling.mode)) {
+      if (!['AUTOMATIC', 'MANUAL'].includes(data?.rolling.mode || '')) {
         errors.push('Modo de rolling deve ser AUTOMATIC ou MANUAL');
       }
 
-      if (!['DAILY', 'WEEKLY', 'BIWEEKLY', 'MONTHLY'].includes(data.rolling.frequency)) {
+      if (!['DAILY', 'WEEKLY', 'BIWEEKLY', 'MONTHLY'].includes(data?.rolling.frequency || '')) {
         errors.push('Frequência de rolling deve ser DAILY, WEEKLY, BIWEEKLY ou MONTHLY');
       }
 
-      if (data.rolling.valueUsd < 0) {
+      if (data?.rolling.valueUsd && data?.rolling.valueUsd < 0) {
         errors.push('Valor USD do rolling não pode ser negativo');
       }
 
-      if (data.rolling.minDaysBeforeExpiration < 0) {
+      if (data?.rolling.minDaysBeforeExpiration && data?.rolling.minDaysBeforeExpiration < 0) {
         errors.push('Dias mínimos antes do vencimento não pode ser negativo');
       }
     }

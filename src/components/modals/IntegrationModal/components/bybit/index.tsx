@@ -94,7 +94,7 @@ export default function BybitForm({ defaultValues, onSubmit }: BybitFormProps) {
           id="useTestnet"
           checked={watched[3]}
           onCheckedChange={(checked) => {
-            const event = { target: { name: 'useTestnet', value: checked } } as any;
+            const event = { target: { name: 'useTestnet', value: checked } };
             register('useTestnet').onChange(event);
           }}
         />
@@ -109,7 +109,7 @@ export default function BybitForm({ defaultValues, onSubmit }: BybitFormProps) {
           id="demoTrading"
           checked={watched[4]}
           onCheckedChange={(checked) => {
-            const event = { target: { name: 'demoTrading', value: checked } } as any;
+            const event = { target: { name: 'demoTrading', value: checked } };
             register('demoTrading').onChange(event);
           }}
         />

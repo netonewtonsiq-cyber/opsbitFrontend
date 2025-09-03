@@ -47,7 +47,6 @@ export default function SeguroTab() {
   const [ordersCount, setOrdersCount] = React.useState<number>(0);
   const [priceIntervalUsd, setPriceIntervalUsd] = React.useState<number>(0);
   const [initialPriceUsd, setInitialPriceUsd] = React.useState<number>(0);
-  const [maxPriceUsd, setMaxPriceUsd] = React.useState<number>(0);
   const [leverageX, setLeverageX] = React.useState<number>(0);
 
   function formatNumber(value?: number | null) {

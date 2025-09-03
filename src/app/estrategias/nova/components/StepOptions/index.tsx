@@ -9,14 +9,16 @@ import { useUserIntegrationsStore } from '@/store/userIntegrations.store';
 import { IBestInsuranceItem, IBestInsurancesGroup } from '@/types/Insurances';
 import { IIntegrationTypes, IntegrationTypesEnum } from '@/types/IntegrationTypes';
 import { IUserIntegrations } from '@/types/UserIntegrations';
-import { Check, Crown, Plus, Settings, Shield } from 'lucide-react';
+import { Check, ChevronLeftIcon, ChevronRightIcon, Crown, Plus, Settings, Shield } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React from 'react';
 import { StrategyFormState } from '../../types';
 
-interface Step4OptionsProps {
+interface StepOptionsProps {
   values: StrategyFormState;
   onChange: (partial: Partial<StrategyFormState>) => void;
+  goNext: () => void;
+  goPrev: () => void;
 }
 
 interface OptionPair {
@@ -26,7 +28,7 @@ interface OptionPair {
   expiryRaw: string;
 }
 
-export default function Step4Options({ values, onChange }: Step4OptionsProps) {
+export default function StepOptions({ values, onChange, goNext, goPrev }: StepOptionsProps) {
   const router = useRouter();
   const { bestInsurances, isLoading, getBestInsurances } = useInsurancesStore();
   const { get: getBitcoin } = useBitcoinStore();
@@ -427,6 +429,15 @@ export default function Step4Options({ values, onChange }: Step4OptionsProps) {
           </CardContent>
         </Card>
       )}
+
+      <footer className="mt-8 flex items-center justify-between">
+        <Button variant="outline" onClick={goPrev}>
+          <ChevronLeftIcon /> Voltar
+        </Button>
+        <Button onClick={goNext} disabled={!selectedOptionPair || !selectedIntegrationSource}>
+          Continuar <ChevronRightIcon />
+        </Button>
+      </footer>
     </div>
   );
 }

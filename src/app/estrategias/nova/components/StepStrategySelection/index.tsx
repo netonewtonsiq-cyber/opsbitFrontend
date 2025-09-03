@@ -1,4 +1,7 @@
+import { Button } from '@/components/ui/button';
 import { IOptionStrategiesTypes } from '@/types/OptionStrategiesTypes';
+import { ChevronRightIcon } from 'lucide-react';
+import { toast } from 'sonner';
 import StrategyCard from '../StrategyCard';
 
 interface Step1StrategySelectionProps {
@@ -6,6 +9,7 @@ interface Step1StrategySelectionProps {
   types: IOptionStrategiesTypes[];
   selectedId: string | null;
   onSelect: (type: IOptionStrategiesTypes) => void;
+  goNext: () => void;
 }
 
 export default function Step1StrategySelection({
@@ -13,7 +17,16 @@ export default function Step1StrategySelection({
   types,
   selectedId,
   onSelect,
+  goNext,
 }: Step1StrategySelectionProps) {
+  const handleNext = () => {
+    if (selectedId === null) {
+      toast.error('Selecione um tipo de estratégia');
+      return;
+    }
+    goNext();
+  };
+
   return (
     <div className="grid gap-4">
       <p className="text-muted-foreground text-sm">Escolha o tipo de estratégia:</p>
@@ -40,6 +53,12 @@ export default function Step1StrategySelection({
           ))}
         </div>
       )}
+
+      <footer className="mt-8 flex items-center justify-end">
+        <Button onClick={handleNext} disabled={selectedId === null}>
+          Continuar <ChevronRightIcon />
+        </Button>
+      </footer>
     </div>
   );
 }

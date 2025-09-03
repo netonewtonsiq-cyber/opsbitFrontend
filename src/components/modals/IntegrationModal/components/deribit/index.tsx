@@ -92,7 +92,7 @@ export default function DeribitForm({ defaultValues, onSubmit }: DeribitFormProp
           id="useTestnet"
           checked={watched[3]}
           onCheckedChange={(checked) => {
-            const event = { target: { name: 'useTestnet', value: checked } } as any;
+            const event = { target: { name: 'useTestnet', value: checked } };
             register('useTestnet').onChange(event);
           }}
         />

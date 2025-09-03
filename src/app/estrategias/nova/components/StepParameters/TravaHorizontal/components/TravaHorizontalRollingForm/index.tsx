@@ -3,24 +3,16 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { StrategyFormState } from '../../../types';
+import { StrategyFormState } from '../../../../../types';
 
-interface TravaAltaRollingFormProps {
+interface TravaHorizontalRollingFormProps {
   values: StrategyFormState;
   onChange: (partial: Partial<StrategyFormState>) => void;
 }
 
-export default function TravaAltaRollingForm({ values, onChange }: TravaAltaRollingFormProps) {
+export default function TravaHorizontalRollingForm({ values, onChange }: TravaHorizontalRollingFormProps) {
   // Get rolling data from flat structure
   const rollingData = values.rolling;
-
-  // Determine strategy title based on selected type
-  const strategyTitle =
-    values.selectedType?.name === 'TRAVA_ALTA'
-      ? 'Trava Alta'
-      : values.selectedType?.name === 'TRAVA_BAIXA'
-      ? 'Trava Baixa'
-      : 'Trava';
 
   const updateRollingData = (updates: Partial<typeof rollingData>) => {
     onChange({
@@ -32,13 +24,14 @@ export default function TravaAltaRollingForm({ values, onChange }: TravaAltaRoll
   };
 
   const isManualMode = rollingData.mode === 'MANUAL';
+  const isPartial = rollingData.isPartial;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Configuração de Rolling - {strategyTitle}</CardTitle>
+        <CardTitle>Configuração de Rolling - Trava Horizontal</CardTitle>
         <CardDescription>
-          Configure as regras de rolling específicas para a estratégia de {strategyTitle}.
+          Configure as regras de rolling específicas para a estratégia de Trava Horizontal.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -120,24 +113,43 @@ export default function TravaAltaRollingForm({ values, onChange }: TravaAltaRoll
                 </Select>
               </div>
 
-              <div className="grid gap-2">
-                <div className="flex items-center space-x-2">
-                  <Switch
-                    id="isPartial"
-                    checked={rollingData.isPartial}
-                    onCheckedChange={(checked) => updateRollingData({ isPartial: checked })}
-                  />
-                  <Label htmlFor="isPartial">Rolling parcial</Label>
+              <div className="col-span-2 grid grid-cols-2 gap-4 sm:grid-cols-2">
+                <div className="grid gap-2">
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      id="isPartial"
+                      checked={rollingData.isPartial}
+                      onCheckedChange={(checked) => updateRollingData({ isPartial: checked })}
+                    />
+                    <Label htmlFor="isPartial">Rolling parcial</Label>
+                  </div>
+                  <p className="text-xs text-muted-foreground">Permitir rolling de apenas parte da posição</p>
                 </div>
-                <p className="text-xs text-muted-foreground">Permitir rolling de apenas parte da posição</p>
+
+                {/* Show partial percentage if isPartial is true */}
+                {isPartial && (
+                  <div className="grid gap-2">
+                    <Label htmlFor="partialPercentage">Percentual parcial (%)</Label>
+                    <Input
+                      id="partialPercentage"
+                      inputMode="numeric"
+                      placeholder="50"
+                      min={0}
+                      max={100}
+                      value={rollingData.partialPercentage?.toString() || ''}
+                      onChange={(e) => updateRollingData({ partialPercentage: parseFloat(e.target.value) || 0 })}
+                    />
+                    <p className="text-xs text-muted-foreground">Percentual da posição para rolling parcial (0-100%)</p>
+                  </div>
+                )}
               </div>
             </>
           )}
         </div>
 
-        <div className="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg">
-          <h4 className="text-sm font-medium text-green-900 mb-2">Rolling para {strategyTitle}</h4>
-          <p className="text-sm text-green-800">
+        <div className="mt-6 p-4 bg-blue-50/10 border rounded-lg">
+          <h4 className="text-sm font-medium text-white mb-2">Rolling para Trava Horizontal</h4>
+          <p className="text-sm text-white/80">
             {isManualMode
               ? 'No modo manual, você será notificado sobre oportunidades de rolling, mas precisará confirmar cada operação manualmente.'
               : 'O rolling automático permite renovar as posições próximas ao vencimento automaticamente, mantendo a estratégia ativa. Configure a frequência e os parâmetros de acordo com sua tolerância ao risco e objetivos de investimento.'}

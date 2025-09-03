@@ -163,7 +163,7 @@ export default function InsuranceCard({
                 ...insurance,
                 additionalData: {
                   contract_ask_price: ask_price,
-                  ask_price: ask_price * contracts,
+                  ask_price: ask_price ?? 0 * contracts,
                   contractsToBuy: contracts,
                   pricePerDay,
                   remainingDays,

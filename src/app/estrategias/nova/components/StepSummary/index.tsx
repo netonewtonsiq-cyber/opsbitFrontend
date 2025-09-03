@@ -1,11 +1,11 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { StrategyFormState } from '../../types';
 
-interface Step5SummaryProps {
+interface StepSummaryProps {
   values: StrategyFormState;
 }
 
-export default function Step5Summary({ values }: Step5SummaryProps) {
+export default function StepSummary({ values }: StepSummaryProps) {
   const selectedType = values.selectedType;
   const strategyLabel = selectedType?.name || '—';
 
@@ -23,7 +23,8 @@ export default function Step5Summary({ values }: Step5SummaryProps) {
     return frequencies[frequency as keyof typeof frequencies] || '—';
   };
 
-  const formatMonths = (months?: number) => {
+  const formatMonths = (months?: number | string) => {
+    months = parseInt(months as string) || 0;
     if (!months) return '—';
     return `${months} ${months === 1 ? 'mês' : 'meses'}`;
   };

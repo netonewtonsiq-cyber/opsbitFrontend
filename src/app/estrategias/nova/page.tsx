@@ -13,24 +13,26 @@ import { cn } from '@/lib/utils';
 import { useOptionStrategiesTypesStore } from '@/store/optionStrategiesTypes.store';
 import { useUserOptionStrategiesStore } from '@/store/userOptionStrategies.store';
 import { useUserStore } from '@/store/userStore';
-import { IUserOptionStrategiesTravaHorizontalData } from '@/types/UserOptionStrategies';
+import {
+  IUserOptionStrategiesTravaHorizontalData,
+  RollingFrequencyEnum,
+  RollingModeEnum,
+} from '@/types/UserOptionStrategies';
 import { CheckCircle2, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React from 'react';
 import { toast } from 'sonner';
-import Step1StrategySelection from './components/Step1StrategySelection';
-import Step2Parameters from './components/Step2Parameters';
-import Step3Rolling from './components/Step3Rolling';
-import Step4Options from './components/Step4Options';
-import Step5Summary from './components/Step5Summary';
+import StepOptions from './components/StepOptions';
+import StepParameters from './components/StepParameters';
+import StepStrategySelection from './components/StepStrategySelection';
+import StepSummary from './components/StepSummary';
 import { StrategyFormState } from './types';
 
 const STEPS = [
   { id: 1, title: 'Estratégia', description: 'Selecione um tipo de estratégia' },
-  { id: 2, title: 'Parâmetros', description: 'Defina os parâmetros principais' },
-  { id: 3, title: 'Rolling', description: 'Configure o rolling' },
-  { id: 4, title: 'Opções', description: 'Selecione as melhores opções' },
-  { id: 5, title: 'Resumo', description: 'Revise e confirme' },
+  { id: 2, title: 'Parâmetros', description: 'Defina os parâmetros e rolling' },
+  { id: 3, title: 'Opções', description: 'Selecione as melhores opções' },
+  { id: 4, title: 'Resumo', description: 'Revise e confirme' },
 ];
 
 export default function NovaEstrategiaPage() {
@@ -91,6 +93,7 @@ export default function NovaEstrategiaPage() {
     try {
       // Transform form data to match the API structure
       const strategyOptionData: IUserOptionStrategiesTravaHorizontalData = {
+        userIntegrationId: form?.selectedOptions?.selectedIntegrationId || undefined,
         maxExpiration: form.maxExpiration.toString(),
         contractQuantity: Number(form.contractQuantity),
         maxStructuralRiskUsd: Number(form.maxStructuralRiskUsd),
@@ -98,17 +101,20 @@ export default function NovaEstrategiaPage() {
         maxStrikeSoldPut: Number(form.maxStrikeSoldPut),
         minWeeksBetweenExpirations: Number(form.minWeeksBetweenExpirations),
         rolling: {
-          mode: form.rolling.mode,
-          frequency: form.rolling.frequency || 'WEEKLY',
+          mode: form.rolling.mode as RollingModeEnum,
+          frequency: (form.rolling.frequency || 'WEEKLY') as RollingFrequencyEnum,
           valueUsd: form.rolling.valueUsd || 0,
           sendMessage: form.rolling.sendMessage,
           minDaysBeforeExpiration: form.rolling.minDaysBeforeExpiration || 0,
           isPartial: form.rolling.isPartial,
-          isManual: form.rolling.mode === 'MANUAL',
         },
       };
 
-      const success = await createTravaHorizontal(user._id, form?.selectedType?._id, strategyOptionData);
+      const success = await createTravaHorizontal({
+        userIntegrationId: form?.selectedOptions?.selectedIntegrationId || '',
+        optionStrategyTypeId: form?.selectedType?._id || '',
+        travaData: strategyOptionData,
+      });
 
       if (success) {
         toast.success('Estratégia criada com sucesso!');
@@ -141,7 +147,7 @@ export default function NovaEstrategiaPage() {
           </BreadcrumbList>
         </Breadcrumb>
         <h1 className="text-2xl leading-none font-semibold tracking-tight">Nova estratégia</h1>
-        <p className="text-muted-foreground mt-1 text-sm">Configure uma estratégia em 3 passos.</p>
+        <p className="text-muted-foreground mt-1 text-sm">Configure uma estratégia em 4 passos.</p>
       </header>
 
       <nav aria-label="Progresso" className="mb-6">
@@ -172,7 +178,7 @@ export default function NovaEstrategiaPage() {
                     <div className={cn('text-sm font-medium', isActive ? 'text-foreground' : 'text-muted-foreground')}>
                       {step.title}
                     </div>
-                    <div className="text-muted-foreground/80 truncate text-[8px]">{step.description}</div>
+                    <div className="text-muted-foreground/80 truncate text-xs">{step.description}</div>
                   </div>
                 </li>
                 {!isLast && <li aria-hidden className={connectorClass} />}
@@ -184,50 +190,59 @@ export default function NovaEstrategiaPage() {
 
       <section>
         {currentStep === 1 && (
-          <Step1StrategySelection
+          <StepStrategySelection
             isLoading={isLoading && optionStrategiesTypes.length === 0}
             types={optionStrategiesTypes}
             selectedId={form.selectedType?._id || null}
             onSelect={(value) => setForm((f) => ({ ...f, selectedType: value }))}
+            goNext={goNext}
           />
         )}
 
         {currentStep === 2 && (
-          <Step2Parameters values={form} onChange={(partial) => setForm((f) => ({ ...f, ...partial }))} />
+          <StepParameters
+            values={form}
+            onChange={(partial) => setForm((f) => ({ ...f, ...partial }))}
+            goNext={goNext}
+            goPrev={goPrev}
+          />
         )}
 
         {currentStep === 3 && (
-          <Step3Rolling values={form} onChange={(partial) => setForm((f) => ({ ...f, ...partial }))} />
+          <StepOptions
+            values={form}
+            onChange={(partial) => setForm((f) => ({ ...f, ...partial }))}
+            goNext={goNext}
+            goPrev={goPrev}
+          />
         )}
 
-        {currentStep === 4 && (
-          <Step4Options values={form} onChange={(partial) => setForm((f) => ({ ...f, ...partial }))} />
-        )}
-
-        {currentStep === 5 && <Step5Summary values={form} />}
+        {currentStep === 4 && <StepSummary values={form} />}
       </section>
 
-      <footer className="mt-8 flex items-center justify-between">
-        <Button variant="outline" onClick={goPrev} disabled={currentStep === 1}>
-          <ChevronLeft /> Voltar
-        </Button>
-        {currentStep < 5 ? (
-          <Button onClick={goNext} disabled={currentStep === 1 && !canContinueFromStep1}>
-            Continuar <ChevronRight />
+      {currentStep >= 4 && (
+        <footer className="mt-8 flex items-center justify-between">
+          <Button variant="outline" onClick={goPrev} disabled={currentStep === 1}>
+            <ChevronLeft /> Voltar
           </Button>
-        ) : (
-          <Button type="button" onClick={handleCreateStrategy} disabled={isCreatingStrategy}>
-            {isCreatingStrategy ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Criando estratégia...
-              </>
-            ) : (
-              'Criar estratégia'
-            )}
-          </Button>
-        )}
-      </footer>
+          {currentStep < 4 ? (
+            <Button onClick={goNext} disabled={currentStep === 1 && !canContinueFromStep1}>
+              Continuar <ChevronRight />
+            </Button>
+          ) : (
+            <Button type="button" onClick={handleCreateStrategy} disabled={isCreatingStrategy}>
+              {isCreatingStrategy ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Criando estratégia...
+                </>
+              ) : (
+                'Criar estratégia'
+              )}
+            </Button>
+          )}
+        </footer>
+      )}
     </div>
   );
 }

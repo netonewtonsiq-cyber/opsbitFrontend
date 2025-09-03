@@ -14,7 +14,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useOptionStrategiesTypesStore } from '@/store/optionStrategiesTypes.store';
 import { useUserOptionStrategiesStore } from '@/store/userOptionStrategies.store';
-import { IUserOptionStrategies, IUserOptionStrategiesTravaHorizontalData } from '@/types/UserOptionStrategies';
+import {
+  IUserOptionStrategies,
+  IUserOptionStrategiesTravaHorizontalData,
+  RollingFrequencyEnum,
+  RollingModeEnum,
+} from '@/types/UserOptionStrategies';
 import { toast } from 'sonner';
 
 export default function EstrategiaDetailsPage() {
@@ -29,13 +34,12 @@ export default function EstrategiaDetailsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isEditingRolling, setIsEditingRolling] = useState(false);
   const [rollingConfig, setRollingConfig] = useState<IUserOptionStrategiesTravaHorizontalData['rolling']>({
-    mode: 'AUTOMATIC',
-    frequency: 'DAILY',
+    mode: RollingModeEnum.AUTOMATIC,
+    frequency: RollingFrequencyEnum.DAILY,
     valueUsd: 0,
     sendMessage: false,
     minDaysBeforeExpiration: 0,
     isPartial: false,
-    isManual: false,
   });
 
   // Load strategy data
@@ -271,16 +275,14 @@ export default function EstrategiaDetailsPage() {
                     <Label htmlFor="rollingMode">Modo de rolling</Label>
                     <Select
                       value={rollingConfig.mode}
-                      onValueChange={(value) =>
-                        setRollingConfig({ ...rollingConfig, mode: value as 'AUTOMATIC' | 'MANUAL' })
-                      }
+                      onValueChange={(value) => setRollingConfig({ ...rollingConfig, mode: value as RollingModeEnum })}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Selecione o modo" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="AUTOMATIC">Automático</SelectItem>
-                        <SelectItem value="MANUAL">Manual</SelectItem>
+                        <SelectItem value={RollingModeEnum.AUTOMATIC}>Automático</SelectItem>
+                        <SelectItem value={RollingModeEnum.MANUAL}>Manual</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -292,7 +294,7 @@ export default function EstrategiaDetailsPage() {
                       onValueChange={(value) =>
                         setRollingConfig({
                           ...rollingConfig,
-                          frequency: value as 'DAILY' | 'WEEKLY' | 'BIWEEKLY' | 'MONTHLY',
+                          frequency: value as RollingFrequencyEnum,
                         })
                       }
                     >
@@ -359,15 +361,6 @@ export default function EstrategiaDetailsPage() {
                     />
                     <Label htmlFor="isPartial">Rolling parcial</Label>
                   </div>
-
-                  <div className="flex items-center space-x-2">
-                    <Switch
-                      id="isManual"
-                      checked={rollingConfig.isManual}
-                      onCheckedChange={(checked) => setRollingConfig({ ...rollingConfig, isManual: checked })}
-                    />
-                    <Label htmlFor="isManual">Controle manual</Label>
-                  </div>
                 </div>
 
                 <div className="flex gap-2 pt-4">
@@ -383,11 +376,15 @@ export default function EstrategiaDetailsPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div>
                   <Label className="text-sm font-medium">Modo</Label>
-                  <p className="text-sm text-muted-foreground">{getModeDisplay(rollingConfig.mode)}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {getModeDisplay(rollingConfig.mode || RollingModeEnum.AUTOMATIC)}
+                  </p>
                 </div>
                 <div>
                   <Label className="text-sm font-medium">Frequência</Label>
-                  <p className="text-sm text-muted-foreground">{getFrequencyDisplay(rollingConfig.frequency)}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {getFrequencyDisplay(rollingConfig.frequency || RollingFrequencyEnum.DAILY)}
+                  </p>
                 </div>
                 <div>
                   <Label className="text-sm font-medium">Valor USD</Label>
@@ -407,7 +404,9 @@ export default function EstrategiaDetailsPage() {
                 </div>
                 <div>
                   <Label className="text-sm font-medium">Controle Manual</Label>
-                  <p className="text-sm text-muted-foreground">{rollingConfig.isManual ? 'Sim' : 'Não'}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {rollingConfig.mode === RollingModeEnum.MANUAL ? 'Sim' : 'Não'}
+                  </p>
                 </div>
               </div>
             )}
