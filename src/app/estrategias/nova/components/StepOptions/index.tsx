@@ -9,7 +9,7 @@ import { useUserIntegrationsStore } from '@/store/userIntegrations.store';
 import { IBestInsuranceItem, IBestInsurancesGroup } from '@/types/Insurances';
 import { IIntegrationTypes, IntegrationTypesEnum } from '@/types/IntegrationTypes';
 import { IUserIntegrations } from '@/types/UserIntegrations';
-import { Check, ChevronLeftIcon, ChevronRightIcon, Crown, Plus, Settings, Shield } from 'lucide-react';
+import { Check, ChevronLeftIcon, ChevronRightIcon, Plus, Settings, Shield } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React from 'react';
 import { StrategyFormState } from '../../types';
@@ -254,11 +254,11 @@ export default function StepOptions({ values, onChange, goNext, goPrev }: StepOp
                     } ${isBest ? 'border-green-500' : ''}`}
                     onClick={() => handleOptionPairSelect(pair)}
                   >
-                    {isBest && (
+                    {/* {isBest && (
                       <Badge variant="secondary" className="absolute right-3 top-3 bg-primary/30 text-primary">
                         <Crown className="w-3 h-3" /> AI Suggestion
                       </Badge>
-                    )}
+                    )} */}
 
                     <CardContent className="p-4">
                       <div className="space-y-4">
