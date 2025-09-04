@@ -13,11 +13,7 @@ import { cn } from '@/lib/utils';
 import { useOptionStrategiesTypesStore } from '@/store/optionStrategiesTypes.store';
 import { useUserOptionStrategiesStore } from '@/store/userOptionStrategies.store';
 import { useUserStore } from '@/store/userStore';
-import {
-  IUserOptionStrategiesTravaHorizontalData,
-  RollingFrequencyEnum,
-  RollingModeEnum,
-} from '@/types/UserOptionStrategies';
+import { RollingFrequencyEnum, RollingModeEnum } from '@/types/UserOptionStrategies';
 import { CheckCircle2, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React from 'react';
@@ -92,7 +88,7 @@ export default function NovaEstrategiaPage() {
 
     try {
       // Transform form data to match the API structure
-      const strategyOptionData: IUserOptionStrategiesTravaHorizontalData = {
+      const strategyOptionData = {
         userIntegrationId: form?.selectedOptions?.selectedIntegrationId || undefined,
         maxExpiration: form.maxExpiration.toString(),
         contractQuantity: Number(form.contractQuantity),
@@ -100,6 +96,7 @@ export default function NovaEstrategiaPage() {
         optionType: form.optionType,
         maxStrikeSoldPut: Number(form.maxStrikeSoldPut),
         minWeeksBetweenExpirations: Number(form.minWeeksBetweenExpirations),
+        selectedOptions: form.selectedOptions,
         rolling: {
           mode: form.rolling.mode as RollingModeEnum,
           frequency: (form.rolling.frequency || 'WEEKLY') as RollingFrequencyEnum,

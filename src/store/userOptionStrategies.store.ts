@@ -226,8 +226,8 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
     const errors: string[] = [];
 
     // Validate contract quantity
-    if (data.contractQuantity !== undefined && (data.contractQuantity <= 0 || data.contractQuantity % 0.1 !== 0)) {
-      errors.push('Quantidade de contratos deve ser maior que 0 e múltipla de 0.1');
+    if (data.contractQuantity !== undefined && (data.contractQuantity <= 0 || data.contractQuantity >= 100)) {
+      errors.push('Quantidade de contratos deve ser maior que 0 e menor que 100');
     }
 
     // Validate max structural risk
