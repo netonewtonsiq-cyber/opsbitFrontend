@@ -70,26 +70,39 @@ export default function TravaHorizontalRollingForm({ values, onChange }: TravaHo
           {!isManualMode && (
             <>
               <div className="grid gap-2">
-                <Label htmlFor="rollingValueUsd">Valor USD</Label>
-                <Input
-                  id="rollingValueUsd"
-                  inputMode="decimal"
-                  placeholder="100"
-                  value={rollingData.valueUsd?.toString() || ''}
-                  onChange={(e) => updateRollingData({ valueUsd: parseFloat(e.target.value) || 0 })}
-                />
+                <Label htmlFor="rollingValueUsd">
+                  Valor USD <span className="text-xs text-muted-foreground">($)</span>
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="rollingValueUsd"
+                    inputMode="decimal"
+                    placeholder="100"
+                    value={rollingData.valueUsd?.toString() || ''}
+                    onChange={(e) => updateRollingData({ valueUsd: parseFloat(e.target.value) || 0 })}
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                    USD
+                  </span>
+                </div>
+
                 <p className="text-xs text-muted-foreground">Valor em dólares para o rolling da estratégia</p>
               </div>
 
               <div className="grid gap-2">
                 <Label htmlFor="minDaysBeforeExpiration">Dias mínimos antes do vencimento</Label>
-                <Input
-                  id="minDaysBeforeExpiration"
-                  inputMode="numeric"
-                  placeholder="7"
-                  value={rollingData.minDaysBeforeExpiration?.toString() || ''}
-                  onChange={(e) => updateRollingData({ minDaysBeforeExpiration: parseInt(e.target.value) || 0 })}
-                />
+                <div className="relative">
+                  <Input
+                    id="minDaysBeforeExpiration"
+                    inputMode="numeric"
+                    placeholder="7"
+                    value={rollingData.minDaysBeforeExpiration?.toString() || ''}
+                    onChange={(e) => updateRollingData({ minDaysBeforeExpiration: parseInt(e.target.value) || 0 })}
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                    Dias
+                  </span>
+                </div>
                 <p className="text-xs text-muted-foreground">Quantos dias antes do vencimento executar o rolling</p>
               </div>
 

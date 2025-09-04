@@ -47,7 +47,6 @@ export default function StepSummary({ values }: StepSummaryProps) {
               </div>
             </dl>
           </div>
-
           {/* Parâmetros principais - Only show for TRAVA_HORIZONTAL */}
           {values.selectedType?.name === 'TRAVA_HORIZONTAL' && (
             <div>
@@ -82,7 +81,6 @@ export default function StepSummary({ values }: StepSummaryProps) {
               </dl>
             </div>
           )}
-
           {/* Configuração de Rolling */}
           <div>
             <h4 className="font-bold mb-3">Configuração de Rolling</h4>
@@ -123,7 +121,6 @@ export default function StepSummary({ values }: StepSummaryProps) {
               </div>
             </dl>
           </div>
-
           {/* Opções Selecionadas */}
           <div>
             <h4 className="font-bold mb-3">Opções Selecionadas</h4>
@@ -156,6 +153,7 @@ export default function StepSummary({ values }: StepSummaryProps) {
               </div>
             </dl>
           </div>
+          opa
         </div>
       </CardContent>
     </Card>

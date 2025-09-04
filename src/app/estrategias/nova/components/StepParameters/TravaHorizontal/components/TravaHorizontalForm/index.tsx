@@ -44,25 +44,37 @@ export default function TravaHorizontalForm({ values, onChange }: TravaHorizonta
 
           <div className="grid gap-2">
             <Label htmlFor="contractQuantity">Quantidade de contratos</Label>
-            <Input
-              id="contractQuantity"
-              inputMode="decimal"
-              placeholder="0.1"
-              value={values.contractQuantity.toString()}
-              onChange={(e) => onChange({ contractQuantity: e.target.value })}
-            />
+            <div className="relative">
+              <Input
+                id="contractQuantity"
+                inputMode="decimal"
+                placeholder="0.1"
+                value={values.contractQuantity.toString()}
+                onChange={(e) => onChange({ contractQuantity: e.target.value })}
+              />
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                Contratos
+              </span>
+            </div>
             <p className="text-xs text-muted-foreground">Quantidade em decimais (varia de 0.01 em 0.01)</p>
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="maxStructuralRiskUsd">Risco estrutural máximo (USD)</Label>
-            <Input
-              id="maxStructuralRiskUsd"
-              inputMode="decimal"
-              placeholder="1000"
-              value={values.maxStructuralRiskUsd.toString()}
-              onChange={(e) => onChange({ maxStructuralRiskUsd: e.target.value })}
-            />
+            <Label htmlFor="maxStructuralRiskUsd">
+              Risco estrutural máximo <span className="text-xs text-muted-foreground">($)</span>
+            </Label>
+            <div className="relative">
+              <Input
+                id="maxStructuralRiskUsd"
+                inputMode="decimal"
+                placeholder="1000"
+                value={values.maxStructuralRiskUsd.toString()}
+                onChange={(e) => onChange({ maxStructuralRiskUsd: e.target.value })}
+              />
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                USD
+              </span>
+            </div>
             <p className="text-xs text-muted-foreground">Limite máximo de risco estrutural em dólares americanos</p>
           </div>
 
@@ -84,26 +96,39 @@ export default function TravaHorizontalForm({ values, onChange }: TravaHorizonta
             </div> */}
 
           <div className="grid gap-2">
-            <Label htmlFor="maxStrikeSoldPut">Strike máximo da put vendida</Label>
-            <Input
-              id="maxStrikeSoldPut"
-              inputMode="decimal"
-              placeholder="95000"
-              value={values.maxStrikeSoldPut.toString()}
-              onChange={(e) => onChange({ maxStrikeSoldPut: e.target.value })}
-            />
+            <Label htmlFor="maxStrikeSoldPut">
+              Strike máximo da put vendida<span className="text-xs text-muted-foreground">($)</span>
+            </Label>
+            <div className="relative">
+              <Input
+                id="maxStrikeSoldPut"
+                inputMode="decimal"
+                placeholder="95000"
+                value={values.maxStrikeSoldPut.toString()}
+                onChange={(e) => onChange({ maxStrikeSoldPut: e.target.value })}
+              />
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                USD
+              </span>
+            </div>
             <p className="text-xs text-muted-foreground">Preço de exercício máximo para a put vendida</p>
           </div>
 
           <div className="grid gap-2">
             <Label htmlFor="minWeeksBetweenExpirations">Semanas mínimas entre vencimentos</Label>
-            <Input
-              id="minWeeksBetweenExpirations"
-              inputMode="numeric"
-              placeholder="2"
-              value={values.minWeeksBetweenExpirations.toString()}
-              onChange={(e) => onChange({ minWeeksBetweenExpirations: e.target.value })}
-            />
+            <div className="relative">
+              <Input
+                id="minWeeksBetweenExpirations"
+                inputMode="numeric"
+                placeholder="2"
+                value={values.minWeeksBetweenExpirations.toString()}
+                onChange={(e) => onChange({ minWeeksBetweenExpirations: e.target.value })}
+              />
+
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                Semanas
+              </span>
+            </div>
             <p className="text-xs text-muted-foreground">Intervalo mínimo em semanas entre diferentes vencimentos</p>
           </div>
         </div>
