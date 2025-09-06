@@ -14,6 +14,7 @@ import { useOptionStrategiesTypesStore } from '@/store/optionStrategiesTypes.sto
 import { useUserOptionStrategiesStore } from '@/store/userOptionStrategies.store';
 import { useUserStore } from '@/store/userStore';
 import { RollingFrequencyEnum, RollingModeEnum } from '@/types/UserOptionStrategies';
+import { IUserOptionStrategiesTravaHorizontalData } from '@/types/UserOptionStrategies/strategies/TravaHorizontal';
 import { CheckCircle2, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React from 'react';
@@ -40,7 +41,7 @@ export default function NovaEstrategiaPage() {
     maxExpiration: '',
     contractQuantity: '',
     maxStructuralRiskUsd: '',
-    optionType: 'CALL',
+    optionType: 'PUT',
     maxStrikeSoldPut: '',
     minWeeksBetweenExpirations: '',
     rolling: {
@@ -48,11 +49,8 @@ export default function NovaEstrategiaPage() {
       sendMessage: false,
       isPartial: false,
     },
-    selectedOptions: {
-      shortOptionId: null,
-      longOptionId: null,
-      selectedIntegrationId: null,
-    },
+    selectedPair: {},
+    selectedIntegrationId: null,
   });
   const { get, optionStrategiesTypes, isLoading } = useOptionStrategiesTypesStore();
   const { createTravaHorizontal } = useUserOptionStrategiesStore();
@@ -88,15 +86,16 @@ export default function NovaEstrategiaPage() {
 
     try {
       // Transform form data to match the API structure
-      const strategyOptionData = {
-        userIntegrationId: form?.selectedOptions?.selectedIntegrationId || undefined,
-        maxExpiration: form.maxExpiration.toString(),
+      const strategyData = {
+        userIntegrationId: form?.selectedIntegrationId || undefined,
+        selectedPair: form.selectedPair,
+        maxExpiration: Number(form.maxExpiration),
         contractQuantity: Number(form.contractQuantity),
         maxStructuralRiskUsd: Number(form.maxStructuralRiskUsd),
         optionType: form.optionType,
         maxStrikeSoldPut: Number(form.maxStrikeSoldPut),
         minWeeksBetweenExpirations: Number(form.minWeeksBetweenExpirations),
-        selectedOptions: form.selectedOptions,
+
         rolling: {
           mode: form.rolling.mode as RollingModeEnum,
           frequency: (form.rolling.frequency || 'WEEKLY') as RollingFrequencyEnum,
@@ -108,9 +107,9 @@ export default function NovaEstrategiaPage() {
       };
 
       const success = await createTravaHorizontal({
-        userIntegrationId: form?.selectedOptions?.selectedIntegrationId || '',
+        userIntegrationId: form?.selectedIntegrationId || '',
         optionStrategyTypeId: form?.selectedType?._id || '',
-        travaData: strategyOptionData,
+        strategyData: strategyData as IUserOptionStrategiesTravaHorizontalData,
       });
 
       if (success) {

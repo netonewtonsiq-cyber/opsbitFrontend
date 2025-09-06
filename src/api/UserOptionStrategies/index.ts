@@ -11,12 +11,20 @@ const update = async (id: string, data: IUserOptionStrategies) => API.put(`/user
 
 const remove = async (id: string) => API.delete(`/user-option-strategies/${id}`);
 
+const getOptionsByStrategyType = async (payload: {
+  optionStrategyTypeId: string;
+  source?: string;
+  optionStrategyData: object;
+  userIntegrationId?: string;
+}) => API.post('/user-option-strategies/options-by-strategy-type', payload);
+
 const UserOptionStrategiesAPI = {
   get,
   getById,
   create,
   update,
   remove,
+  getOptionsByStrategyType,
 };
 
 export default UserOptionStrategiesAPI;

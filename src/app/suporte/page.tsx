@@ -204,9 +204,9 @@ export default function SuportePage() {
               <CardDescription>Fale com a nossa equipe de suporte.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <a href="mailto:suporte@proteustrade.app" className="block">
+              <a href="mailto:suporte@proteusbot.app" className="block">
                 <Button className="w-full rounded-[0.5rem]">
-                  <Mail className="w-4 h-4 mr-2" /> suporte@proteustrade.app
+                  <Mail className="w-4 h-4 mr-2" /> suporte@proteusbot.app
                 </Button>
               </a>
               <Separator />

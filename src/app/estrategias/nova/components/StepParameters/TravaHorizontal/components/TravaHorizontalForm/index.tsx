@@ -78,22 +78,23 @@ export default function TravaHorizontalForm({ values, onChange }: TravaHorizonta
             <p className="text-xs text-muted-foreground">Limite máximo de risco estrutural em dólares americanos</p>
           </div>
 
-          {/* <div className="grid gap-2">
-              <Label htmlFor="optionType">Tipo de opção</Label>
-              <Select
-                value={values.optionType}
-                onValueChange={(value) => onChange({ optionType: value as 'PUT' | 'CALL' })}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Selecione o tipo" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="PUT">PUT</SelectItem>
-                  <SelectItem value="CALL">CALL</SelectItem>
-                </SelectContent>
-              </Select>
-              <p className="text-xs text-muted-foreground">Defina se utilizará opções PUT ou CALL</p>
-            </div> */}
+          <div className="grid gap-2">
+            <Label htmlFor="optionType">Tipo de opção</Label>
+            <Select
+              value={values.optionType}
+              onValueChange={(value) => onChange({ optionType: value as 'PUT' | 'CALL' })}
+              disabled
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Selecione o tipo" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="PUT">PUT</SelectItem>
+                <SelectItem value="CALL">CALL</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">Defina se utilizará opções PUT ou CALL</p>
+          </div>
 
           <div className="grid gap-2">
             <Label htmlFor="maxStrikeSoldPut">

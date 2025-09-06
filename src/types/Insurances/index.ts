@@ -21,10 +21,39 @@ export interface IInsuranceDataDeribit {
   mid_price?: number;
 }
 
+export interface IInsuranceDataBybit {
+  symbol?: string;
+  status?: string;
+  baseCoin?: string;
+  quoteCoin?: string;
+  settleCoin?: string;
+  optionsType?: string;
+  launchTime?: string;
+  deliveryTime?: string | number;
+  deliveryFeeRate?: string | number;
+  priceFilter?: object;
+  lotSizeFilter?: object;
+  displayName?: string;
+  instrument_name?: string;
+}
+
 export interface IInsurance {
   _id?: string;
   source?: string;
-  data?: IInsuranceDataDeribit;
+  data?: IInsuranceDataDeribit | IInsuranceDataBybit;
+  parsed?: {
+    instrument_name: string;
+    underlying: string;
+    strike: number;
+    expiryDate: string;
+    expiryTimestamp: number;
+    optionType: string;
+    price: number;
+    mark_price: number;
+    bid_price: number;
+    ask_price: number;
+    delta: number;
+  };
   isActive?: boolean;
   createdAt?: Date;
   updatedAt?: Date;
@@ -32,6 +61,7 @@ export interface IInsurance {
 
 export const InsuranceSourceEnum = {
   DERIBIT: 'DERIBIT',
+  BYBIT: 'BYBIT',
 };
 
 // Best insurances grouped response types

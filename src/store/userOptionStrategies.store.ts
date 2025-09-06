@@ -1,5 +1,6 @@
 import UserOptionStrategiesAPI from '@/api/UserOptionStrategies';
-import { IUserOptionStrategies, IUserOptionStrategiesTravaHorizontalData } from '@/types/UserOptionStrategies';
+import { IUserOptionStrategies } from '@/types/UserOptionStrategies';
+import { IUserOptionStrategiesTravaHorizontalData } from '@/types/UserOptionStrategies/strategies/TravaHorizontal';
 import { toast } from 'sonner';
 import { create } from 'zustand';
 
@@ -18,20 +19,26 @@ interface UserOptionStrategiesActions {
   create: (payload: IUserOptionStrategies) => Promise<boolean>;
   update: (payload: IUserOptionStrategies) => Promise<boolean>;
   remove: (id: string) => Promise<boolean>;
+  getOptionsByStrategyType: (payload: {
+    optionStrategyTypeId: string;
+    source?: string;
+    userIntegrationId?: string;
+    optionStrategyData: object;
+  }) => Promise<any[] | null>;
 
   // Trava Horizontal specific methods
   createTravaHorizontal: ({
     userIntegrationId,
     optionStrategyTypeId,
-    travaData,
+    strategyData,
   }: {
     userIntegrationId: string;
     optionStrategyTypeId: string;
-    travaData: IUserOptionStrategiesTravaHorizontalData;
+    strategyData: IUserOptionStrategiesTravaHorizontalData;
   }) => Promise<boolean>;
   updateTravaHorizontalData: (
     strategyId: string,
-    travaData: Partial<IUserOptionStrategiesTravaHorizontalData>,
+    strategyData: Partial<IUserOptionStrategiesTravaHorizontalData>,
   ) => Promise<boolean>;
   updateRollingConfig: (
     strategyId: string,
@@ -150,9 +157,25 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
     }
   },
 
+  getOptionsByStrategyType: async (payload) => {
+    set({ isLoading: true });
+    try {
+      const response = await UserOptionStrategiesAPI.getOptionsByStrategyType(payload);
+      const options = response?.data?.data || [];
+
+      set({ isLoading: false });
+      return options;
+    } catch (error: unknown) {
+      console.error('Error fetching options by strategy type:', error);
+      set({ isLoading: false });
+      toast.error(extractErrorMessage(error, 'Erro ao buscar opções por tipo de estratégia'));
+      return null;
+    }
+  },
+
   // Trava Horizontal specific methods
-  createTravaHorizontal: async ({ userIntegrationId, optionStrategyTypeId, travaData }) => {
-    const validation = get().validateTravaHorizontalData(travaData);
+  createTravaHorizontal: async ({ userIntegrationId, optionStrategyTypeId, strategyData }) => {
+    const validation = get().validateTravaHorizontalData(strategyData);
     if (!validation.isValid) {
       toast.error(`Dados inválidos: ${validation.errors.join(', ')}`);
       return false;
@@ -161,7 +184,7 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
     const payload: IUserOptionStrategies = {
       userIntegrationId: userIntegrationId || undefined,
       optionStrategyTypeId,
-      optionStrategyData: travaData,
+      optionStrategyData: strategyData,
       status: 'PENDING',
       isEnabled: true,
       isActive: false,

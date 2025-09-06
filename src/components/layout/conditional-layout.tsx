@@ -4,10 +4,12 @@ import { AppSidebar } from '@/components/layout/sidebar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+import { useBitcoinStore } from '@/store/bitcoin.store';
 import { useUserStore } from '@/store/userStore';
 import { MenuIcon } from 'lucide-react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import { useEffect } from 'react';
 
 interface ConditionalLayoutProps {
   children: React.ReactNode;
@@ -20,6 +22,13 @@ export function ConditionalLayout({ children }: ConditionalLayoutProps) {
   const pathname = usePathname().split('/')[1];
   const shouldShowSidebar = !excludedPaths.includes(pathname) && pathname !== '';
   const { user } = useUserStore();
+  const { get: getBitcoin, bitcoin } = useBitcoinStore();
+
+  useEffect(() => {
+    if (!bitcoin) {
+      getBitcoin();
+    }
+  }, [bitcoin, getBitcoin]);
 
   const badgeLabel = (() => {
     const subscription = user?.subscription;

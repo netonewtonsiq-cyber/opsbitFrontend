@@ -1,5 +1,50 @@
 import { IOptionStrategiesTypes } from '@/types/OptionStrategiesTypes';
 
+// Types aligned with API response (DERIBIT/BYBIT)
+interface StrategyOptionData {
+  instrument_name?: string;
+  ask_price?: number;
+  mark_price?: number;
+  last?: number;
+  // BYBIT specific nested price filter
+  priceFilter?: {
+    minPrice?: string;
+  };
+  displayName?: string;
+  [key: string]: unknown;
+}
+
+interface StrategyOptionParsed {
+  strike?: number | string;
+  expiryTimestamp?: number; // milliseconds
+  optionType?: string; // 'P' | 'C' | 'PUT' | 'CALL'
+  mark_price?: number;
+  bid_price?: number;
+  ask_price?: number;
+}
+
+interface StrategyOption {
+  _id: string;
+  data: StrategyOptionData;
+  source: 'DERIBIT' | 'BYBIT' | string;
+  parsed?: StrategyOptionParsed;
+  action?: 'SELL' | 'BUY' | string;
+}
+
+export interface StrategyPair {
+  shortOption: StrategyOption;
+  longOption: StrategyOption;
+  strategy?: string;
+  optionType?: 'PUT' | 'CALL' | string;
+  weeksBetween?: number;
+  cost?: number;
+  riskReward?: {
+    maxProfit?: number;
+    maxLoss?: number;
+    netDebit?: number;
+  };
+}
+
 export interface StrategyFormState {
   selectedType: IOptionStrategiesTypes | null;
 
@@ -23,11 +68,6 @@ export interface StrategyFormState {
     minDaysBeforeExpiration?: number;
   };
 
-  selectedOptions: {
-    // TRAVA_HORIZONTAL
-    shortOptionId: string | null;
-    longOptionId: string | null;
-
-    selectedIntegrationId: string | null;
-  };
+  selectedPair: StrategyPair | {};
+  selectedIntegrationId: string | null;
 }
