@@ -1,6 +1,7 @@
 'use client';
 
 import UserAPI from '@/api/User';
+import { BtcPriceDisplay } from '@/components/layout/BtcPriceDisplay';
 import UserProfileModal from '@/components/modals/UserProfileModal';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -28,6 +29,7 @@ import { useUserStore } from '@/store/userStore';
 import type { LucideIcon } from 'lucide-react';
 import {
   ChartAreaIcon,
+  ChartBarIcon,
   ChevronDown,
   ChevronRight,
   ChevronUp,
@@ -108,6 +110,11 @@ const items: MenuItem[] = [
   //   url: '/tutorials',
   //   icon: BookOpen,
   // },
+  {
+    title: 'Resultados (em breve)',
+    url: '/',
+    icon: ChartBarIcon,
+  },
   {
     title: 'Conversor',
     url: '/conversor',
@@ -263,6 +270,11 @@ export function AppSidebar() {
                 </Avatar>
                 <h2 className="text-lg font-semibold text-foreground mb-1 capitalize">{userName}</h2>
               </div>
+
+              {/* Bitcoin Price - Mobile */}
+              <div className="mt-4">
+                <BtcPriceDisplay isCollapsed={false} className="w-full" />
+              </div>
             </div>
 
             {/* Navigation Cards Grid */}
@@ -296,17 +308,33 @@ export function AppSidebar() {
       <LoadingOverlay />
       <Sidebar variant="inset" collapsible="icon">
         <SidebarHeader>
-          <div className="flex items-center gap-2 p-0 justify-center">
-            {/* Show logo only in expanded state */}
-            <div className="group-data-[collapsible=icon]:hidden">
-              <div className="flex items-center rounded-lg p-2">
-                <Image src="/logo.png" alt="Logo ProteusTrade" width={100} height={50} />
+          <div className="flex flex-col gap-3 p-0">
+            {/* Logo Section */}
+            <div className="flex items-center gap-2 justify-center">
+              {/* Show logo only in expanded state */}
+              <div className="group-data-[collapsible=icon]:hidden">
+                <div className="flex items-center rounded-lg p-2">
+                  <Image src="/logo.png" alt="Logo ProteusTrade" width={100} height={50} />
+                </div>
+              </div>
+
+              {/* Show logo only in minimized state */}
+              <div className="group-data-[collapsible=icon]:flex hidden">
+                <Image src="/favicon-32x32.png" alt="Logo ProteusTrade" width={30} height={30} />
               </div>
             </div>
 
-            {/* Show logo only in minimized state */}
-            <div className="group-data-[collapsible=icon]:flex hidden">
-              <Image src="/favicon-32x32.png" alt="Logo ProteusTrade" width={30} height={30} />
+            {/* Bitcoin Price Section */}
+            <div className="px-2">
+              {/* Expanded view */}
+              <div className="group-data-[collapsible=icon]:hidden">
+                <BtcPriceDisplay isCollapsed={false} className="w-full" />
+              </div>
+
+              {/* Collapsed view */}
+              <div className="group-data-[collapsible=icon]:flex hidden justify-center">
+                <BtcPriceDisplay isCollapsed={true} />
+              </div>
             </div>
           </div>
         </SidebarHeader>

@@ -1,6 +1,7 @@
 'use client';
 
 import { AppSidebar } from '@/components/layout/sidebar';
+import { WebSocketProvider } from '@/components/providers/WebSocketProvider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
@@ -55,55 +56,57 @@ export function ConditionalLayout({ children }: ConditionalLayoutProps) {
   }
 
   return (
-    <SidebarProvider
-      style={
-        {
-          '--sidebar-width': '16rem',
-          '--sidebar-width-mobile': '4rem',
-        } as React.CSSProperties
-      }
-    >
-      <AppSidebar />
-      <SidebarInset>
-        {/* Toolbar */}
-        <header className="flex items-center justify-between px-4 py-3 bg-background shrink-0 max-w-screen-xl">
-          {/* Left side - Hamburger menu (SidebarTrigger) */}
-          <SidebarTrigger
-            className="p-2 hover:bg-gray-100/10 rounded-lg transition-colors -ml-1 text-white"
-            title="Menu"
-          >
-            <MenuIcon className="w-5 h-5 text-white" />
-          </SidebarTrigger>
+    <WebSocketProvider autoConnect={true} autoSubscribeToBtc={true}>
+      <SidebarProvider
+        style={
+          {
+            '--sidebar-width': '16rem',
+            '--sidebar-width-mobile': '4rem',
+          } as React.CSSProperties
+        }
+      >
+        <AppSidebar />
+        <SidebarInset>
+          {/* Toolbar */}
+          <header className="flex items-center justify-between px-4 py-3 bg-background shrink-0 max-w-screen-xl">
+            {/* Left side - Hamburger menu (SidebarTrigger) */}
+            <SidebarTrigger
+              className="p-2 hover:bg-gray-100/10 rounded-lg transition-colors -ml-1 text-white"
+              title="Menu"
+            >
+              <MenuIcon className="w-5 h-5 text-white" />
+            </SidebarTrigger>
 
-          {/* Center - Logo with PRO badge OR Search Input */}
-          <div className="flex items-center justify-center flex-1 mx-4">
-            <div className="flex items-center gap-0 animate-in slide-in-from-bottom-2 duration-200 gap-2">
-              <div className="flex items-center rounded-lg p-2">
-                <Image src="/logo.png" alt="Logo ProteusTrade" width={100} height={100} />
+            {/* Center - Logo with PRO badge OR Search Input */}
+            <div className="flex items-center justify-center flex-1 mx-4">
+              <div className="flex items-center gap-0 animate-in slide-in-from-bottom-2 duration-200 gap-2">
+                <div className="flex items-center rounded-lg p-2">
+                  <Image src="/logo.png" alt="Logo ProteusTrade" width={100} height={100} />
+                </div>
+                {badgeLabel && (
+                  <Badge variant="secondary" className="bg-purple-100 text-purple-700 text-xs font-medium px-2 py-0.5">
+                    {badgeLabel}
+                  </Badge>
+                )}
               </div>
-              {badgeLabel && (
-                <Badge variant="secondary" className="bg-purple-100 text-purple-700 text-xs font-medium px-2 py-0.5">
-                  {badgeLabel}
-                </Badge>
+            </div>
+
+            {/* Right side - Subscribe CTA */}
+            <div className="flex items-center">
+              {shouldShowSubscribe && (
+                <a href="/assinatura">
+                  <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
+                    Assinar
+                  </Button>
+                </a>
               )}
             </div>
-          </div>
+          </header>
 
-          {/* Right side - Subscribe CTA */}
-          <div className="flex items-center">
-            {shouldShowSubscribe && (
-              <a href="/assinatura">
-                <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
-                  Assinar
-                </Button>
-              </a>
-            )}
-          </div>
-        </header>
-
-        {/* Page Content */}
-        <div className="flex-1 overflow-auto bg-background max-w-screen-xl">{children}</div>
-      </SidebarInset>
-    </SidebarProvider>
+          {/* Page Content */}
+          <div className="flex-1 overflow-auto bg-background max-w-screen-xl">{children}</div>
+        </SidebarInset>
+      </SidebarProvider>
+    </WebSocketProvider>
   );
 }

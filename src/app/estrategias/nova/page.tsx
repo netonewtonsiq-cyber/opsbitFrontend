@@ -9,6 +9,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 import { Button } from '@/components/ui/button';
+import { parseBrazilianCurrencyToNumber } from '@/lib/formatters/currency';
 import { cn } from '@/lib/utils';
 import { useOptionStrategiesTypesStore } from '@/store/optionStrategiesTypes.store';
 import { useUserOptionStrategiesStore } from '@/store/userOptionStrategies.store';
@@ -91,9 +92,9 @@ export default function NovaEstrategiaPage() {
         selectedPair: form.selectedPair,
         maxExpiration: Number(form.maxExpiration),
         contractQuantity: Number(form.contractQuantity),
-        maxStructuralRiskUsd: Number(form.maxStructuralRiskUsd),
+        maxStructuralRiskUsd: Number(parseBrazilianCurrencyToNumber(form.maxStructuralRiskUsd)),
         optionType: form.optionType,
-        maxStrikeSoldPut: Number(form.maxStrikeSoldPut),
+        maxStrikeSoldPut: Number(parseBrazilianCurrencyToNumber(form.maxStrikeSoldPut)),
         minWeeksBetweenExpirations: Number(form.minWeeksBetweenExpirations),
 
         rolling: {

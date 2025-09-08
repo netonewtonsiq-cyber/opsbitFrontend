@@ -2,8 +2,13 @@ import { StrategyFormState, StrategyPair } from '@/app/estrategias/nova/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { FormatNumberToLocaleString, FormatPriceToUsdCurrencyString } from '@/lib/formatters/currency';
+import {
+  FormatNumberToLocaleString,
+  FormatPriceToUsdCurrencyString,
+  parseBrazilianCurrencyToNumber,
+} from '@/lib/formatters/currency';
 import { FormatDateToLocaleString } from '@/lib/formatters/date';
+import OptionsHelpers from '@/lib/formatters/options';
 import { useBitcoinStore } from '@/store/bitcoin.store';
 import { useUserOptionStrategiesStore } from '@/store/userOptionStrategies.store';
 import { ArrowRight, Calendar, Check, DollarSign, Shield } from 'lucide-react';
@@ -33,10 +38,14 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
       // Build strategy data from form values
       const optionStrategyData = {
         maxExpiration: values.maxExpiration ? parseInt(values.maxExpiration) : undefined,
-        contractQuantity: values.contractQuantity ? parseFloat(values.contractQuantity) : undefined,
-        maxStructuralRiskUsd: values.maxStructuralRiskUsd ? parseFloat(values.maxStructuralRiskUsd) : undefined,
+        contractQuantity: values.contractQuantity ? Number(values.contractQuantity) : undefined,
+        maxStructuralRiskUsd: values.maxStructuralRiskUsd
+          ? Number(parseBrazilianCurrencyToNumber(values.maxStructuralRiskUsd))
+          : undefined,
         optionType: values.optionType,
-        maxStrikeSoldPut: values.maxStrikeSoldPut ? parseFloat(values.maxStrikeSoldPut) : undefined,
+        maxStrikeSoldPut: values.maxStrikeSoldPut
+          ? Number(parseBrazilianCurrencyToNumber(values.maxStrikeSoldPut))
+          : undefined,
         minWeeksBetweenExpirations: values.minWeeksBetweenExpirations
           ? parseInt(values.minWeeksBetweenExpirations)
           : undefined,
@@ -75,30 +84,6 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
   ]);
 
   // Helpers to get unified fields - using any since the types are complex and come from API
-  const getStrike = (opt: any): number | null => {
-    const strike = opt?.parsed?.strike;
-    if (strike === undefined || strike === null) return null;
-    const numeric = typeof strike === 'string' ? Number(strike) : strike;
-    return Number.isNaN(numeric) ? null : (numeric as number);
-  };
-
-  const getExpiryMs = (opt: any): number | undefined => {
-    // API provides ms in parsed.expiryTimestamp
-    return opt?.parsed?.expiryTimestamp;
-  };
-
-  const getMarketPriceUsd = (opt: any): number => {
-    const priceInBtc =
-      (opt?.parsed?.mark_price as number | undefined) ??
-      (opt?.parsed?.bid_price as number | undefined) ??
-      (opt?.parsed?.ask_price as number | undefined) ??
-      0;
-    return priceInBtc * (bitcoin?.btcUsd ?? 0);
-  };
-
-  const getInstrumentName = (opt: any): string => {
-    return opt?.data?.instrument_name || opt?.data?.displayName || 'N/A';
-  };
 
   const handleOptionPairSelect = (pair: StrategyPair) => {
     setSelectedOptionPair(pair);
@@ -179,9 +164,9 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                             </div>
                           </div>
                           <div className="flex items-center gap-2 text-sm font-medium">
-                            <span>{FormatDateToLocaleString(getExpiryMs(pair.shortOption))}</span>
+                            <span>{FormatDateToLocaleString(OptionsHelpers.getExpiryMs(pair.shortOption))}</span>
                             <ArrowRight className="h-4 w-4 text-muted-foreground" />
-                            <span>{FormatDateToLocaleString(getExpiryMs(pair.longOption))}</span>
+                            <span>{FormatDateToLocaleString(OptionsHelpers.getExpiryMs(pair.longOption))}</span>
                           </div>
                         </div>
                         <div className="flex flex-wrap flex-col gap-1">
@@ -229,16 +214,38 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                       <div className="grid grid-cols-2 gap-2 text-sm">
                         <div>
                           <div className="text-xs text-muted-foreground">Strike ($)</div>
-                          <div className="font-medium">${FormatNumberToLocaleString(getStrike(pair.shortOption))}</div>
+                          <div className="font-medium">
+                            ${FormatNumberToLocaleString(OptionsHelpers.getStrike(pair.shortOption))}
+                          </div>
                         </div>
                         <div>
                           <div className="text-xs text-muted-foreground">Vencimento</div>
-                          <div className="font-medium">{FormatDateToLocaleString(getExpiryMs(pair.shortOption))}</div>
+                          <div className="font-medium">
+                            {FormatDateToLocaleString(OptionsHelpers.getExpiryMs(pair.shortOption))}
+                          </div>
                         </div>
                         <div>
                           <div className="text-xs text-muted-foreground">Preço de Mercado</div>
                           <div className="font-medium">
-                            {FormatPriceToUsdCurrencyString(getMarketPriceUsd(pair.shortOption))}
+                            {FormatPriceToUsdCurrencyString(
+                              OptionsHelpers.getMarketPriceUsd(pair.shortOption, bitcoin?.btcUsd ?? 0),
+                            )}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-xs text-muted-foreground">Preço de Compra</div>
+                          <div className="font-medium">
+                            {FormatPriceToUsdCurrencyString(
+                              OptionsHelpers.getBidPriceUsd(pair.shortOption, bitcoin?.btcUsd ?? 0),
+                            )}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-xs text-muted-foreground">Preço de Venda</div>
+                          <div className="font-medium">
+                            {FormatPriceToUsdCurrencyString(
+                              OptionsHelpers.getAskPriceUsd(pair.shortOption, bitcoin?.btcUsd ?? 0),
+                            )}
                           </div>
                         </div>
                         <div>
@@ -246,7 +253,9 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                           <div className="font-medium">{(pair.shortOption.source || '').toString().toUpperCase()}</div>
                         </div>
                       </div>
-                      <div className="text-xs text-muted-foreground mt-2">{getInstrumentName(pair.shortOption)}</div>
+                      <div className="text-xs text-muted-foreground mt-2">
+                        {OptionsHelpers.getInstrumentName(pair.shortOption)}
+                      </div>
                     </div>
 
                     {/* Option 2 */}
@@ -257,16 +266,38 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                       <div className="grid grid-cols-2 gap-2 text-sm">
                         <div>
                           <div className="text-xs text-muted-foreground">Strike ($)</div>
-                          <div className="font-medium">${FormatNumberToLocaleString(getStrike(pair.longOption))}</div>
+                          <div className="font-medium">
+                            ${FormatNumberToLocaleString(OptionsHelpers.getStrike(pair.longOption))}
+                          </div>
                         </div>
                         <div>
                           <div className="text-xs text-muted-foreground">Vencimento</div>
-                          <div className="font-medium">{FormatDateToLocaleString(getExpiryMs(pair.longOption))}</div>
+                          <div className="font-medium">
+                            {FormatDateToLocaleString(OptionsHelpers.getExpiryMs(pair.longOption))}
+                          </div>
                         </div>
                         <div>
                           <div className="text-xs text-muted-foreground">Preço de Mercado</div>
                           <div className="font-medium">
-                            {FormatPriceToUsdCurrencyString(getMarketPriceUsd(pair.longOption))}
+                            {FormatPriceToUsdCurrencyString(
+                              OptionsHelpers.getMarketPriceUsd(pair.longOption, bitcoin?.btcUsd ?? 0),
+                            )}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-xs text-muted-foreground">Preço de Compra</div>
+                          <div className="font-medium">
+                            {FormatPriceToUsdCurrencyString(
+                              OptionsHelpers.getBidPriceUsd(pair.longOption, bitcoin?.btcUsd ?? 0),
+                            )}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-xs text-muted-foreground">Preço de Venda</div>
+                          <div className="font-medium">
+                            {FormatPriceToUsdCurrencyString(
+                              OptionsHelpers.getAskPriceUsd(pair.longOption, bitcoin?.btcUsd ?? 0),
+                            )}
                           </div>
                         </div>
                         <div>
@@ -274,7 +305,9 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                           <div className="font-medium">{(pair.longOption.source || '').toString().toUpperCase()}</div>
                         </div>
                       </div>
-                      <div className="text-xs text-muted-foreground mt-2">{getInstrumentName(pair.longOption)}</div>
+                      <div className="text-xs text-muted-foreground mt-2">
+                        {OptionsHelpers.getInstrumentName(pair.longOption)}
+                      </div>
                     </div>
 
                     {/* Selection Button */}
@@ -323,24 +356,42 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
                       <span className="text-muted-foreground">Instrumento:</span>
-                      <p className="font-medium">{getInstrumentName(selectedOptionPair.shortOption)}</p>
+                      <p className="font-medium">{OptionsHelpers.getInstrumentName(selectedOptionPair.shortOption)}</p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Strike:</span>
                       <p className="font-medium">
-                        ${FormatNumberToLocaleString(getStrike(selectedOptionPair.shortOption))}
+                        ${FormatNumberToLocaleString(OptionsHelpers.getStrike(selectedOptionPair.shortOption))}
                       </p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Preço de Mercado:</span>
                       <p className="font-medium">
-                        {FormatPriceToUsdCurrencyString(getMarketPriceUsd(selectedOptionPair.shortOption))}
+                        {FormatPriceToUsdCurrencyString(
+                          OptionsHelpers.getMarketPriceUsd(selectedOptionPair.shortOption, bitcoin?.btcUsd ?? 0),
+                        )}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Preço de Compra:</span>
+                      <p className="font-medium">
+                        {FormatPriceToUsdCurrencyString(
+                          OptionsHelpers.getBidPriceUsd(selectedOptionPair.shortOption, bitcoin?.btcUsd ?? 0),
+                        )}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Preço de Venda:</span>
+                      <p className="font-medium">
+                        {FormatPriceToUsdCurrencyString(
+                          OptionsHelpers.getAskPriceUsd(selectedOptionPair.shortOption, bitcoin?.btcUsd ?? 0),
+                        )}
                       </p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Vencimento:</span>
                       <p className="font-medium">
-                        {FormatDateToLocaleString(getExpiryMs(selectedOptionPair.shortOption))}
+                        {FormatDateToLocaleString(OptionsHelpers.getExpiryMs(selectedOptionPair.shortOption))}
                       </p>
                     </div>
                   </div>
@@ -355,24 +406,42 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
                       <span className="text-muted-foreground">Instrumento:</span>
-                      <p className="font-medium">{getInstrumentName(selectedOptionPair.longOption)}</p>
+                      <p className="font-medium">{OptionsHelpers.getInstrumentName(selectedOptionPair.longOption)}</p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Strike:</span>
                       <p className="font-medium">
-                        ${FormatNumberToLocaleString(getStrike(selectedOptionPair.longOption))}
+                        ${FormatNumberToLocaleString(OptionsHelpers.getStrike(selectedOptionPair.longOption))}
                       </p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Preço de Mercado:</span>
                       <p className="font-medium">
-                        {FormatPriceToUsdCurrencyString(getMarketPriceUsd(selectedOptionPair.longOption))}
+                        {FormatPriceToUsdCurrencyString(
+                          OptionsHelpers.getMarketPriceUsd(selectedOptionPair.longOption, bitcoin?.btcUsd ?? 0),
+                        )}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Preço de Compra:</span>
+                      <p className="font-medium">
+                        {FormatPriceToUsdCurrencyString(
+                          OptionsHelpers.getBidPriceUsd(selectedOptionPair.longOption, bitcoin?.btcUsd ?? 0),
+                        )}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Preço de Venda:</span>
+                      <p className="font-medium">
+                        {FormatPriceToUsdCurrencyString(
+                          OptionsHelpers.getAskPriceUsd(selectedOptionPair.longOption, bitcoin?.btcUsd ?? 0),
+                        )}
                       </p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Vencimento:</span>
                       <p className="font-medium">
-                        {FormatDateToLocaleString(getExpiryMs(selectedOptionPair.longOption))}
+                        {FormatDateToLocaleString(OptionsHelpers.getExpiryMs(selectedOptionPair.longOption))}
                       </p>
                     </div>
                   </div>
@@ -386,9 +455,9 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                   </Badge>
                   <div className="inline-flex items-center gap-2 text-sm">
                     <Calendar className="h-4 w-4 text-muted-foreground" />
-                    <span>{FormatDateToLocaleString(getExpiryMs(selectedOptionPair.shortOption))}</span>
+                    <span>{FormatDateToLocaleString(OptionsHelpers.getExpiryMs(selectedOptionPair.shortOption))}</span>
                     <ArrowRight className="h-4 w-4 text-muted-foreground" />
-                    <span>{FormatDateToLocaleString(getExpiryMs(selectedOptionPair.longOption))}</span>
+                    <span>{FormatDateToLocaleString(OptionsHelpers.getExpiryMs(selectedOptionPair.longOption))}</span>
                   </div>
                   <div className="ml-auto flex flex-col gap-1">
                     <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">

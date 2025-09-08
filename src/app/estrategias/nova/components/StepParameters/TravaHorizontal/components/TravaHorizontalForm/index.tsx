@@ -2,6 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { formatToBrazilianCurrency } from '@/lib/formatters/currency';
 import { StrategyFormState } from '../../../../../types';
 
 interface TravaHorizontalFormProps {
@@ -67,9 +68,22 @@ export default function TravaHorizontalForm({ values, onChange }: TravaHorizonta
               <Input
                 id="maxStructuralRiskUsd"
                 inputMode="decimal"
-                placeholder="1000"
-                value={values.maxStructuralRiskUsd.toString()}
-                onChange={(e) => onChange({ maxStructuralRiskUsd: e.target.value })}
+                placeholder="1.000,00"
+                value={(() => {
+                  const numericValue = values.maxStructuralRiskUsd;
+
+                  // If it's already formatted (contains dots or commas), return as is
+                  if (numericValue.includes('.') || numericValue.includes(',')) {
+                    return numericValue;
+                  }
+
+                  // If it's a plain number, format it
+                  return numericValue ? formatToBrazilianCurrency(numericValue + '00') : '';
+                })()}
+                onChange={(e) => {
+                  const formattedValue = formatToBrazilianCurrency(e.target.value);
+                  onChange({ maxStructuralRiskUsd: formattedValue });
+                }}
               />
               <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
                 USD
@@ -104,9 +118,20 @@ export default function TravaHorizontalForm({ values, onChange }: TravaHorizonta
               <Input
                 id="maxStrikeSoldPut"
                 inputMode="decimal"
-                placeholder="95000"
-                value={values.maxStrikeSoldPut.toString()}
-                onChange={(e) => onChange({ maxStrikeSoldPut: e.target.value })}
+                placeholder="95.000,00"
+                value={(() => {
+                  const numericValue = values.maxStrikeSoldPut;
+
+                  if (numericValue.includes('.') || numericValue.includes(',')) {
+                    return numericValue;
+                  }
+
+                  return numericValue ? formatToBrazilianCurrency(numericValue + '00') : '';
+                })()}
+                onChange={(e) => {
+                  const formattedValue = formatToBrazilianCurrency(e.target.value);
+                  onChange({ maxStrikeSoldPut: formattedValue });
+                }}
               />
               <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
                 USD

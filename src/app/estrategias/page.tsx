@@ -4,21 +4,12 @@ import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
+import { StrategyCard } from '@/components/cards/strategy-card';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useOptionStrategiesTypesStore } from '@/store/optionStrategiesTypes.store';
 import { useUserOptionStrategiesStore } from '@/store/userOptionStrategies.store';
-import { IUserOptionStrategies } from '@/types/UserOptionStrategies';
 import * as React from 'react';
-
-type StrategyRow = {
-  id: string;
-  name: string;
-  type: string;
-  status: string;
-  createdAt: string;
-};
 
 export default function EstrategiasPage() {
   const router = useRouter();
@@ -35,36 +26,20 @@ export default function EstrategiasPage() {
     }
   }, [optionStrategiesTypes.length, getTypes]);
 
-  const rows: StrategyRow[] = React.useMemo(() => {
-    const mapStatus = (s?: IUserOptionStrategies['status']): string => {
-      switch (s) {
-        case 'ACTIVE':
-          return 'Ativa';
-        case 'INACTIVE':
-          return 'Inativa';
-        case 'PENDING':
-          return 'Pendente';
-        case 'ERROR':
-          return 'Erro';
-        default:
-          return '—';
-      }
-    };
-
-    return (userOptionStrategies || []).map((u) => {
-      const type = optionStrategiesTypes.find((t) => t._id === u.optionStrategyTypeId);
+  const enrichedStrategies = React.useMemo(() => {
+    return (userOptionStrategies || []).map((strategy) => {
+      const type = optionStrategiesTypes.find((t) => t._id === strategy.optionStrategyTypeId);
       return {
-        id: u._id || `${u.optionStrategyTypeId}`,
-        name: type?.name || 'Estratégia',
-        type: type?.slug || type?.name || '—',
-        status: mapStatus(u.status),
-        createdAt: u.createdAt ? new Date(u.createdAt).toLocaleDateString('pt-BR') : '—',
+        ...strategy,
+        optionStrategyType: type,
+        // The userIntegration should already be populated from the API response
+        // but if not, we can handle it here
       };
     });
   }, [userOptionStrategies, optionStrategiesTypes]);
 
   const isLoading = isLoadingUser || (optionStrategiesTypes.length === 0 && isLoadingTypes);
-  const hasItems = rows.length > 0;
+  const hasItems = enrichedStrategies.length > 0;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
@@ -90,30 +65,15 @@ export default function EstrategiasPage() {
           {isLoading ? (
             <div className="py-8 text-sm text-muted-foreground">Carregando estratégias...</div>
           ) : hasItems ? (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nome</TableHead>
-                  <TableHead>Tipo</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Criada em</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((s) => (
-                  <TableRow
-                    key={s.id}
-                    className="cursor-pointer hover:bg-muted/50"
-                    onClick={() => router.push(`/estrategias/${s.id}`)}
-                  >
-                    <TableCell className="font-medium">{s.name}</TableCell>
-                    <TableCell>{s.type}</TableCell>
-                    <TableCell>{s.status}</TableCell>
-                    <TableCell>{s.createdAt}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {enrichedStrategies.map((strategy) => (
+                <StrategyCard
+                  key={strategy._id || `${strategy.optionStrategyTypeId}`}
+                  strategy={strategy}
+                  onClick={() => router.push(`/estrategias/${strategy._id}`)}
+                />
+              ))}
+            </div>
           ) : (
             <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
               <p className="text-sm text-muted-foreground">Você ainda não possui estratégias cadastradas.</p>
