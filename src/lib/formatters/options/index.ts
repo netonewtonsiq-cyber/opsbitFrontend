@@ -8,7 +8,7 @@ const getStrike = (opt: IInsurance): number | null => {
 };
 
 const getExpiryMs = (opt: IInsurance): number | undefined => {
-  return opt?.parsed?.expiryTimestamp;
+  return opt?.parsed?.expiryTimestamp ? opt.parsed.expiryTimestamp + 1000 * 60 * 60 * 3 : undefined;
 };
 
 const getCurrentPriceUsd = (price: number, btcUsd: number): number => {
