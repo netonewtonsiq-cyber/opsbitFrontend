@@ -160,6 +160,7 @@ export default function ResetPasswordPage({ params }: ResetPasswordPageProps) {
             <div className="text-center mb-8 lg:mb-12 flex justify-center">
               <div className="bg-black/80 px-4 py-2 rounded-lg">
                 <Image src="/logo.png" alt="Logo ProteusTrade" width={120} height={40} className="mx-auto" priority />
+                <span className="text-xs text-muted-foreground italic font-bold mt-2.5">Beta</span>
               </div>
             </div>
 

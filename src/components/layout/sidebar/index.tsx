@@ -315,6 +315,7 @@ export function AppSidebar() {
               <div className="group-data-[collapsible=icon]:hidden">
                 <div className="flex items-center rounded-lg p-2">
                   <Image src="/logo.png" alt="Logo ProteusTrade" width={100} height={50} />
+                  <span className="text-xs text-muted-foreground italic font-bold mt-2.5">Beta</span>
                 </div>
               </div>
 
