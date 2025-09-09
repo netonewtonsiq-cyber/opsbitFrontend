@@ -14,9 +14,9 @@ export default function TravaHorizontalForm({ values, onChange }: TravaHorizonta
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Parâmetros da Trava Horizontal</CardTitle>
+        <CardTitle>Parâmetros da Trava calendário</CardTitle>
         <CardDescription>
-          Configure os parâmetros e rolling específicos para a estratégia de Trava Horizontal.
+          Configure os parâmetros e rolling específicos para a estratégia de Trava calendário.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -160,9 +160,9 @@ export default function TravaHorizontalForm({ values, onChange }: TravaHorizonta
         </div>
 
         <div className="mt-6 p-4 bg-blue-50/10 border rounded-lg">
-          <h4 className="text-sm font-medium text-white mb-2">Sobre a Trava Horizontal</h4>
+          <h4 className="text-sm font-medium text-white mb-2">Sobre a Trava calendário</h4>
           <p className="text-sm text-white/80">
-            A Trava Horizontal é uma estratégia que envolve a compra e venda simultânea de opções do mesmo tipo (PUT ou
+            A Trava calendário é uma estratégia que envolve a compra e venda simultânea de opções do mesmo tipo (PUT ou
             CALL) com strikes diferentes, mas com o mesmo vencimento. É utilizada quando se espera baixa volatilidade no
             ativo subjacente.
           </p>

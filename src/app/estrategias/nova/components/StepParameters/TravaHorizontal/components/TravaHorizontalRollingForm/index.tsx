@@ -29,9 +29,9 @@ export default function TravaHorizontalRollingForm({ values, onChange }: TravaHo
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Configuração de Rolling - Trava Horizontal</CardTitle>
+        <CardTitle>Configuração de Rolling - Trava calendário</CardTitle>
         <CardDescription>
-          Configure as regras de rolling específicas para a estratégia de Trava Horizontal.
+          Configure as regras de rolling específicas para a estratégia de Trava calendário.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -161,7 +161,7 @@ export default function TravaHorizontalRollingForm({ values, onChange }: TravaHo
         </div>
 
         <div className="mt-6 p-4 bg-blue-50/10 border rounded-lg">
-          <h4 className="text-sm font-medium text-white mb-2">Rolling para Trava Horizontal</h4>
+          <h4 className="text-sm font-medium text-white mb-2">Rolling para Trava calendário</h4>
           <p className="text-sm text-white/80">
             {isManualMode
               ? 'No modo manual, você será notificado sobre oportunidades de rolling, mas precisará confirmar cada operação manualmente.'
