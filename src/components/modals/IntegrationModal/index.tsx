@@ -185,8 +185,18 @@ export default function IntegrationModal({ open, onOpenChange }: IntegrationModa
                         <PlugZap className={cn('w-4 h-4', isActive ? 'text-primary-foreground' : 'text-primary')} />
                       </div>
                       <div className="flex-1 min-w-0 text-left flex flex-col gap-1 justify-between w-full">
-                        <div className="font-medium leading-tight break-words">{integrationType.name}</div>
-                        <div className="text-xs text-muted-foreground break-words whitespace-pre-wrap">
+                        <div
+                          className={`font-medium leading-tight break-words ${
+                            isActive ? 'text-white' : 'text-primary'
+                          }`}
+                        >
+                          {integrationType.name}
+                        </div>
+                        <div
+                          className={`text-xs text-muted-foreground break-words whitespace-pre-wrap ${
+                            isActive ? 'text-white' : 'text-primary'
+                          }`}
+                        >
                           {integrationType.description}
                         </div>
                       </div>
