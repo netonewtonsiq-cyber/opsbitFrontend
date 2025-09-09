@@ -175,7 +175,7 @@ export default function IntegrationModal({ open, onOpenChange }: IntegrationModa
                     variant={isActive ? 'default' : 'outline'}
                     className={cn(
                       'w-full justify-start h-auto py-3 px-3 rounded-[0.5rem]',
-                      isActive && 'bg-primary/50 hover:bg-primary/90 text-primary-foreground',
+                      isActive && 'bg-primary/80 hover:bg-primary/90 text-primary-foreground',
                     )}
                     onClick={() => setSelectedIntegrationType(integrationType)}
                     aria-pressed={isActive}
