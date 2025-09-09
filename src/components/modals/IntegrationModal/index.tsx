@@ -175,7 +175,7 @@ export default function IntegrationModal({ open, onOpenChange }: IntegrationModa
                     variant={isActive ? 'default' : 'outline'}
                     className={cn(
                       'w-full justify-start h-auto py-3 px-3 rounded-[0.5rem]',
-                      isActive && 'bg-primary hover:bg-primary/90 text-primary-foreground',
+                      isActive && 'bg-primary/50 hover:bg-primary/90 text-primary-foreground',
                     )}
                     onClick={() => setSelectedIntegrationType(integrationType)}
                     aria-pressed={isActive}
@@ -187,14 +187,14 @@ export default function IntegrationModal({ open, onOpenChange }: IntegrationModa
                       <div className="flex-1 min-w-0 text-left flex flex-col gap-1 justify-between w-full">
                         <div
                           className={`font-medium leading-tight break-words ${
-                            isActive ? 'text-white' : 'text-primary'
+                            isActive ? 'text-primary-foreground' : 'text-primary'
                           }`}
                         >
                           {integrationType.name}
                         </div>
                         <div
                           className={`text-xs text-muted-foreground break-words whitespace-pre-wrap ${
-                            isActive ? 'text-white' : 'text-primary'
+                            isActive ? 'text-primary-foreground' : 'text-white'
                           }`}
                         >
                           {integrationType.description}
