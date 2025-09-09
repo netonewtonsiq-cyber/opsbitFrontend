@@ -26,10 +26,11 @@ export function ConditionalLayout({ children }: ConditionalLayoutProps) {
   const { get: getBitcoin, bitcoin } = useBitcoinStore();
 
   useEffect(() => {
-    if (!bitcoin) {
+    // Only fetch Bitcoin data when user is authenticated and sidebar is shown
+    if (shouldShowSidebar && user && !bitcoin) {
       getBitcoin();
     }
-  }, [bitcoin, getBitcoin]);
+  }, [shouldShowSidebar, user, bitcoin, getBitcoin]);
 
   const badgeLabel = (() => {
     const subscription = user?.subscription;

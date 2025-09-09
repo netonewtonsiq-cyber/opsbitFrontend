@@ -48,11 +48,20 @@ API.interceptors.response.use(
   (response) => response,
   async (error) => {
     if (error.response?.status === 401) {
-      window.localStorage.clear();
-      window.localStorage.removeItem('token');
-      window.localStorage.removeItem('user');
-      window.localStorage.clear();
-      window.location.href = '/login';
+      // Prevent infinite redirects - only redirect if not already on login/auth pages
+      const currentPath = window.location.pathname;
+      const isOnAuthPage =
+        currentPath === '/login' ||
+        currentPath === '/register' ||
+        currentPath === '/' ||
+        currentPath.includes('reset-password');
+
+      if (!isOnAuthPage) {
+        window.localStorage.clear();
+        window.localStorage.removeItem('token');
+        window.localStorage.removeItem('user');
+        window.location.href = '/login';
+      }
     }
 
     return Promise.reject(error?.response?.data || error);
@@ -63,11 +72,20 @@ API_FILES.interceptors.response.use(
   (response) => response,
   async (error) => {
     if (error.response?.status === 401) {
-      window.localStorage.clear();
-      window.localStorage.removeItem('token');
-      window.localStorage.removeItem('user');
-      window.localStorage.clear();
-      window.location.href = '/login';
+      // Prevent infinite redirects - only redirect if not already on login/auth pages
+      const currentPath = window.location.pathname;
+      const isOnAuthPage =
+        currentPath === '/login' ||
+        currentPath === '/register' ||
+        currentPath === '/' ||
+        currentPath.includes('reset-password');
+
+      if (!isOnAuthPage) {
+        window.localStorage.clear();
+        window.localStorage.removeItem('token');
+        window.localStorage.removeItem('user');
+        window.location.href = '/login';
+      }
     }
 
     return Promise.reject(error?.response?.data || error);

@@ -13,6 +13,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
+import { useBitcoinStore, useUserStore } from '@/store';
+import { useEffect } from 'react';
 
 const SIDEBAR_COOKIE_NAME = 'sidebar_state';
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
@@ -73,6 +75,15 @@ function SidebarProvider({
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
+  const { user } = useUserStore();
+  const { get: getBitcoin, bitcoin } = useBitcoinStore();
+
+  useEffect(() => {
+    if (!bitcoin && user) {
+      getBitcoin();
+    }
+  }, [bitcoin, getBitcoin]);
+
   const isMobile = useIsMobile();
   const [openMobile, setOpenMobile] = React.useState(false);
 

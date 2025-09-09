@@ -35,22 +35,25 @@ export const useAuthenticatedWebSocket = (config: UseAuthenticatedWebSocketConfi
     }
   }, []);
 
-  // Determine if user is authenticated
-  const isAuthenticated = !!user;
+  // Determine if user is authenticated - use more stable check
+  const isAuthenticated = !!user && !!user._id;
 
   // Get token for WebSocket connection
   const [token, setToken] = useState<string | null>(null);
 
   // Load token when component mounts or user state changes
   useEffect(() => {
-    if (isAuthenticated) {
-      getToken().then((token) => {
-        setToken(token || null);
+    if (isAuthenticated && !token) {
+      // Only fetch token if we don't already have one
+      getToken().then((newToken) => {
+        if (newToken) {
+          setToken(newToken);
+        }
       });
-    } else {
+    } else if (!isAuthenticated) {
       setToken(null);
     }
-  }, [isAuthenticated]); // Removed getToken from dependencies to prevent re-runs
+  }, [isAuthenticated, getToken, token]); // Include token to prevent unnecessary refetches
 
   // Initialize Bitcoin WebSocket with token
   const bitcoinWebSocket = useBitcoinWebSocket({
