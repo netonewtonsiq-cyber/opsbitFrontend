@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-import { StrategyCard } from '@/components/cards/strategy-card';
+import { StrategyCard, StrategyWithDetails } from '@/components/cards/strategy-card';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useOptionStrategiesTypesStore } from '@/store/optionStrategiesTypes.store';
@@ -69,7 +69,7 @@ export default function EstrategiasPage() {
               {enrichedStrategies.map((strategy) => (
                 <StrategyCard
                   key={strategy._id || `${strategy.optionStrategyTypeId}`}
-                  strategy={strategy}
+                  strategy={strategy as StrategyWithDetails}
                   onClick={() => router.push(`/estrategias/${strategy._id}`)}
                 />
               ))}

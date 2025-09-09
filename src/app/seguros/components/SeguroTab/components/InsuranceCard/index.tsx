@@ -76,10 +76,10 @@ export default function InsuranceCard({
   settlementPriceUsd?: number;
   balance?: number;
 }) {
-  const ask_price = insurance.data?.ask_price ? insurance.data.ask_price * (btcUsd ?? 0) : null;
-  const targetStr = insurance.data?.instrument_name?.split('-')[2];
+  const ask_price = insurance.parsed?.ask_price ? insurance.parsed.ask_price * (btcUsd ?? 0) : null;
+  const targetStr = insurance.parsed?.instrument_name?.split('-')[2];
   const targetUsd = targetStr !== undefined ? Number(targetStr) : NaN;
-  const expiryCode = insurance.data?.instrument_name?.split('-')[1];
+  const expiryCode = insurance.parsed?.instrument_name?.split('-')[1];
   const expiryDate = parseDeribitExpiry(expiryCode);
   const contracts =
     protectionPercent && balance && settlementPriceUsd
@@ -96,7 +96,7 @@ export default function InsuranceCard({
 
   return (
     <Card
-      key={insurance._id || `${insurance.source}-${insurance.data?.instrument_name}`}
+      key={insurance._id || `${insurance.source}-${insurance.parsed?.instrument_name}`}
       className={`h-full relative ${isBestInsurance ? 'bg-background border-primary/20' : ''}`}
     >
       {isBestInsurance ? (
@@ -122,7 +122,7 @@ export default function InsuranceCard({
         </div>
         <div>
           <div className="text-xs text-muted-foreground">Vencimento</div>
-          <div className="font-medium">{insurance.data?.instrument_name?.split('-')[1] || '-'}</div>
+          <div className="font-medium">{insurance.parsed?.instrument_name?.split('-')[1] || '-'}</div>
         </div>
 
         <div>

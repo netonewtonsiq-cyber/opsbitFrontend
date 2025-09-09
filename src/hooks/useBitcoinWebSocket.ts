@@ -89,31 +89,10 @@ export const useBitcoinWebSocket = (config: UseBitcoinWebSocketConfig = {}) => {
 
       // Method 3: Subscribe to price:btc channel
       webSocket.sendMessage({ type: 'subscribe', channel: 'price:btc' });
-
-      console.log('🚀 Auto-subscription requests sent for BTC price channels');
     } catch (error) {
       console.error('❌ Failed to subscribe to BTC price:', error);
     }
   }, []); // No dependencies to prevent re-creation
-
-  // Handle authentication errors
-  const handleAuthError = useCallback((message: WebSocketMessage) => {
-    console.error('WebSocket authentication failed:', message.error);
-  }, []);
-
-  // Handle subscription success
-  const handleSubscriptionSuccess = useCallback((message: WebSocketMessage) => {
-    if (message.channel === 'price:btc' || message.channel === 'BTC_PRICE') {
-      console.log('✅ Successfully subscribed to BTC price updates:', message.channel);
-    } else {
-      console.log('✅ Subscription successful:', message.channel);
-    }
-  }, []);
-
-  // Handle general errors
-  const handleError = useCallback((message: WebSocketMessage) => {
-    console.error('WebSocket error:', message.error);
-  }, []);
 
   // Set up event listeners
   useEffect(() => {
@@ -122,7 +101,6 @@ export const useBitcoinWebSocket = (config: UseBitcoinWebSocketConfig = {}) => {
       return;
     }
 
-    console.log('🔧 Setting up WebSocket event listeners...');
     const cleanupFunctions: (() => void)[] = [];
 
     // Listen for BTC price updates
@@ -149,16 +127,15 @@ export const useBitcoinWebSocket = (config: UseBitcoinWebSocketConfig = {}) => {
       }),
     );
 
-    cleanupFunctions.push(webSocket.addEventListener('authentication_error', handleAuthError));
+    cleanupFunctions.push(webSocket.addEventListener('authentication_error', () => null));
 
     // Listen for subscription events
-    cleanupFunctions.push(webSocket.addEventListener('subscription_success', handleSubscriptionSuccess));
+    cleanupFunctions.push(webSocket.addEventListener('subscription_success', () => null));
 
     // Listen for errors
-    cleanupFunctions.push(webSocket.addEventListener('error', handleError));
+    cleanupFunctions.push(webSocket.addEventListener('error', () => null));
 
     return () => {
-      console.log('🧹 Cleaning up WebSocket event listeners');
       cleanupFunctions.forEach((cleanup) => cleanup());
     };
   }, []); // Setup listeners only once

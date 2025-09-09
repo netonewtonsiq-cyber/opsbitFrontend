@@ -2,6 +2,10 @@ import { StrategyFormState, StrategyPair } from '@/app/estrategias/nova/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PriceDisplay } from '@/components/ui/price-display';
+import { useAuthenticatedWebSocket } from '@/hooks/useAuthenticatedWebSocket';
+import { useCostChangeAnimation } from '@/hooks/useCostChangeAnimation';
+import { useInstrumentSubscriptions } from '@/hooks/useInstrumentSubscriptions';
 import {
   FormatNumberToLocaleString,
   FormatPriceToUsdCurrencyString,
@@ -9,19 +13,24 @@ import {
 } from '@/lib/formatters/currency';
 import { FormatDateToLocaleString } from '@/lib/formatters/date';
 import OptionsHelpers from '@/lib/formatters/options';
+import { getInstrumentNamesFromPairs } from '@/lib/utils/instrumentHelpers';
+import { getOptionPrice, hasRealTimePrice } from '@/lib/utils/priceHelpers';
 import { useBitcoinStore } from '@/store/bitcoin.store';
 import { useUserOptionStrategiesStore } from '@/store/userOptionStrategies.store';
+import { IInsurance } from '@/types/Insurances';
 import { ArrowRight, Calendar, Check, DollarSign, Shield } from 'lucide-react';
 import React from 'react';
 
 interface StepOptionsProps {
   values: StrategyFormState;
   onChange: (partial: Partial<StrategyFormState>) => void;
-  goNext: () => void;
-  goPrev: () => void;
 }
 
 // Note: StrategyPair interface is now imported from types.ts
+
+// Type for option object that's compatible with OptionsHelpers
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type OptionData = any;
 
 export default function OptionSelect({ values, onChange }: StepOptionsProps) {
   const { getOptionsByStrategyType, isLoading } = useUserOptionStrategiesStore();
@@ -29,6 +38,24 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
   const [selectedOptionPair, setSelectedOptionPair] = React.useState<StrategyPair | null>(null);
   const [selectedIntegrationId] = React.useState<string>(values?.selectedIntegrationId || 'ALL');
   const [optionsData, setOptionsData] = React.useState<StrategyPair[]>([]);
+
+  // WebSocket connection for real-time price updates
+  const webSocket = useAuthenticatedWebSocket({
+    autoConnect: true,
+    autoSubscribeToBtc: false, // We don't need BTC price here
+  });
+
+  // Get instrument names from option pairs
+  const instrumentNames = React.useMemo(() => {
+    return getInstrumentNamesFromPairs(optionsData);
+  }, [optionsData]);
+
+  // Use the instrument subscriptions hook
+  const { instrumentPrices } = useInstrumentSubscriptions({
+    webSocket: webSocket.webSocket,
+    instrumentNames,
+    autoSubscribe: true,
+  });
 
   // Fetch options data when strategy type and parameters are available
   React.useEffect(() => {
@@ -83,7 +110,75 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
     getOptionsByStrategyType,
   ]);
 
-  // Helpers to get unified fields - using any since the types are complex and come from API
+  // Helper functions to get real-time prices using the helper utilities
+  const getInstrumentPrice = React.useCallback(
+    (option: OptionData, priceType: 'market' | 'bid' | 'ask' | 'current' = 'market'): number => {
+      return getOptionPrice(option, instrumentPrices, bitcoin?.btcUsd ?? 0, priceType);
+    },
+    [instrumentPrices, bitcoin?.btcUsd],
+  );
+
+  const isRealTimePrice = React.useCallback(
+    (option: OptionData): boolean => {
+      return hasRealTimePrice(option, instrumentPrices);
+    },
+    [instrumentPrices],
+  );
+
+  // Helper component for animated price display
+  const AnimatedPrice = React.useCallback(
+    ({
+      option,
+      priceType,
+      label,
+    }: {
+      option: OptionData;
+      priceType: 'market' | 'bid' | 'ask' | 'current';
+      label: string;
+    }) => {
+      const instrumentName = OptionsHelpers.getInstrumentName(option);
+      const instrumentPrice = instrumentPrices.get(instrumentName);
+      const price = getInstrumentPrice(option, priceType);
+
+      return (
+        <div>
+          <div className="text-xs text-muted-foreground flex items-center gap-1">
+            {label}
+            {isRealTimePrice(option) && (
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" title="Preço em tempo real" />
+            )}
+          </div>
+          <div className="font-medium">
+            <PriceDisplay
+              price={price}
+              instrumentPrice={instrumentPrice}
+              formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
+              showRealTimeIndicator={false}
+              animationDuration={250}
+              className="px-0 py-0"
+            />
+          </div>
+        </div>
+      );
+    },
+    [instrumentPrices, getInstrumentPrice, isRealTimePrice],
+  );
+
+  // Helper component for animated cost display
+  const AnimatedCost = ({ cost, isPositive }: { cost: number; isPositive: boolean }) => {
+    const { animationState } = useCostChangeAnimation(cost, 800);
+
+    return (
+      <span
+        className={`inline-flex items-center gap-1 text-sm font-medium rounded-md px-2 py-1 ${
+          isPositive ? 'text-green-500 bg-green-500/10' : 'text-red-500 bg-red-500/10'
+        } ${animationState.animationClass}`}
+      >
+        {FormatPriceToUsdCurrencyString(Math.abs(cost))}
+        {animationState.isAnimating && <span className="ml-1 text-xs opacity-75">✨</span>}
+      </span>
+    );
+  };
 
   const handleOptionPairSelect = (pair: StrategyPair) => {
     setSelectedOptionPair(pair);
@@ -164,9 +259,13 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                             </div>
                           </div>
                           <div className="flex items-center gap-2 text-sm font-medium">
-                            <span>{FormatDateToLocaleString(OptionsHelpers.getExpiryMs(pair.shortOption))}</span>
+                            <span>
+                              {FormatDateToLocaleString(OptionsHelpers.getExpiryMs(pair?.shortOption as IInsurance))}
+                            </span>
                             <ArrowRight className="h-4 w-4 text-muted-foreground" />
-                            <span>{FormatDateToLocaleString(OptionsHelpers.getExpiryMs(pair.longOption))}</span>
+                            <span>
+                              {FormatDateToLocaleString(OptionsHelpers.getExpiryMs(pair?.longOption as IInsurance))}
+                            </span>
                           </div>
                         </div>
                         <div className="flex flex-wrap flex-col gap-1">
@@ -174,15 +273,10 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                             <DollarSign className="h-3 w-3" /> Custo de montagem
                           </span>
                           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground justify-center">
-                            <span
-                              className={`inline-flex items-center gap-1 text-sm font-medium rounded-md px-2 py-1 ${
-                                pair.cost && pair.cost > 0
-                                  ? 'text-green-500 bg-green-500/10'
-                                  : 'text-red-500 bg-red-500/10'
-                              }`}
-                            >
-                              {FormatPriceToUsdCurrencyString(Math.abs(pair.cost ?? 0) * (bitcoin?.btcUsd ?? 0))}
-                            </span>
+                            <AnimatedCost
+                              cost={(pair.cost ?? 0) * (bitcoin?.btcUsd ?? 0)}
+                              isPositive={pair.cost != null && pair.cost > 0}
+                            />
                           </span>
                         </div>
                         {/* <Badge variant="secondary" className="text-[10px] uppercase tracking-wide">
@@ -215,46 +309,25 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                         <div>
                           <div className="text-xs text-muted-foreground">Strike ($)</div>
                           <div className="font-medium">
-                            ${FormatNumberToLocaleString(OptionsHelpers.getStrike(pair.shortOption))}
+                            ${FormatNumberToLocaleString(OptionsHelpers.getStrike(pair.shortOption as IInsurance))}
                           </div>
                         </div>
                         <div>
                           <div className="text-xs text-muted-foreground">Vencimento</div>
                           <div className="font-medium">
-                            {FormatDateToLocaleString(OptionsHelpers.getExpiryMs(pair.shortOption))}
+                            {FormatDateToLocaleString(OptionsHelpers.getExpiryMs(pair.shortOption as IInsurance))}
                           </div>
                         </div>
-                        <div>
-                          <div className="text-xs text-muted-foreground">Preço de Mercado</div>
-                          <div className="font-medium">
-                            {FormatPriceToUsdCurrencyString(
-                              OptionsHelpers.getMarketPriceUsd(pair.shortOption, bitcoin?.btcUsd ?? 0),
-                            )}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-xs text-muted-foreground">Preço de Compra</div>
-                          <div className="font-medium">
-                            {FormatPriceToUsdCurrencyString(
-                              OptionsHelpers.getBidPriceUsd(pair.shortOption, bitcoin?.btcUsd ?? 0),
-                            )}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-xs text-muted-foreground">Preço de Venda</div>
-                          <div className="font-medium">
-                            {FormatPriceToUsdCurrencyString(
-                              OptionsHelpers.getAskPriceUsd(pair.shortOption, bitcoin?.btcUsd ?? 0),
-                            )}
-                          </div>
-                        </div>
+                        <AnimatedPrice option={pair.shortOption} priceType="market" label="Preço de Mercado" />
+                        <AnimatedPrice option={pair.shortOption} priceType="bid" label="Preço de Compra" />
+                        <AnimatedPrice option={pair.shortOption} priceType="ask" label="Preço de Venda" />
                         <div>
                           <div className="text-xs text-muted-foreground">Fonte</div>
                           <div className="font-medium">{(pair.shortOption.source || '').toString().toUpperCase()}</div>
                         </div>
                       </div>
                       <div className="text-xs text-muted-foreground mt-2">
-                        {OptionsHelpers.getInstrumentName(pair.shortOption)}
+                        {OptionsHelpers.getInstrumentName(pair.shortOption as IInsurance)}
                       </div>
                     </div>
 
@@ -267,46 +340,29 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                         <div>
                           <div className="text-xs text-muted-foreground">Strike ($)</div>
                           <div className="font-medium">
-                            ${FormatNumberToLocaleString(OptionsHelpers.getStrike(pair.longOption))}
+                            ${FormatNumberToLocaleString(OptionsHelpers.getStrike(pair.longOption as IInsurance))}
                           </div>
                         </div>
                         <div>
                           <div className="text-xs text-muted-foreground">Vencimento</div>
                           <div className="font-medium">
-                            {FormatDateToLocaleString(OptionsHelpers.getExpiryMs(pair.longOption))}
+                            {FormatDateToLocaleString(OptionsHelpers.getExpiryMs(pair.longOption as IInsurance))}
                           </div>
                         </div>
-                        <div>
-                          <div className="text-xs text-muted-foreground">Preço de Mercado</div>
-                          <div className="font-medium">
-                            {FormatPriceToUsdCurrencyString(
-                              OptionsHelpers.getMarketPriceUsd(pair.longOption, bitcoin?.btcUsd ?? 0),
-                            )}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-xs text-muted-foreground">Preço de Compra</div>
-                          <div className="font-medium">
-                            {FormatPriceToUsdCurrencyString(
-                              OptionsHelpers.getBidPriceUsd(pair.longOption, bitcoin?.btcUsd ?? 0),
-                            )}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-xs text-muted-foreground">Preço de Venda</div>
-                          <div className="font-medium">
-                            {FormatPriceToUsdCurrencyString(
-                              OptionsHelpers.getAskPriceUsd(pair.longOption, bitcoin?.btcUsd ?? 0),
-                            )}
-                          </div>
-                        </div>
+                        <AnimatedPrice
+                          option={pair.longOption as IInsurance}
+                          priceType="market"
+                          label="Preço de Mercado"
+                        />
+                        <AnimatedPrice option={pair.longOption as IInsurance} priceType="bid" label="Preço de Compra" />
+                        <AnimatedPrice option={pair.longOption as IInsurance} priceType="ask" label="Preço de Venda" />
                         <div>
                           <div className="text-xs text-muted-foreground">Fonte</div>
                           <div className="font-medium">{(pair.longOption.source || '').toString().toUpperCase()}</div>
                         </div>
                       </div>
                       <div className="text-xs text-muted-foreground mt-2">
-                        {OptionsHelpers.getInstrumentName(pair.longOption)}
+                        {OptionsHelpers.getInstrumentName(pair.longOption as IInsurance)}
                       </div>
                     </div>
 
@@ -356,42 +412,70 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
                       <span className="text-muted-foreground">Instrumento:</span>
-                      <p className="font-medium">{OptionsHelpers.getInstrumentName(selectedOptionPair.shortOption)}</p>
+                      <p className="font-medium">
+                        {OptionsHelpers.getInstrumentName(selectedOptionPair.shortOption as IInsurance)}
+                      </p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Strike:</span>
                       <p className="font-medium">
-                        ${FormatNumberToLocaleString(OptionsHelpers.getStrike(selectedOptionPair.shortOption))}
+                        $
+                        {FormatNumberToLocaleString(
+                          OptionsHelpers.getStrike(selectedOptionPair.shortOption as IInsurance),
+                        )}
                       </p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Preço de Mercado:</span>
                       <p className="font-medium">
-                        {FormatPriceToUsdCurrencyString(
-                          OptionsHelpers.getMarketPriceUsd(selectedOptionPair.shortOption, bitcoin?.btcUsd ?? 0),
-                        )}
+                        <PriceDisplay
+                          price={getInstrumentPrice(selectedOptionPair.shortOption, 'market')}
+                          instrumentPrice={instrumentPrices.get(
+                            OptionsHelpers.getInstrumentName(selectedOptionPair.shortOption as IInsurance),
+                          )}
+                          formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
+                          showRealTimeIndicator={true}
+                          animationDuration={1500}
+                          className="px-0 py-0"
+                        />
                       </p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Preço de Compra:</span>
                       <p className="font-medium">
-                        {FormatPriceToUsdCurrencyString(
-                          OptionsHelpers.getBidPriceUsd(selectedOptionPair.shortOption, bitcoin?.btcUsd ?? 0),
-                        )}
+                        <PriceDisplay
+                          price={getInstrumentPrice(selectedOptionPair.shortOption, 'bid')}
+                          instrumentPrice={instrumentPrices.get(
+                            OptionsHelpers.getInstrumentName(selectedOptionPair.shortOption as IInsurance),
+                          )}
+                          formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
+                          showRealTimeIndicator={true}
+                          animationDuration={1500}
+                          className="px-0 py-0"
+                        />
                       </p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Preço de Venda:</span>
                       <p className="font-medium">
-                        {FormatPriceToUsdCurrencyString(
-                          OptionsHelpers.getAskPriceUsd(selectedOptionPair.shortOption, bitcoin?.btcUsd ?? 0),
-                        )}
+                        <PriceDisplay
+                          price={getInstrumentPrice(selectedOptionPair.shortOption, 'ask')}
+                          instrumentPrice={instrumentPrices.get(
+                            OptionsHelpers.getInstrumentName(selectedOptionPair.shortOption as IInsurance),
+                          )}
+                          formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
+                          showRealTimeIndicator={true}
+                          animationDuration={1500}
+                          className="px-0 py-0"
+                        />
                       </p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Vencimento:</span>
                       <p className="font-medium">
-                        {FormatDateToLocaleString(OptionsHelpers.getExpiryMs(selectedOptionPair.shortOption))}
+                        {FormatDateToLocaleString(
+                          OptionsHelpers.getExpiryMs(selectedOptionPair.shortOption as IInsurance),
+                        )}
                       </p>
                     </div>
                   </div>
@@ -406,42 +490,70 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
                       <span className="text-muted-foreground">Instrumento:</span>
-                      <p className="font-medium">{OptionsHelpers.getInstrumentName(selectedOptionPair.longOption)}</p>
+                      <p className="font-medium">
+                        {OptionsHelpers.getInstrumentName(selectedOptionPair.longOption as IInsurance)}
+                      </p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Strike:</span>
                       <p className="font-medium">
-                        ${FormatNumberToLocaleString(OptionsHelpers.getStrike(selectedOptionPair.longOption))}
+                        $
+                        {FormatNumberToLocaleString(
+                          OptionsHelpers.getStrike(selectedOptionPair.longOption as IInsurance),
+                        )}
                       </p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Preço de Mercado:</span>
                       <p className="font-medium">
-                        {FormatPriceToUsdCurrencyString(
-                          OptionsHelpers.getMarketPriceUsd(selectedOptionPair.longOption, bitcoin?.btcUsd ?? 0),
-                        )}
+                        <PriceDisplay
+                          price={getInstrumentPrice(selectedOptionPair.longOption, 'market')}
+                          instrumentPrice={instrumentPrices.get(
+                            OptionsHelpers.getInstrumentName(selectedOptionPair.longOption as IInsurance),
+                          )}
+                          formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
+                          showRealTimeIndicator={true}
+                          animationDuration={1500}
+                          className="px-0 py-0"
+                        />
                       </p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Preço de Compra:</span>
                       <p className="font-medium">
-                        {FormatPriceToUsdCurrencyString(
-                          OptionsHelpers.getBidPriceUsd(selectedOptionPair.longOption, bitcoin?.btcUsd ?? 0),
-                        )}
+                        <PriceDisplay
+                          price={getInstrumentPrice(selectedOptionPair.longOption, 'bid')}
+                          instrumentPrice={instrumentPrices.get(
+                            OptionsHelpers.getInstrumentName(selectedOptionPair.longOption as IInsurance),
+                          )}
+                          formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
+                          showRealTimeIndicator={true}
+                          animationDuration={1500}
+                          className="px-0 py-0"
+                        />
                       </p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Preço de Venda:</span>
                       <p className="font-medium">
-                        {FormatPriceToUsdCurrencyString(
-                          OptionsHelpers.getAskPriceUsd(selectedOptionPair.longOption, bitcoin?.btcUsd ?? 0),
-                        )}
+                        <PriceDisplay
+                          price={getInstrumentPrice(selectedOptionPair.longOption as IInsurance, 'ask')}
+                          instrumentPrice={instrumentPrices.get(
+                            OptionsHelpers.getInstrumentName(selectedOptionPair.longOption as IInsurance),
+                          )}
+                          formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
+                          showRealTimeIndicator={true}
+                          animationDuration={1500}
+                          className="px-0 py-0"
+                        />
                       </p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Vencimento:</span>
                       <p className="font-medium">
-                        {FormatDateToLocaleString(OptionsHelpers.getExpiryMs(selectedOptionPair.longOption))}
+                        {FormatDateToLocaleString(
+                          OptionsHelpers.getExpiryMs(selectedOptionPair.longOption as IInsurance),
+                        )}
                       </p>
                     </div>
                   </div>
@@ -455,26 +567,27 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                   </Badge>
                   <div className="inline-flex items-center gap-2 text-sm">
                     <Calendar className="h-4 w-4 text-muted-foreground" />
-                    <span>{FormatDateToLocaleString(OptionsHelpers.getExpiryMs(selectedOptionPair.shortOption))}</span>
+                    <span>
+                      {FormatDateToLocaleString(
+                        OptionsHelpers.getExpiryMs(selectedOptionPair.shortOption as IInsurance),
+                      )}
+                    </span>
                     <ArrowRight className="h-4 w-4 text-muted-foreground" />
-                    <span>{FormatDateToLocaleString(OptionsHelpers.getExpiryMs(selectedOptionPair.longOption))}</span>
+                    <span>
+                      {FormatDateToLocaleString(
+                        OptionsHelpers.getExpiryMs(selectedOptionPair.longOption as IInsurance),
+                      )}
+                    </span>
                   </div>
                   <div className="ml-auto flex flex-col gap-1">
                     <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                       <DollarSign className="h-3 w-3" /> Custo de montagem
                     </span>
                     <span className="inline-flex items-center gap-1 text-xs text-muted-foreground justify-center">
-                      <span
-                        className={`inline-flex items-center gap-1 text-sm font-medium rounded-md px-2 py-1 ${
-                          selectedOptionPair.cost && selectedOptionPair.cost > 0
-                            ? 'text-green-500 bg-green-500/10'
-                            : 'text-red-500 bg-red-500/10'
-                        }`}
-                      >
-                        {FormatPriceToUsdCurrencyString(
-                          Math.abs(selectedOptionPair.cost ?? 0) * (bitcoin?.btcUsd ?? 0),
-                        )}
-                      </span>
+                      <AnimatedCost
+                        cost={(selectedOptionPair.cost ?? 0) * (bitcoin?.btcUsd ?? 0)}
+                        isPositive={selectedOptionPair.cost != null && selectedOptionPair.cost > 0}
+                      />
                     </span>
                   </div>
                 </div>

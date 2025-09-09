@@ -159,7 +159,7 @@ export const useWebSocket = (config: WebSocketConfig) => {
       }
     };
 
-    ws.current.onclose = (event) => {
+    ws.current.onclose = () => {
       setState((prev) => ({
         ...prev,
         isConnected: false,

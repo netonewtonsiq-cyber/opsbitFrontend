@@ -102,7 +102,6 @@ export const useAuthenticatedWebSocket = (config: UseAuthenticatedWebSocketConfi
   }, [bitcoinWebSocket]);
 
   const forceSubscribeToBtc = useCallback(() => {
-    console.log('🚨 Force subscribing to BTC from authenticated hook...');
     bitcoinWebSocket.forceSubscribeToBtc();
   }, [bitcoinWebSocket]);
 

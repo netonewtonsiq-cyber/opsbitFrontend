@@ -68,6 +68,6 @@ export interface StrategyFormState {
     minDaysBeforeExpiration?: number;
   };
 
-  selectedPair: StrategyPair | {};
+  selectedPair: StrategyPair | object;
   selectedIntegrationId: string | null;
 }

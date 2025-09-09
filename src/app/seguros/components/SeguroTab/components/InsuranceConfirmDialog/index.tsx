@@ -77,13 +77,13 @@ export default function InsuranceConfirmDialog({
     return diff <= 0 ? 1 : diff;
   }
 
-  const askPriceRaw = insurance?.data?.ask_price ?? null;
+  const askPriceRaw = insurance?.parsed?.ask_price ?? null;
   const askPriceTotal = askPriceRaw !== null ? askPriceRaw * 120000 : null;
-  const expiryCode = insurance?.data?.instrument_name?.split('-')[1];
+  const expiryCode = insurance?.parsed?.instrument_name?.split('-')[1];
   const expiryDate = parseDeribitExpiry(expiryCode);
   const remainingDays = getRemainingDaysUntil(expiryDate);
   const pricePerDay = askPriceTotal !== null && remainingDays !== null ? askPriceTotal / remainingDays : null;
-  const targetStr = insurance?.data?.instrument_name?.split('-')[2];
+  const targetStr = insurance?.parsed?.instrument_name?.split('-')[2];
   const targetUsd = targetStr !== undefined ? Number(targetStr) : NaN;
 
   function getAdditionalNumber(data: unknown, key: 'pricePerDay' | 'ask_price'): number | null {
@@ -128,7 +128,7 @@ export default function InsuranceConfirmDialog({
           <div className="space-y-3 text-sm">
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Índice</span>
-              <span className="font-medium">{insurance?.data?.underlying_index || '-'}</span>
+              <span className="font-medium">{insurance?.parsed?.underlying || '-'}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Vencimento</span>
@@ -180,7 +180,7 @@ export default function InsuranceConfirmDialog({
           <div className="space-y-3 text-sm">
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Instrumento</span>
-              <span className="font-medium">{insurance?.data?.instrument_name || '-'}</span>
+              <span className="font-medium">{insurance?.parsed?.instrument_name || '-'}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Preço do seguro</span>

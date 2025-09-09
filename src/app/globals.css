@@ -162,3 +162,95 @@
 .animate-fade-in {
   animation: fade-in 400ms ease-in-out;
 }
+
+/* Price Change Animation Styles */
+.price-change-animation {
+  position: relative;
+  animation: priceChangeGlow 2s ease-in-out forwards;
+}
+
+@keyframes priceChangeGlow {
+  0% {
+    background-color: currentColor;
+    opacity: 0.3;
+    transform: scale(1.02);
+  }
+  25% {
+    opacity: 0.15;
+    transform: scale(1.01);
+  }
+  50% {
+    opacity: 0.08;
+    transform: scale(1.005);
+  }
+  75% {
+    opacity: 0.04;
+    transform: scale(1.002);
+  }
+  100% {
+    background-color: transparent;
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+/* Alternative ripple effect animation */
+.price-change-ripple {
+  position: relative;
+  overflow: hidden;
+}
+
+.price-change-ripple::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: currentColor;
+  opacity: 0.2;
+  animation: rippleEffect 2s ease-out forwards;
+  border-radius: inherit;
+}
+
+@keyframes rippleEffect {
+  0% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+  25% {
+    opacity: 0.15;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.08;
+    transform: scale(1.05);
+  }
+  75% {
+    opacity: 0.04;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+/* Flash effect for quick price changes */
+.price-change-flash {
+  animation: flashEffect 1s ease-out forwards;
+}
+
+@keyframes flashEffect {
+  0% {
+    background-color: currentColor;
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.2;
+  }
+  100% {
+    background-color: transparent;
+    opacity: 0;
+  }
+}

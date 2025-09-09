@@ -2,13 +2,20 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { PriceDisplay } from '@/components/ui/price-display';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useAuthenticatedWebSocket } from '@/hooks/useAuthenticatedWebSocket';
+import { useCostChangeAnimation } from '@/hooks/useCostChangeAnimation';
+import { useInstrumentSubscriptions } from '@/hooks/useInstrumentSubscriptions';
 import { FormatNumberToLocaleString, FormatPriceToUsdCurrencyString } from '@/lib/formatters/currency';
 import { FormatDateToLocaleString } from '@/lib/formatters/date';
 import OptionsHelpers from '@/lib/formatters/options';
+import { getInstrumentNamesFromPairs } from '@/lib/utils/instrumentHelpers';
+import { getOptionPrice, hasRealTimePrice } from '@/lib/utils/priceHelpers';
 import { useBitcoinStore } from '@/store/bitcoin.store';
+import { IInsurance } from '@/types/Insurances';
 import { ArrowRight, Calendar, Check, DollarSign, Edit2, X } from 'lucide-react';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { StrategyFormState, StrategyPair } from '../../types';
 
 interface StepSummaryProps {
@@ -20,6 +27,25 @@ export default function StepSummary({ values }: StepSummaryProps) {
   const selectedType = values.selectedType;
   const strategyLabel = selectedType?.name || '—';
   const selectedPair = values.selectedPair as StrategyPair;
+
+  // WebSocket connection for real-time price updates
+  const webSocket = useAuthenticatedWebSocket({
+    autoConnect: true,
+    autoSubscribeToBtc: false, // We don't need BTC price here
+  });
+
+  // Get instrument names from selected pair
+  const instrumentNames = React.useMemo(() => {
+    if (!selectedPair || !('shortOption' in selectedPair)) return [];
+    return getInstrumentNamesFromPairs([selectedPair]);
+  }, [selectedPair]);
+
+  // Use the instrument subscriptions hook
+  const { instrumentPrices } = useInstrumentSubscriptions({
+    webSocket: webSocket.webSocket,
+    instrumentNames,
+    autoSubscribe: true,
+  });
 
   // State for order types
   const [shortOrderType, setShortOrderType] = useState<'market' | 'limit'>('market');
@@ -83,6 +109,68 @@ export default function StepSummary({ values }: StepSummaryProps) {
     // Reset order types to market when going back to original pricing
     setShortOrderType('market');
     setLongOrderType('market');
+  };
+
+  // Helper functions to get real-time prices using the helper utilities
+  const getInstrumentPrice = React.useCallback(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (option: any, priceType: 'market' | 'bid' | 'ask' | 'current' = 'market'): number => {
+      return getOptionPrice(option, instrumentPrices, bitcoin?.btcUsd ?? 0, priceType);
+    },
+    [instrumentPrices, bitcoin?.btcUsd],
+  );
+
+  const isRealTimePrice = React.useCallback(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (option: any): boolean => {
+      return hasRealTimePrice(option, instrumentPrices);
+    },
+    [instrumentPrices],
+  );
+
+  // Helper component for animated price display
+  const AnimatedPrice = React.useCallback(
+    ({
+      option,
+      priceType,
+    }: {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      option: any;
+      priceType: 'market' | 'bid' | 'ask' | 'current';
+      showRealTimeIndicator?: boolean;
+    }) => {
+      const instrumentName = OptionsHelpers.getInstrumentName(option);
+      const instrumentPrice = instrumentPrices.get(instrumentName);
+      const price = getInstrumentPrice(option, priceType);
+
+      return (
+        <PriceDisplay
+          price={price}
+          instrumentPrice={instrumentPrice}
+          formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
+          showRealTimeIndicator={false}
+          animationDuration={250}
+          className="px-0 py-0"
+        />
+      );
+    },
+    [instrumentPrices, getInstrumentPrice],
+  );
+
+  // Helper component for animated cost display
+  const AnimatedCost = ({ cost, isPositive }: { cost: number; isPositive: boolean }) => {
+    const { animationState } = useCostChangeAnimation(cost, 800);
+
+    return (
+      <span
+        className={`inline-flex items-center gap-1 text-lg font-bold rounded-md px-3 py-1 ${
+          isPositive ? 'text-green-500 bg-green-500/10' : 'text-red-500 bg-red-500/10'
+        } ${animationState.animationClass}`}
+      >
+        {FormatPriceToUsdCurrencyString(Math.abs(cost))}
+        {animationState.isAnimating && <span className="ml-1 text-xs opacity-75">✨</span>}
+      </span>
+    );
   };
 
   // Get current cost (custom or original)
@@ -271,15 +359,10 @@ export default function StepSummary({ values }: StepSummaryProps) {
                         ) : (
                           <div className="flex items-center gap-2">
                             <div className="flex flex-col items-end gap-1">
-                              <span
-                                className={`inline-flex items-center gap-1 text-lg font-bold rounded-md px-3 py-1 ${
-                                  selectedPair.cost && selectedPair.cost > 0
-                                    ? 'text-green-500 bg-green-500/10'
-                                    : 'text-red-500 bg-red-500/10'
-                                }`}
-                              >
-                                {FormatPriceToUsdCurrencyString(getCurrentCost() * (bitcoin?.btcUsd ?? 0))}
-                              </span>
+                              <AnimatedCost
+                                cost={getCurrentCost() * (bitcoin?.btcUsd ?? 0)}
+                                isPositive={selectedPair.cost != null && selectedPair.cost > 0}
+                              />
                               <span className="text-xs text-muted-foreground">{getCurrentCost().toFixed(6)} BTC</span>
                               {isCustomPricing && (
                                 <span className="text-xs text-muted-foreground italic">
@@ -288,7 +371,12 @@ export default function StepSummary({ values }: StepSummaryProps) {
                                 </span>
                               )}
                             </div>
-                            <Button size="sm" variant="outline" onClick={handleEditPrice} className="h-8 w-8 p-0">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={handleEditPrice}
+                              className="h-8 w-8 p-0 hidden"
+                            >
                               <Edit2 className="h-4 w-4" />
                             </Button>
                             {isCustomPricing && (
@@ -303,10 +391,13 @@ export default function StepSummary({ values }: StepSummaryProps) {
                     <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
                       <Calendar className="h-4 w-4" />
                       <span>
-                        Prazo: {FormatDateToLocaleString(OptionsHelpers.getExpiryMs(selectedPair.shortOption))}
+                        Prazo:{' '}
+                        {FormatDateToLocaleString(OptionsHelpers.getExpiryMs(selectedPair.shortOption as IInsurance))}
                       </span>
                       <ArrowRight className="h-4 w-4" />
-                      <span>{FormatDateToLocaleString(OptionsHelpers.getExpiryMs(selectedPair.longOption))}</span>
+                      <span>
+                        {FormatDateToLocaleString(OptionsHelpers.getExpiryMs(selectedPair.longOption as IInsurance))}
+                      </span>
                     </div>
                   </CardContent>
                 </Card>
@@ -325,21 +416,28 @@ export default function StepSummary({ values }: StepSummaryProps) {
                       <dl className="space-y-2 text-sm">
                         <div>
                           <dt className="text-muted-foreground">Instrumento</dt>
-                          <dd className="font-medium">{OptionsHelpers.getInstrumentName(selectedPair.shortOption)}</dd>
+                          <dd className="font-medium">
+                            {OptionsHelpers.getInstrumentName(selectedPair.shortOption as IInsurance)}
+                          </dd>
                         </div>
                         <div>
                           <dt className="text-muted-foreground">Strike</dt>
                           <dd className="font-medium">
-                            ${FormatNumberToLocaleString(OptionsHelpers.getStrike(selectedPair.shortOption))}
+                            $
+                            {FormatNumberToLocaleString(
+                              OptionsHelpers.getStrike(selectedPair.shortOption as IInsurance),
+                            )}
                           </dd>
                         </div>
                         <div>
                           <dt className="text-muted-foreground">Vencimento</dt>
                           <dd className="font-medium">
-                            {FormatDateToLocaleString(OptionsHelpers.getExpiryMs(selectedPair.shortOption))}
+                            {FormatDateToLocaleString(
+                              OptionsHelpers.getExpiryMs(selectedPair.shortOption as IInsurance),
+                            )}
                           </dd>
                         </div>
-                        <div>
+                        <div className="hidden">
                           <dt className="text-muted-foreground">Tipo de Ordem</dt>
                           <dd className="font-medium space-y-1">
                             <Select
@@ -361,14 +459,10 @@ export default function StepSummary({ values }: StepSummaryProps) {
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-muted-foreground">Preço Mark</dt>
+                          <dt className="text-muted-foreground flex items-center gap-1">Preço Mark</dt>
                           <dd className="font-medium">
                             <div className="flex items-center gap-2">
-                              <span>
-                                {FormatPriceToUsdCurrencyString(
-                                  OptionsHelpers.getMarketPriceUsd(selectedPair.shortOption, bitcoin?.btcUsd ?? 0),
-                                )}
-                              </span>
+                              <AnimatedPrice option={selectedPair.shortOption} priceType="market" />
                               <span className="text-xs text-muted-foreground">
                                 {(selectedPair.shortOption.parsed?.mark_price ?? 0).toFixed(6)} BTC
                               </span>
@@ -376,14 +470,10 @@ export default function StepSummary({ values }: StepSummaryProps) {
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-muted-foreground">Preço Ask</dt>
+                          <dt className="text-muted-foreground flex items-center gap-1">Preço Ask</dt>
                           <dd className="font-medium">
                             <div className="flex items-center gap-2">
-                              <span>
-                                {FormatPriceToUsdCurrencyString(
-                                  OptionsHelpers.getAskPriceUsd(selectedPair.shortOption, bitcoin?.btcUsd ?? 0),
-                                )}
-                              </span>
+                              <AnimatedPrice option={selectedPair.shortOption} priceType="ask" />
                               <span className="text-xs text-muted-foreground">
                                 {(selectedPair.shortOption.parsed?.ask_price ?? 0).toFixed(6)} BTC
                               </span>
@@ -391,14 +481,10 @@ export default function StepSummary({ values }: StepSummaryProps) {
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-muted-foreground">Preço Bid</dt>
+                          <dt className="text-muted-foreground flex items-center gap-1">Preço Bid</dt>
                           <dd className="font-medium">
                             <div className="flex items-center gap-2">
-                              <span>
-                                {FormatPriceToUsdCurrencyString(
-                                  OptionsHelpers.getBidPriceUsd(selectedPair.shortOption, bitcoin?.btcUsd ?? 0),
-                                )}
-                              </span>
+                              <AnimatedPrice option={selectedPair.shortOption} priceType="bid" />
                               <span className="text-xs text-muted-foreground">
                                 {(selectedPair.shortOption.parsed?.bid_price ?? 0).toFixed(6)} BTC
                               </span>
@@ -427,21 +513,28 @@ export default function StepSummary({ values }: StepSummaryProps) {
                       <dl className="space-y-2 text-sm">
                         <div>
                           <dt className="text-muted-foreground">Instrumento</dt>
-                          <dd className="font-medium">{OptionsHelpers.getInstrumentName(selectedPair.longOption)}</dd>
+                          <dd className="font-medium">
+                            {OptionsHelpers.getInstrumentName(selectedPair.longOption as IInsurance)}
+                          </dd>
                         </div>
                         <div>
                           <dt className="text-muted-foreground">Strike</dt>
                           <dd className="font-medium">
-                            ${FormatNumberToLocaleString(OptionsHelpers.getStrike(selectedPair.longOption))}
+                            $
+                            {FormatNumberToLocaleString(
+                              OptionsHelpers.getStrike(selectedPair.longOption as IInsurance),
+                            )}
                           </dd>
                         </div>
                         <div>
                           <dt className="text-muted-foreground">Vencimento</dt>
                           <dd className="font-medium">
-                            {FormatDateToLocaleString(OptionsHelpers.getExpiryMs(selectedPair.longOption))}
+                            {FormatDateToLocaleString(
+                              OptionsHelpers.getExpiryMs(selectedPair.longOption as IInsurance),
+                            )}
                           </dd>
                         </div>
-                        <div>
+                        <div className="hidden">
                           <dt className="text-muted-foreground">Tipo de Ordem</dt>
                           <dd className="font-medium space-y-1">
                             <Select
@@ -463,14 +556,10 @@ export default function StepSummary({ values }: StepSummaryProps) {
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-muted-foreground">Preço Mark</dt>
+                          <dt className="text-muted-foreground flex items-center gap-1">Preço Mark</dt>
                           <dd className="font-medium">
                             <div className="flex items-center gap-2">
-                              <span>
-                                {FormatPriceToUsdCurrencyString(
-                                  OptionsHelpers.getMarketPriceUsd(selectedPair.longOption, bitcoin?.btcUsd ?? 0),
-                                )}
-                              </span>
+                              <AnimatedPrice option={selectedPair.longOption} priceType="market" />
                               <span className="text-xs text-muted-foreground">
                                 {(selectedPair.longOption.parsed?.mark_price ?? 0).toFixed(6)} BTC
                               </span>
@@ -478,14 +567,10 @@ export default function StepSummary({ values }: StepSummaryProps) {
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-muted-foreground">Preço Ask</dt>
+                          <dt className="text-muted-foreground flex items-center gap-1">Preço Ask</dt>
                           <dd className="font-medium">
                             <div className="flex items-center gap-2">
-                              <span>
-                                {FormatPriceToUsdCurrencyString(
-                                  OptionsHelpers.getAskPriceUsd(selectedPair.longOption, bitcoin?.btcUsd ?? 0),
-                                )}
-                              </span>
+                              <AnimatedPrice option={selectedPair.longOption} priceType="ask" />
                               <span className="text-xs text-muted-foreground">
                                 {(selectedPair.longOption.parsed?.ask_price ?? 0).toFixed(6)} BTC
                               </span>
@@ -493,14 +578,18 @@ export default function StepSummary({ values }: StepSummaryProps) {
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-muted-foreground">Preço Bid</dt>
+                          <dt className="text-muted-foreground flex items-center gap-1">
+                            Preço Bid
+                            {isRealTimePrice(selectedPair.longOption) && (
+                              <div
+                                className="w-2 h-2 bg-green-500 rounded-full animate-pulse"
+                                title="Preço em tempo real"
+                              />
+                            )}
+                          </dt>
                           <dd className="font-medium">
                             <div className="flex items-center gap-2">
-                              <span>
-                                {FormatPriceToUsdCurrencyString(
-                                  OptionsHelpers.getBidPriceUsd(selectedPair.longOption, bitcoin?.btcUsd ?? 0),
-                                )}
-                              </span>
+                              <AnimatedPrice option={selectedPair.longOption} priceType="bid" />
                               <span className="text-xs text-muted-foreground">
                                 {(selectedPair.longOption.parsed?.bid_price ?? 0).toFixed(6)} BTC
                               </span>
@@ -530,9 +619,13 @@ export default function StepSummary({ values }: StepSummaryProps) {
                           <div>
                             <dt className="text-muted-foreground">Lucro Máximo</dt>
                             <dd className="font-medium text-green-600">
-                              {FormatPriceToUsdCurrencyString(
-                                selectedPair.riskReward.maxProfit * (bitcoin?.btcUsd ?? 0),
-                              )}
+                              <PriceDisplay
+                                price={selectedPair.riskReward.maxProfit * (bitcoin?.btcUsd ?? 0)}
+                                formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
+                                showRealTimeIndicator={false}
+                                animationDuration={1500}
+                                className="px-0 py-0"
+                              />
                             </dd>
                           </div>
                         )}
@@ -540,9 +633,13 @@ export default function StepSummary({ values }: StepSummaryProps) {
                           <div>
                             <dt className="text-muted-foreground">Perda Máxima</dt>
                             <dd className="font-medium text-red-600">
-                              {FormatPriceToUsdCurrencyString(
-                                Math.abs(selectedPair.riskReward.maxLoss) * (bitcoin?.btcUsd ?? 0),
-                              )}
+                              <PriceDisplay
+                                price={Math.abs(selectedPair.riskReward.maxLoss) * (bitcoin?.btcUsd ?? 0)}
+                                formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
+                                showRealTimeIndicator={false}
+                                animationDuration={1500}
+                                className="px-0 py-0"
+                              />
                             </dd>
                           </div>
                         )}
@@ -550,9 +647,13 @@ export default function StepSummary({ values }: StepSummaryProps) {
                           <div>
                             <dt className="text-muted-foreground">Débito Líquido</dt>
                             <dd className="font-medium">
-                              {FormatPriceToUsdCurrencyString(
-                                selectedPair.riskReward.netDebit * (bitcoin?.btcUsd ?? 0),
-                              )}
+                              <PriceDisplay
+                                price={selectedPair.riskReward.netDebit * (bitcoin?.btcUsd ?? 0)}
+                                formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
+                                showRealTimeIndicator={false}
+                                animationDuration={1500}
+                                className="px-0 py-0"
+                              />
                             </dd>
                           </div>
                         )}

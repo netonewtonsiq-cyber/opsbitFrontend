@@ -2,7 +2,7 @@
 
 import { useAuthenticatedWebSocket } from '@/hooks/useAuthenticatedWebSocket';
 import { FormatNumberToLocaleString } from '@/lib/formatters/currency';
-import React, { createContext, useContext, useEffect } from 'react';
+import React, { createContext, useContext } from 'react';
 
 interface WebSocketContextType {
   isConnected: boolean;
@@ -66,28 +66,6 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({
     autoConnect,
     autoSubscribeToBtc,
   });
-
-  // Log connection status changes for debugging
-  useEffect(() => {
-    if (webSocket.isConnected && webSocket.isWebSocketAuthenticated) {
-      console.log('✅ WebSocket connected and authenticated');
-    } else if (webSocket.isConnected && !webSocket.isWebSocketAuthenticated) {
-      console.log('🔗 WebSocket connected but not authenticated');
-    } else {
-      console.log('❌ WebSocket disconnected');
-    }
-  }, [webSocket.isConnected, webSocket.isWebSocketAuthenticated]);
-
-  // Log price updates for debugging
-  useEffect(() => {
-    if (webSocket.btcPrice) {
-      console.log('💰 BTC Price Update:', {
-        price: webSocket.btcPrice.price,
-        change: webSocket.priceChange?.change,
-        changePercent: webSocket.priceChange?.changePercent,
-      });
-    }
-  }, [webSocket.btcPrice, webSocket.priceChange]);
 
   const contextValue: WebSocketContextType = {
     isConnected: webSocket.isConnected,

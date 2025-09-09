@@ -2,26 +2,38 @@
 
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useBitcoinStore } from '@/store/bitcoin.store';
+import { IInsurance } from '@/types/Insurances';
+import { IOptionStrategiesTypes } from '@/types/OptionStrategiesTypes';
+import { IUserIntegrations } from '@/types/UserIntegrations';
 import { IUserOptionStrategies } from '@/types/UserOptionStrategies';
 import { CalendarIcon, CoinsIcon, LinkIcon, SettingsIcon } from 'lucide-react';
+import Image from 'next/image';
 
-type StrategyWithDetails = IUserOptionStrategies & {
-  optionStrategyType?: any;
-  userIntegration?: any;
-  optionStrategyData?: any;
+export type StrategyWithDetails = IUserOptionStrategies & {
+  optionStrategyType?: IOptionStrategiesTypes;
+  userIntegration?: IUserIntegrations;
+  optionStrategyData?: object & {
+    selectedPair: object & {
+      shortOption: IInsurance;
+      longOption: IInsurance;
+    } & { cost: number };
+  };
 };
 
 interface StrategyCardProps {
   strategy: StrategyWithDetails;
   onClick?: () => void;
+  minimumFractionDigits?: number;
 }
 
-export function StrategyCard({ strategy, onClick }: StrategyCardProps) {
+export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: StrategyCardProps) {
+  const { bitcoin } = useBitcoinStore();
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('pt-BR', {
       style: 'currency',
       currency: 'USD',
-      minimumFractionDigits: 4,
+      minimumFractionDigits,
     }).format(value);
   };
 
@@ -76,7 +88,7 @@ export function StrategyCard({ strategy, onClick }: StrategyCardProps) {
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
             {strategy.optionStrategyType?.icon && (
-              <img
+              <Image
                 src={strategy.optionStrategyType.icon}
                 alt={strategy.optionStrategyType.name}
                 className="w-8 h-8 object-contain"
@@ -110,7 +122,7 @@ export function StrategyCard({ strategy, onClick }: StrategyCardProps) {
               <p className="text-xs text-muted-foreground">Custo Total</p>
               <p className="text-sm font-medium">
                 {strategy.optionStrategyData?.selectedPair?.cost
-                  ? formatCurrency(strategy.optionStrategyData.selectedPair.cost)
+                  ? formatCurrency(Math.abs(strategy.optionStrategyData.selectedPair.cost * (bitcoin?.btcUsd ?? 0)))
                   : '—'}
               </p>
             </div>

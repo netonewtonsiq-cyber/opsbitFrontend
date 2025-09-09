@@ -41,13 +41,7 @@ export default function StepOptions({ values, onChange, goNext, goPrev }: StepOp
         </Button>
         <Button
           onClick={goNext}
-          disabled={
-            !values?.selectedPair ||
-            !values?.selectedPair?.shortOption ||
-            !values?.selectedPair?.longOption ||
-            !values?.selectedIntegrationId ||
-            values?.selectedIntegrationId === 'ALL'
-          }
+          disabled={!values?.selectedPair || !values?.selectedIntegrationId || values?.selectedIntegrationId === 'ALL'}
         >
           Continuar <ChevronRightIcon />
         </Button>

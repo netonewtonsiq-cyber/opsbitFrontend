@@ -84,8 +84,6 @@ export const useUserStore = create<UserState>()(
             isLoading: false,
             error: null,
           });
-
-          console.log('User fetched successfully:', userProfile);
         } catch (error) {
           console.error('Fetch user error:', error);
           set({

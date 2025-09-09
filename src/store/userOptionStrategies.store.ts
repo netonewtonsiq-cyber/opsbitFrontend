@@ -24,7 +24,7 @@ interface UserOptionStrategiesActions {
     source?: string;
     userIntegrationId?: string;
     optionStrategyData: object;
-  }) => Promise<any[] | null>;
+  }) => Promise<object[] | null>;
 
   // Trava Horizontal specific methods
   createTravaHorizontal: ({

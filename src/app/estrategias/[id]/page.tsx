@@ -14,12 +14,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useOptionStrategiesTypesStore } from '@/store/optionStrategiesTypes.store';
 import { useUserOptionStrategiesStore } from '@/store/userOptionStrategies.store';
-import {
-  IUserOptionStrategies,
-  IUserOptionStrategiesTravaHorizontalData,
-  RollingFrequencyEnum,
-  RollingModeEnum,
-} from '@/types/UserOptionStrategies';
+import { IUserOptionStrategies, RollingFrequencyEnum, RollingModeEnum } from '@/types/UserOptionStrategies';
+import IUserOptionStrategiesTravaHorizontalData from '@/types/UserOptionStrategies/strategies/TravaHorizontal';
 import { toast } from 'sonner';
 
 export default function EstrategiaDetailsPage() {
@@ -274,7 +270,7 @@ export default function EstrategiaDetailsPage() {
                   <div className="grid gap-2">
                     <Label htmlFor="rollingMode">Modo de rolling</Label>
                     <Select
-                      value={rollingConfig.mode}
+                      value={rollingConfig?.mode}
                       onValueChange={(value) => setRollingConfig({ ...rollingConfig, mode: value as RollingModeEnum })}
                     >
                       <SelectTrigger>
@@ -290,7 +286,7 @@ export default function EstrategiaDetailsPage() {
                   <div className="grid gap-2">
                     <Label htmlFor="rollingFrequency">Frequência</Label>
                     <Select
-                      value={rollingConfig.frequency}
+                      value={rollingConfig?.frequency}
                       onValueChange={(value) =>
                         setRollingConfig({
                           ...rollingConfig,
@@ -318,7 +314,7 @@ export default function EstrategiaDetailsPage() {
                       step="0.01"
                       min="0"
                       placeholder="100"
-                      value={rollingConfig.valueUsd}
+                      value={rollingConfig?.valueUsd}
                       onChange={(e) =>
                         setRollingConfig({ ...rollingConfig, valueUsd: parseFloat(e.target.value) || 0 })
                       }
@@ -332,7 +328,7 @@ export default function EstrategiaDetailsPage() {
                       type="number"
                       min="0"
                       placeholder="7"
-                      value={rollingConfig.minDaysBeforeExpiration}
+                      value={rollingConfig?.minDaysBeforeExpiration}
                       onChange={(e) =>
                         setRollingConfig({
                           ...rollingConfig,
@@ -347,7 +343,7 @@ export default function EstrategiaDetailsPage() {
                   <div className="flex items-center space-x-2">
                     <Switch
                       id="sendMessage"
-                      checked={rollingConfig.sendMessage}
+                      checked={rollingConfig?.sendMessage}
                       onCheckedChange={(checked) => setRollingConfig({ ...rollingConfig, sendMessage: checked })}
                     />
                     <Label htmlFor="sendMessage">Enviar mensagem</Label>
@@ -356,7 +352,7 @@ export default function EstrategiaDetailsPage() {
                   <div className="flex items-center space-x-2">
                     <Switch
                       id="isPartial"
-                      checked={rollingConfig.isPartial}
+                      checked={rollingConfig?.isPartial}
                       onCheckedChange={(checked) => setRollingConfig({ ...rollingConfig, isPartial: checked })}
                     />
                     <Label htmlFor="isPartial">Rolling parcial</Label>
@@ -377,35 +373,35 @@ export default function EstrategiaDetailsPage() {
                 <div>
                   <Label className="text-sm font-medium">Modo</Label>
                   <p className="text-sm text-muted-foreground">
-                    {getModeDisplay(rollingConfig.mode || RollingModeEnum.AUTOMATIC)}
+                    {getModeDisplay(rollingConfig?.mode || RollingModeEnum.AUTOMATIC)}
                   </p>
                 </div>
                 <div>
                   <Label className="text-sm font-medium">Frequência</Label>
                   <p className="text-sm text-muted-foreground">
-                    {getFrequencyDisplay(rollingConfig.frequency || RollingFrequencyEnum.DAILY)}
+                    {getFrequencyDisplay(rollingConfig?.frequency || RollingFrequencyEnum.DAILY)}
                   </p>
                 </div>
                 <div>
                   <Label className="text-sm font-medium">Valor USD</Label>
-                  <p className="text-sm text-muted-foreground">${rollingConfig.valueUsd}</p>
+                  <p className="text-sm text-muted-foreground">${rollingConfig?.valueUsd}</p>
                 </div>
                 <div>
                   <Label className="text-sm font-medium">Dias Mínimos Antes do Vencimento</Label>
-                  <p className="text-sm text-muted-foreground">{rollingConfig.minDaysBeforeExpiration} dias</p>
+                  <p className="text-sm text-muted-foreground">{rollingConfig?.minDaysBeforeExpiration} dias</p>
                 </div>
                 <div>
                   <Label className="text-sm font-medium">Enviar Mensagem</Label>
-                  <p className="text-sm text-muted-foreground">{rollingConfig.sendMessage ? 'Sim' : 'Não'}</p>
+                  <p className="text-sm text-muted-foreground">{rollingConfig?.sendMessage ? 'Sim' : 'Não'}</p>
                 </div>
                 <div>
                   <Label className="text-sm font-medium">Rolling Parcial</Label>
-                  <p className="text-sm text-muted-foreground">{rollingConfig.isPartial ? 'Sim' : 'Não'}</p>
+                  <p className="text-sm text-muted-foreground">{rollingConfig?.isPartial ? 'Sim' : 'Não'}</p>
                 </div>
                 <div>
                   <Label className="text-sm font-medium">Controle Manual</Label>
                   <p className="text-sm text-muted-foreground">
-                    {rollingConfig.mode === RollingModeEnum.MANUAL ? 'Sim' : 'Não'}
+                    {rollingConfig?.mode === RollingModeEnum.MANUAL ? 'Sim' : 'Não'}
                   </p>
                 </div>
               </div>
