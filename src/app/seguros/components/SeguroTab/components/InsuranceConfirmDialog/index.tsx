@@ -22,6 +22,7 @@ interface InsuranceConfirmDialogProps {
   protectedUsd: number;
   protectionPercent: number;
   settlementPriceUsd: number;
+  userIntegrationId?: string;
 }
 
 export default function InsuranceConfirmDialog({
@@ -30,6 +31,7 @@ export default function InsuranceConfirmDialog({
   insurance,
   protectionPercent,
   settlementPriceUsd,
+  userIntegrationId,
 }: InsuranceConfirmDialogProps) {
   const { buy } = useUserInsurancesStore();
   const [isSubmitting, setIsSubmitting] = React.useState<boolean>(false);
@@ -101,12 +103,12 @@ export default function InsuranceConfirmDialog({
     if (!insurance) return;
     try {
       setIsSubmitting(true);
-      const payloadNoAdditional = { ...(insurance as IInsurance) } as Partial<IInsurance> & {
-        additionalData?: Record<string, unknown>;
-      };
-      // Remove UI-only helper data before sending to API
-      delete (payloadNoAdditional as { additionalData?: unknown }).additionalData;
-      const success = await buy({ ...(payloadNoAdditional as Partial<IInsurance>), protectionPercent });
+      const success = await buy({
+        selectedInsuranceId: insurance._id,
+        contractsToBuy: insurance.additionalData?.contractsToBuy as number | undefined,
+        protectionPercent,
+        userIntegrationId,
+      });
       if (success) {
         onOpenChange(false);
         setIsSuccessOpen(true);

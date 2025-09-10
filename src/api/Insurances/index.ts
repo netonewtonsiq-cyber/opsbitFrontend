@@ -22,8 +22,24 @@ interface InstrumentDatesQuery {
 const instrumentDates = async (query: InstrumentDatesQuery) =>
   API.get('/insurances/instrument-dates', { params: query });
 
-const getBestInsurances = async (query?: { protectionPercent?: number }) =>
-  API.get<{ data: IBestInsurancesGroup[] }>('/insurances/best-insurances', { params: query });
+const getBestInsurances = async (query?: {
+  protectionPercent?: number;
+  totalGuarantees?: number;
+  ordersCount?: number;
+  priceIntervalUsd?: number;
+  initialPriceUsd?: number;
+  orderPrice?: number;
+  mode?: 'alavancagem' | 'ordens';
+  orders?: Array<{
+    amountUsd: number;
+    priceUsd: number;
+  }>;
+  userIntegrationId?: string;
+}) =>
+  API.post<{ data: IBestInsurancesGroup[]; settlementPriceUsd?: number; total?: number }>(
+    '/insurances/best-insurances',
+    query,
+  );
 
 const InsurancesAPI = {
   get,

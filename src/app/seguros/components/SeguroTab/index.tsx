@@ -2,24 +2,24 @@
 
 import * as React from 'react';
 
-import { ArrowRight, ChevronDown, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 
+import IntegrationSelect from '@/app/estrategias/nova/components/StepOptions/components/IntegrationSelect';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FloatButton } from '@/components/ui/float-button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import Pagination from '@/components/ui/pagination';
-import { Slider } from '@/components/ui/slider';
 import { useBitcoinStore } from '@/store/bitcoin.store';
 import { useInsurancesStore } from '@/store/insurances.store';
 import { IBestInsurancesGroup, IInsurance } from '@/types/Insurances';
+import { IIntegrationTypes } from '@/types/IntegrationTypes';
+import ConfigurationsForm from './components/ConfigurationsForm';
 import InsuranceCard from './components/InsuranceCard';
 import InsuranceConfirmDialog from './components/InsuranceConfirmDialog';
 
 export default function SeguroTab() {
   const {
     insurances,
+    settlementPriceUsd,
     bestInsurances,
     count,
     isLoading: isLoadingInsurances,
@@ -30,10 +30,8 @@ export default function SeguroTab() {
   const { bitcoin, get: getBitcoin } = useBitcoinStore();
 
   const [page, setPage] = React.useState<number>(1);
-  const search = '';
   const [instrumentDate, setInstrumentDate] = React.useState<string>('');
   const [instrumentDates, setInstrumentDates] = React.useState<{ raw: string; date: string }[]>([]);
-  const [protectionPercent, setProtectionPercent] = React.useState<number>(100);
   const [selectedInsurance, setSelectedInsurance] = React.useState<
     (IInsurance & { additionalData?: Record<string, unknown> }) | null
   >(null);
@@ -42,44 +40,49 @@ export default function SeguroTab() {
   const [isRefreshingBest, setIsRefreshingBest] = React.useState<boolean>(false);
   const [showAllOptions, setShowAllOptions] = React.useState<boolean>(false);
 
-  // Form state for settlement calculation
-  const [totalInSats, setTotalInSats] = React.useState<number>(0);
-  const [ordersCount, setOrdersCount] = React.useState<number>(0);
-  const [priceIntervalUsd, setPriceIntervalUsd] = React.useState<number>(0);
-  const [initialPriceUsd, setInitialPriceUsd] = React.useState<number>(0);
-  const [leverageX, setLeverageX] = React.useState<number>(0);
+  const [selectedUserIntegrationId, setSelectedUserIntegrationId] = React.useState<string | null>(null);
 
-  function formatNumber(value?: number | null) {
-    if (value === undefined || value === null) return '-';
-    return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(value);
-  }
-
-  // Calculate settlement price based on form values
-  const settlementPriceUsd = initialPriceUsd;
+  const [configurations, setConfigurations] = React.useState<{
+    totalGuarantees: number;
+    ordersCount: number;
+    priceIntervalUsd: number;
+    orderPrice: number;
+    initialPriceUsd: number;
+    mode: 'alavancagem' | 'ordens';
+    protectionPercent: number;
+    orders: Array<{
+      amountUsd: number;
+      priceUsd: number;
+    }>;
+  }>({
+    totalGuarantees: 0,
+    ordersCount: 0,
+    priceIntervalUsd: 0,
+    orderPrice: 0,
+    initialPriceUsd: 0,
+    mode: 'alavancagem',
+    protectionPercent: 100,
+    orders: [],
+  });
 
   const protectedUsd = React.useMemo(() => {
     const settlement = settlementPriceUsd;
     if (!settlement || !Number.isFinite(settlement)) return 0;
-    if (!Number.isFinite(totalInSats)) return 0;
-    const usdOfBalance = (totalInSats / 100_000_000) * settlement; // convert sats -> BTC -> USD
-    return (usdOfBalance * protectionPercent) / 100;
-  }, [settlementPriceUsd, totalInSats, protectionPercent]);
+    if (!Number.isFinite(configurations.totalGuarantees)) return 0;
+    const usdOfBalance = (configurations.totalGuarantees / 100_000_000) * settlement;
+    return (usdOfBalance * configurations.protectionPercent) / 100;
+  }, [settlementPriceUsd, configurations.totalGuarantees, configurations.protectionPercent]);
 
   React.useEffect(() => {
-    get({ page, search, instrumentDate: instrumentDate || undefined });
+    get({ page, instrumentDate: instrumentDate || undefined });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, search, instrumentDate]);
+  }, [page, instrumentDate]);
 
   React.useEffect(() => {
     (async () => {
       const dates = await getInstrumentDates({});
       setInstrumentDates((dates as unknown as { raw: string; date: string }[]) || []);
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  React.useEffect(() => {
-    getBestInsurances?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -114,212 +117,56 @@ export default function SeguroTab() {
   async function handleRefreshBestInsurances() {
     try {
       setIsRefreshingBest(true);
-      await getBestInsurances?.({ protectionPercent: protectionPercent ?? 100 });
+      await getBestInsurances?.({
+        ...configurations,
+        userIntegrationId: selectedUserIntegrationId || undefined,
+      });
     } finally {
       setIsRefreshingBest(false);
     }
   }
 
-  // Confirmation dialog handled in `InsuranceConfirmDialog`
+  const handleIntegrationSelect = (payload: {
+    integrationId: string;
+    integrationType: IIntegrationTypes | undefined;
+  }) => {
+    const { integrationId } = payload;
+    setSelectedUserIntegrationId(integrationId);
+  };
+
+  // Helper functions for managing orders
+  const addOrder = () => {
+    const newOrders = [...configurations.orders, { amountUsd: 0, priceUsd: 0 }];
+    setConfigurations({ ...configurations, orders: newOrders });
+  };
+
+  const removeOrder = (index: number) => {
+    const newOrders = configurations.orders.filter((_, i) => i !== index);
+    setConfigurations({ ...configurations, orders: newOrders });
+  };
+
+  const updateOrder = (index: number, field: 'amountUsd' | 'priceUsd', value: number) => {
+    const newOrders = [...configurations.orders];
+    newOrders[index] = { ...newOrders[index], [field]: value };
+    setConfigurations({ ...configurations, orders: newOrders });
+  };
 
   return (
     <div className="space-y-6">
-      {/* Settlement Configuration Form */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg font-medium">Configuração de Liquidação</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="total-sats">
-                Valor total de garantias
-                <span className="text-xs text-muted-foreground">(sats)</span>
-              </Label>
-              <div className="relative">
-                <Input
-                  id="total-sats"
-                  type="number"
-                  min={0}
-                  step={1}
-                  inputMode="decimal"
-                  placeholder="Ex: 1000"
-                  value={totalInSats}
-                  onChange={(e) => setTotalInSats(Number(e.target.value))}
-                  className="bg-muted/20 pr-12"
-                />
-                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                  sats
-                </span>
-              </div>
-            </div>
-          </div>
+      <ConfigurationsForm
+        values={configurations}
+        onChange={setConfigurations}
+        handleRefreshBestInsurances={handleRefreshBestInsurances}
+        isRefreshingBest={isRefreshingBest}
+        addOrder={addOrder}
+        removeOrder={removeOrder}
+        updateOrder={updateOrder}
+      />
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="leverage">
-                Alavancagem
-                <span className="text-xs text-muted-foreground">(x)</span>
-              </Label>
-              <div className="relative">
-                <Input
-                  id="leverage"
-                  type="number"
-                  min={1}
-                  step={1}
-                  inputMode="decimal"
-                  placeholder="Ex: 10"
-                  value={leverageX}
-                  onChange={(e) => setLeverageX(Number(e.target.value))}
-                  className="bg-muted/20 pr-10"
-                />
-                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                  x
-                </span>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="price-interval">
-                Intervalo de preço
-                <span className="text-xs text-muted-foreground">($)</span>
-              </Label>
-              <div className="relative">
-                <Input
-                  id="price-interval"
-                  type="number"
-                  min={0}
-                  step={1}
-                  inputMode="decimal"
-                  placeholder="Ex: 100"
-                  value={priceIntervalUsd}
-                  onChange={(e) => setPriceIntervalUsd(Number(e.target.value))}
-                  className="bg-muted/20 pr-12"
-                />
-                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                  USD
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="orders-count">Quantidade de ordens</Label>
-              <Input
-                id="orders-count"
-                type="number"
-                min={1}
-                step={1}
-                inputMode="decimal"
-                placeholder="Ex: 5"
-                value={ordersCount}
-                onChange={(e) => setOrdersCount(Number(e.target.value))}
-                className="bg-muted/20"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="order-price">
-                Preço da ordem (Preço de liquidação)
-                <span className="text-xs text-muted-foreground">($)</span>
-              </Label>
-              <div className="relative">
-                <Input
-                  id="order-price"
-                  type="number"
-                  min={0}
-                  step={1}
-                  inputMode="decimal"
-                  placeholder="Ex: 85000"
-                  value={initialPriceUsd}
-                  onChange={(e) => setInitialPriceUsd(Number(e.target.value))}
-                  className="bg-muted/20 pr-12"
-                />
-                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                  USD
-                </span>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <hr className="mb-6 mt-8" />
-      <div className="mb-4">
-        <h2 className="text-md font-bold">Mercado</h2>
-        <p className="text-sm text-muted-foreground">
-          Gerencie seus seguros e proteções. Selecione o vencimento e o percentual de proteção.
-        </p>
-      </div>
-      <Card>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <div className="text-xs text-muted-foreground">Valor de liquidação (USD)</div>
-              <div className="text-lg font-semibold">{formatNumber(settlementPriceUsd)}</div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="total-sats">
-                Garantia disponível
-                <span className="text-xs text-muted-foreground">(sats)</span>
-              </Label>
-
-              <div className="flex items-center gap-2">
-                <div className="relative flex-1">
-                  <Input
-                    id="total-sats-market"
-                    type="number"
-                    min={0}
-                    step={1}
-                    inputMode="decimal"
-                    placeholder="Ex: 1000"
-                    value={totalInSats}
-                    onChange={(e) => setTotalInSats(Number(e.target.value))}
-                    className="bg-muted/20 pr-12"
-                  />
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                    sats
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-4 w-full flex justify-between items-center gap-4">
-            <div className="w-full">
-              <div className="text-xs text-muted-foreground">Percentual de proteção (%)</div>
-              <div className="mt-2">
-                <div className="flex items-center gap-3">
-                  <div className="flex-1">
-                    <Slider
-                      min={0}
-                      max={100}
-                      step={1}
-                      value={[protectionPercent]}
-                      onValueChange={(v) => setProtectionPercent(Number(v?.[0] ?? 0))}
-                      aria-label="Percentual de proteção"
-                    />
-                  </div>
-                  <span className="text-xs w-10 text-right">{protectionPercent}%</span>
-                </div>
-              </div>
-            </div>
-            <div className="mt-4">
-              <Button
-                size="sm"
-                onClick={handleRefreshBestInsurances}
-                disabled={isRefreshingBest}
-                aria-label="Atualizar melhores opções"
-                title="Atualizar melhores opções"
-              >
-                <Sparkles className={`w-4 h-4 mr-2 ${isRefreshingBest ? 'animate-spin' : ''}`} />
-                Analisar com IA
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <IntegrationSelect
+        selectedIntegrationId={selectedUserIntegrationId || 'ALL'}
+        onChange={handleIntegrationSelect}
+      />
 
       <div>
         {Array.isArray(bestInsurances) && bestInsurances.length > 0 && (
@@ -365,9 +212,9 @@ export default function SeguroTab() {
                   selectedInsurance={selectedInsurance}
                   btcUsd={bitcoin?.btcUsd}
                   isBestInsurance
-                  protectionPercent={protectionPercent}
+                  protectionPercent={configurations.protectionPercent}
                   settlementPriceUsd={settlementPriceUsd ?? 0}
-                  balance={totalInSats}
+                  balance={configurations.totalGuarantees}
                 />
               ))}
             </div>
@@ -376,7 +223,7 @@ export default function SeguroTab() {
       </div>
 
       <div>
-        {!showAllOptions ? (
+        {!showAllOptions && (bestInsurances?.length ?? 0) > 0 ? (
           <div className="flex justify-center">
             <Button
               variant="outline"
@@ -434,10 +281,10 @@ export default function SeguroTab() {
                       insurance={it}
                       setSelectedInsurance={setSelectedInsurance}
                       selectedInsurance={selectedInsurance}
-                      protectionPercent={protectionPercent}
+                      protectionPercent={configurations.protectionPercent}
                       settlementPriceUsd={settlementPriceUsd ?? 0}
                       btcUsd={bitcoin?.btcUsd}
-                      balance={totalInSats}
+                      balance={configurations.totalGuarantees}
                     />
                   ))}
                 </div>
@@ -469,8 +316,9 @@ export default function SeguroTab() {
             onOpenChange={setIsConfirmOpen}
             insurance={selectedInsurance as IInsurance & { additionalData?: Record<string, unknown> }}
             protectedUsd={protectedUsd}
-            protectionPercent={protectionPercent}
+            protectionPercent={configurations.protectionPercent}
             settlementPriceUsd={settlementPriceUsd ?? 0}
+            userIntegrationId={selectedUserIntegrationId || undefined}
           />
         </>
       )}

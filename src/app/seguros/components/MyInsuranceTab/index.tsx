@@ -140,8 +140,7 @@ export default function MyInsuranceTab() {
             const remainingDays = getRemainingDaysUntil(expiryDate);
             const targetStr = parts[2];
             const targetUsd = targetStr !== undefined ? Number(targetStr) : NaN;
-            const buyPriceUsd =
-              u.buyPrice != null && bitcoin?.btcUsd != null ? u.buyPrice * bitcoin.btcUsd * 0.9 : null;
+            const buyPriceUsd = u.buyPrice != null && bitcoin?.btcUsd != null ? u.buyPrice * bitcoin.btcUsd : null;
             const pricePerDay = buyPriceUsd != null && remainingDays != null ? buyPriceUsd / remainingDays : null;
             const sellPriceUsd = u.sellPrice != null && bitcoin?.btcUsd != null ? u.sellPrice * bitcoin.btcUsd : null;
             const isActive = true; //|| (u.status === UserInsurancesStatusEnum.ACTIVE && !u.sellDate);
