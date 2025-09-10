@@ -38,6 +38,7 @@ export interface StrategyPair {
   optionType?: 'PUT' | 'CALL' | string;
   weeksBetween?: number;
   cost?: number;
+  numberOfRolls?: number;
   riskReward?: {
     maxProfit?: number;
     maxLoss?: number;

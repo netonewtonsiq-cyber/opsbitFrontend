@@ -14,7 +14,7 @@ import { getInstrumentNamesFromPairs } from '@/lib/utils/instrumentHelpers';
 import { getOptionPrice, hasRealTimePrice } from '@/lib/utils/priceHelpers';
 import { useBitcoinStore } from '@/store/bitcoin.store';
 import { IInsurance } from '@/types/Insurances';
-import { ArrowRight, Calendar, Check, DollarSign, Edit2, X } from 'lucide-react';
+import { ArrowRight, Calendar, Check, DollarSign, Edit2, XIcon } from 'lucide-react';
 import React, { useState } from 'react';
 import { StrategyFormState, StrategyPair } from '../../types';
 
@@ -211,461 +211,506 @@ export default function StepSummary({ values }: StepSummaryProps) {
           <CardDescription>Revise todos os detalhes antes de criar a estratégia.</CardDescription>
         </CardHeader>
         <CardContent>
-        <div className="space-y-6">
-          {/* Estratégia */}
-          <div>
-            <h4 className="font-bold mb-3">Estratégia</h4>
-            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <dt className="text-muted-foreground text-xs">Tipo</dt>
-                <dd className="font-medium">{strategyLabel}</dd>
-              </div>
-            </dl>
-          </div>
-          {/* Parâmetros principais - Only show for TRAVA_HORIZONTAL */}
-          {values.selectedType?.name === 'TRAVA_HORIZONTAL' && (
+          <div className="space-y-6">
+            {/* Estratégia */}
             <div>
-              <h4 className="font-bold mb-3">Parâmetros principais</h4>
+              <h4 className="font-bold mb-3">Estratégia</h4>
               <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <dt className="text-muted-foreground text-xs">Vencimento máximo</dt>
-                  <dd className="font-medium">{formatMonths(values.maxExpiration)}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground text-xs">Quantidade de contratos</dt>
-                  <dd className="font-medium">{values.contractQuantity || '—'}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground text-xs">Risco estrutural máximo</dt>
-                  <dd className="font-medium">
-                    {values.maxStructuralRiskUsd ? `$${values.maxStructuralRiskUsd}` : '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground text-xs">Tipo de opção</dt>
-                  <dd className="font-medium">{values.optionType || '—'}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground text-xs">Strike máximo da put vendida</dt>
-                  <dd className="font-medium">{values.maxStrikeSoldPut || '—'}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground text-xs">Semanas mínimas entre vencimentos</dt>
-                  <dd className="font-medium">{values.minWeeksBetweenExpirations || '—'}</dd>
+                  <dt className="text-muted-foreground text-xs">Tipo</dt>
+                  <dd className="font-medium">{strategyLabel}</dd>
                 </div>
               </dl>
             </div>
-          )}
-          {/* Configuração de Rolling */}
-          <div>
-            <h4 className="font-bold mb-3">Configuração de Rolling</h4>
-            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {/* Parâmetros principais - Only show for TRAVA_HORIZONTAL */}
+            {values.selectedType?.name === 'TRAVA_HORIZONTAL' && (
               <div>
-                <dt className="text-muted-foreground text-xs">Modo</dt>
-                <dd className="font-medium">{formatRollingMode(values.rolling.mode)}</dd>
-              </div>
-              {values.rolling.mode !== 'MANUAL' && (
-                <>
+                <h4 className="font-bold mb-3">Parâmetros principais</h4>
+                <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <dt className="text-muted-foreground text-xs">Frequência</dt>
-                    <dd className="font-medium">{formatRollingFrequency(values.rolling.frequency)}</dd>
+                    <dt className="text-muted-foreground text-xs">Vencimento máximo</dt>
+                    <dd className="font-medium">{formatMonths(values.maxExpiration)}</dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground text-xs">Valor USD</dt>
-                    <dd className="font-medium">{values.rolling.valueUsd ? `$${values.rolling.valueUsd}` : '—'}</dd>
+                    <dt className="text-muted-foreground text-xs">Quantidade de contratos</dt>
+                    <dd className="font-medium">{values.contractQuantity || '—'}</dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground text-xs">Dias mínimos antes do vencimento</dt>
-                    <dd className="font-medium">{values.rolling.minDaysBeforeExpiration || '—'}</dd>
+                    <dt className="text-muted-foreground text-xs">Risco estrutural máximo</dt>
+                    <dd className="font-medium">
+                      {values.maxStructuralRiskUsd ? `$${values.maxStructuralRiskUsd}` : '—'}
+                    </dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground text-xs">Rolling parcial</dt>
-                    <dd className="font-medium">{values.rolling.isPartial ? 'Sim' : 'Não'}</dd>
+                    <dt className="text-muted-foreground text-xs">Tipo de opção</dt>
+                    <dd className="font-medium">{values.optionType || '—'}</dd>
                   </div>
-                  {values.rolling.isPartial && values.rolling.partialPercentage && (
-                    <div>
-                      <dt className="text-muted-foreground text-xs">Percentual parcial</dt>
-                      <dd className="font-medium">{values.rolling.partialPercentage}%</dd>
-                    </div>
-                  )}
-                </>
-              )}
-              <div>
-                <dt className="text-muted-foreground text-xs">Enviar mensagem</dt>
-                <dd className="font-medium">{values.rolling.sendMessage ? 'Sim' : 'Não'}</dd>
-              </div>
-            </dl>
-          </div>
-          {/* Par de Opções Selecionado */}
-          <div>
-            <h4 className="font-bold mb-3">Par de Opções Selecionado</h4>
-
-            {!hasPairSelected ? (
-              <div className="text-center py-6 text-muted-foreground">
-                <p>Nenhum par de opções selecionado</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {/* Strategy Cost */}
-                <Card className="bg-muted/30">
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <DollarSign className="h-5 w-5 text-muted-foreground" />
-                        <span className="font-medium">Custo de Montagem</span>
-                        {isCustomPricing && (
-                          <Badge variant="outline" className="text-xs">
-                            Personalizado
-                          </Badge>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant="secondary" className="text-xs uppercase tracking-wide">
-                          {selectedPair.optionType || '—'}
-                        </Badge>
-                        {isEditingPrice ? (
-                          <div className="flex flex-col items-end gap-2">
-                            <div className="flex items-center gap-2">
-                              <Input
-                                type="number"
-                                value={customCostBtc}
-                                onChange={(e) => setCustomCostBtc(e.target.value)}
-                                placeholder="0.000000"
-                                step="0.000001"
-                                min="0"
-                                className="w-32 h-8 text-sm"
-                              />
-                              <span className="text-xs text-muted-foreground">BTC</span>
-                              <Button size="sm" onClick={handleConfirmCustomPrice} className="h-8 w-8 p-0">
-                                <Check className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={handleCancelCustomPrice}
-                                className="h-8 w-8 p-0"
-                              >
-                                <X className="h-4 w-4" />
-                              </Button>
-                            </div>
-                            {customCostBtc && (
-                              <span className="text-xs text-muted-foreground">
-                                ≈{' '}
-                                {FormatPriceToUsdCurrencyString(
-                                  (parseFloat(customCostBtc) || 0) * (bitcoin?.btcUsd ?? 0),
-                                )}
-                              </span>
-                            )}
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-2">
-                            <div className="flex flex-col items-end gap-1">
-                              <AnimatedCost
-                                cost={getCurrentCost() * (bitcoin?.btcUsd ?? 0)}
-                                isPositive={selectedPair.cost != null && selectedPair.cost > 0}
-                              />
-                              <span className="text-xs text-muted-foreground">{getCurrentCost().toFixed(6)} BTC</span>
-                              {isCustomPricing && (
-                                <span className="text-xs text-muted-foreground italic">
-                                  Original: {FormatPriceToUsdCurrencyString(originalCost * (bitcoin?.btcUsd ?? 0))} (
-                                  {originalCost.toFixed(6)} BTC)
-                                </span>
-                              )}
-                            </div>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={handleEditPrice}
-                              className="h-8 w-8 p-0 hidden"
-                            >
-                              <Edit2 className="h-4 w-4" />
-                            </Button>
-                            {isCustomPricing && (
-                              <Button size="sm" variant="ghost" onClick={handleResetPrice} className="h-8 px-2 text-xs">
-                                Reset
-                              </Button>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
-                      <Calendar className="h-4 w-4" />
-                      <span>
-                        Prazo:{' '}
-                        {FormatDateToLocaleString(OptionsHelpers.getExpiryMs(selectedPair.shortOption as IInsurance))}
-                      </span>
-                      <ArrowRight className="h-4 w-4" />
-                      <span>
-                        {FormatDateToLocaleString(OptionsHelpers.getExpiryMs(selectedPair.longOption as IInsurance))}
-                      </span>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Options Details */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Short Option */}
-                  <Card className="bg-muted/30">
-                    <CardHeader className="pb-3">
-                      <CardTitle className="text-sm">
-                        Short Option (
-                        {(selectedPair.shortOption.parsed?.optionType || '').toString().toUpperCase() || '—'})
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="pt-0">
-                      <dl className="space-y-2 text-sm">
-                        <div>
-                          <dt className="text-muted-foreground">Instrumento</dt>
-                          <dd className="font-medium">
-                            {OptionsHelpers.getInstrumentName(selectedPair.shortOption as IInsurance)}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground">Strike</dt>
-                          <dd className="font-medium">
-                            $
-                            {FormatNumberToLocaleString(
-                              OptionsHelpers.getStrike(selectedPair.shortOption as IInsurance),
-                            )}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground">Vencimento</dt>
-                          <dd className="font-medium">
-                            {FormatDateToLocaleString(
-                              OptionsHelpers.getExpiryMs(selectedPair.shortOption as IInsurance),
-                            )}
-                          </dd>
-                        </div>
-                        <div className="hidden">
-                          <dt className="text-muted-foreground">Tipo de Ordem</dt>
-                          <dd className="font-medium space-y-1">
-                            <Select
-                              value={shortOrderType}
-                              onValueChange={handleShortOrderTypeChange}
-                              disabled={isCustomPricing}
-                            >
-                              <SelectTrigger className={`w-full ${isCustomPricing ? 'opacity-60' : ''}`}>
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="market">Mercado</SelectItem>
-                                <SelectItem value="limit">Limite</SelectItem>
-                              </SelectContent>
-                            </Select>
-                            {isCustomPricing && (
-                              <span className="text-xs text-muted-foreground">Bloqueado por preço personalizado</span>
-                            )}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground flex items-center gap-1">Preço Mark</dt>
-                          <dd className="font-medium">
-                            <div className="flex items-center gap-2">
-                              <AnimatedPrice option={selectedPair.shortOption} priceType="market" />
-                              <span className="text-xs text-muted-foreground">
-                                {(selectedPair.shortOption.parsed?.mark_price ?? 0).toFixed(6)} BTC
-                              </span>
-                            </div>
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground flex items-center gap-1">Preço Ask</dt>
-                          <dd className="font-medium">
-                            <div className="flex items-center gap-2">
-                              <AnimatedPrice option={selectedPair.shortOption} priceType="ask" />
-                              <span className="text-xs text-muted-foreground">
-                                {(selectedPair.shortOption.parsed?.ask_price ?? 0).toFixed(6)} BTC
-                              </span>
-                            </div>
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground flex items-center gap-1">Preço Bid</dt>
-                          <dd className="font-medium">
-                            <div className="flex items-center gap-2">
-                              <AnimatedPrice option={selectedPair.shortOption} priceType="bid" />
-                              <span className="text-xs text-muted-foreground">
-                                {(selectedPair.shortOption.parsed?.bid_price ?? 0).toFixed(6)} BTC
-                              </span>
-                            </div>
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground">Fonte</dt>
-                          <dd className="font-medium">
-                            {(selectedPair.shortOption.source || '').toString().toUpperCase()}
-                          </dd>
-                        </div>
-                      </dl>
-                    </CardContent>
-                  </Card>
-
-                  {/* Long Option */}
-                  <Card className="bg-muted/30">
-                    <CardHeader className="pb-3">
-                      <CardTitle className="text-sm">
-                        Long Option (
-                        {(selectedPair.longOption.parsed?.optionType || '').toString().toUpperCase() || '—'})
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="pt-0">
-                      <dl className="space-y-2 text-sm">
-                        <div>
-                          <dt className="text-muted-foreground">Instrumento</dt>
-                          <dd className="font-medium">
-                            {OptionsHelpers.getInstrumentName(selectedPair.longOption as IInsurance)}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground">Strike</dt>
-                          <dd className="font-medium">
-                            $
-                            {FormatNumberToLocaleString(
-                              OptionsHelpers.getStrike(selectedPair.longOption as IInsurance),
-                            )}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground">Vencimento</dt>
-                          <dd className="font-medium">
-                            {FormatDateToLocaleString(
-                              OptionsHelpers.getExpiryMs(selectedPair.longOption as IInsurance),
-                            )}
-                          </dd>
-                        </div>
-                        <div className="hidden">
-                          <dt className="text-muted-foreground">Tipo de Ordem</dt>
-                          <dd className="font-medium space-y-1">
-                            <Select
-                              value={longOrderType}
-                              onValueChange={handleLongOrderTypeChange}
-                              disabled={isCustomPricing}
-                            >
-                              <SelectTrigger className={`w-full ${isCustomPricing ? 'opacity-60' : ''}`}>
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="market">Mercado</SelectItem>
-                                <SelectItem value="limit">Limite</SelectItem>
-                              </SelectContent>
-                            </Select>
-                            {isCustomPricing && (
-                              <span className="text-xs text-muted-foreground">Bloqueado por preço personalizado</span>
-                            )}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground flex items-center gap-1">Preço Mark</dt>
-                          <dd className="font-medium">
-                            <div className="flex items-center gap-2">
-                              <AnimatedPrice option={selectedPair.longOption} priceType="market" />
-                              <span className="text-xs text-muted-foreground">
-                                {(selectedPair.longOption.parsed?.mark_price ?? 0).toFixed(6)} BTC
-                              </span>
-                            </div>
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground flex items-center gap-1">Preço Ask</dt>
-                          <dd className="font-medium">
-                            <div className="flex items-center gap-2">
-                              <AnimatedPrice option={selectedPair.longOption} priceType="ask" />
-                              <span className="text-xs text-muted-foreground">
-                                {(selectedPair.longOption.parsed?.ask_price ?? 0).toFixed(6)} BTC
-                              </span>
-                            </div>
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground flex items-center gap-1">
-                            Preço Bid
-                            {isRealTimePrice(selectedPair.longOption) && (
-                              <div
-                                className="w-2 h-2 bg-green-500 rounded-full animate-pulse"
-                                title="Preço em tempo real"
-                              />
-                            )}
-                          </dt>
-                          <dd className="font-medium">
-                            <div className="flex items-center gap-2">
-                              <AnimatedPrice option={selectedPair.longOption} priceType="bid" />
-                              <span className="text-xs text-muted-foreground">
-                                {(selectedPair.longOption.parsed?.bid_price ?? 0).toFixed(6)} BTC
-                              </span>
-                            </div>
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground">Fonte</dt>
-                          <dd className="font-medium">
-                            {(selectedPair.longOption.source || '').toString().toUpperCase()}
-                          </dd>
-                        </div>
-                      </dl>
-                    </CardContent>
-                  </Card>
-                </div>
-
-                {/* Risk/Reward Information (if available) */}
-                {selectedPair.riskReward && (
-                  <Card className="bg-muted/30">
-                    <CardHeader className="pb-3">
-                      <CardTitle className="text-sm">Análise de Risco/Retorno</CardTitle>
-                    </CardHeader>
-                    <CardContent className="pt-0">
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-                        {selectedPair.riskReward.maxProfit !== undefined && (
-                          <div>
-                            <dt className="text-muted-foreground">Lucro Máximo</dt>
-                            <dd className="font-medium text-green-600">
-                              <PriceDisplay
-                                price={selectedPair.riskReward.maxProfit * (bitcoin?.btcUsd ?? 0)}
-                                formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
-                                showRealTimeIndicator={false}
-                                animationDuration={1500}
-                                className="px-0 py-0"
-                              />
-                            </dd>
-                          </div>
-                        )}
-                        {selectedPair.riskReward.maxLoss !== undefined && (
-                          <div>
-                            <dt className="text-muted-foreground">Perda Máxima</dt>
-                            <dd className="font-medium text-red-600">
-                              <PriceDisplay
-                                price={Math.abs(selectedPair.riskReward.maxLoss) * (bitcoin?.btcUsd ?? 0)}
-                                formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
-                                showRealTimeIndicator={false}
-                                animationDuration={1500}
-                                className="px-0 py-0"
-                              />
-                            </dd>
-                          </div>
-                        )}
-                        {selectedPair.riskReward.netDebit !== undefined && (
-                          <div>
-                            <dt className="text-muted-foreground">Débito Líquido</dt>
-                            <dd className="font-medium">
-                              <PriceDisplay
-                                price={selectedPair.riskReward.netDebit * (bitcoin?.btcUsd ?? 0)}
-                                formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
-                                showRealTimeIndicator={false}
-                                animationDuration={1500}
-                                className="px-0 py-0"
-                              />
-                            </dd>
-                          </div>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
+                  <div>
+                    <dt className="text-muted-foreground text-xs">Strike máximo da put vendida</dt>
+                    <dd className="font-medium">{values.maxStrikeSoldPut || '—'}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground text-xs">Semanas mínimas entre vencimentos</dt>
+                    <dd className="font-medium">{values.minWeeksBetweenExpirations || '—'}</dd>
+                  </div>
+                </dl>
               </div>
             )}
+            {/* Configuração de Rolling */}
+            <div>
+              <h4 className="font-bold mb-3">Configuração de Rolling</h4>
+              <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <dt className="text-muted-foreground text-xs">Modo</dt>
+                  <dd className="font-medium">{formatRollingMode(values.rolling.mode)}</dd>
+                </div>
+                {values.rolling.mode !== 'MANUAL' && (
+                  <>
+                    <div>
+                      <dt className="text-muted-foreground text-xs">Frequência</dt>
+                      <dd className="font-medium">{formatRollingFrequency(values.rolling.frequency)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground text-xs">Valor USD</dt>
+                      <dd className="font-medium">{values.rolling.valueUsd ? `$${values.rolling.valueUsd}` : '—'}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground text-xs">Dias mínimos antes do vencimento</dt>
+                      <dd className="font-medium">{values.rolling.minDaysBeforeExpiration || '—'}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground text-xs">Rolling parcial</dt>
+                      <dd className="font-medium">{values.rolling.isPartial ? 'Sim' : 'Não'}</dd>
+                    </div>
+                    {values.rolling.isPartial && values.rolling.partialPercentage && (
+                      <div>
+                        <dt className="text-muted-foreground text-xs">Percentual parcial</dt>
+                        <dd className="font-medium">{values.rolling.partialPercentage}%</dd>
+                      </div>
+                    )}
+                  </>
+                )}
+                <div>
+                  <dt className="text-muted-foreground text-xs">Enviar mensagem</dt>
+                  <dd className="font-medium">{values.rolling.sendMessage ? 'Sim' : 'Não'}</dd>
+                </div>
+              </dl>
+            </div>
+            {/* Par de Opções Selecionado */}
+            <div>
+              <h4 className="font-bold mb-3">Par de Opções Selecionado</h4>
+
+              {!hasPairSelected ? (
+                <div className="text-center py-6 text-muted-foreground">
+                  <p>Nenhum par de opções selecionado</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {/* Strategy Cost */}
+                  <Card className="bg-muted/30">
+                    <CardContent>
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <DollarSign className="h-5 w-5 text-muted-foreground" />
+                            <span className="font-medium">Custo de Montagem</span>
+                            {isCustomPricing && (
+                              <Badge variant="outline" className="text-xs">
+                                Personalizado
+                              </Badge>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
+                            <Calendar className="h-4 w-4" />
+                            <span>
+                              Prazo:{' '}
+                              {FormatDateToLocaleString(
+                                OptionsHelpers.getExpiryMs(selectedPair.shortOption as IInsurance),
+                              )}
+                            </span>
+                            <ArrowRight className="h-4 w-4" />
+                            <span>
+                              {FormatDateToLocaleString(
+                                OptionsHelpers.getExpiryMs(selectedPair.longOption as IInsurance),
+                              )}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <div className="flex flex-col items-end gap-6">
+                            <div className="flex flex-row items-center gap-3">
+                              <span className="text-xs text-muted-foreground">Custo por contrato:</span>
+                              <div className="flex flex-col items-end gap-1">
+                                <AnimatedCost
+                                  cost={getCurrentCost() * (bitcoin?.btcUsd ?? 0)}
+                                  isPositive={selectedPair.cost != null && selectedPair.cost > 0}
+                                />
+                                <span className="text-xs text-muted-foreground">{getCurrentCost().toFixed(6)} BTC</span>
+                                {isCustomPricing && (
+                                  <span className="text-xs text-muted-foreground italic">
+                                    Original: {FormatPriceToUsdCurrencyString(originalCost * (bitcoin?.btcUsd ?? 0))} (
+                                    {originalCost.toFixed(6)} BTC)
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex flex-row items-center gap-3">
+                              <span className="text-xs text-muted-foreground">
+                                Custo por <b>{values.contractQuantity}</b> contrato(s):
+                              </span>
+                              {isEditingPrice ? (
+                                <div className="flex flex-col items-end gap-2">
+                                  <div className="flex items-center gap-2">
+                                    <Input
+                                      type="number"
+                                      value={customCostBtc}
+                                      onChange={(e) => setCustomCostBtc(e.target.value)}
+                                      placeholder="0.000000"
+                                      step="0.000001"
+                                      min="0"
+                                      className="w-32 h-8 text-sm"
+                                    />
+                                    <span className="text-xs text-muted-foreground">BTC</span>
+                                    <Button size="sm" onClick={handleConfirmCustomPrice} className="h-8 w-8 p-0">
+                                      <Check className="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={handleCancelCustomPrice}
+                                      className="h-8 w-8 p-0"
+                                    >
+                                      <XIcon className="h-4 w-4" />
+                                    </Button>
+                                  </div>
+                                  {customCostBtc && (
+                                    <span className="text-xs text-muted-foreground">
+                                      ≈{' '}
+                                      {FormatPriceToUsdCurrencyString(
+                                        (parseFloat(customCostBtc) || 0) *
+                                          (bitcoin?.btcUsd ?? 0) *
+                                          (Number(values?.contractQuantity) || 0),
+                                      )}
+                                    </span>
+                                  )}
+                                </div>
+                              ) : (
+                                <div className="flex items-center gap-2">
+                                  <div className="flex flex-col items-end gap-1">
+                                    <AnimatedCost
+                                      cost={
+                                        getCurrentCost() *
+                                        (bitcoin?.btcUsd ?? 0) *
+                                        (Number(values?.contractQuantity) || 0)
+                                      }
+                                      isPositive={selectedPair.cost != null && selectedPair.cost > 0}
+                                    />
+                                    <span className="text-xs text-muted-foreground">
+                                      {getCurrentCost().toFixed(6)} BTC
+                                    </span>
+                                    {isCustomPricing && (
+                                      <span className="text-xs text-muted-foreground italic">
+                                        Original:{' '}
+                                        {FormatPriceToUsdCurrencyString(
+                                          originalCost *
+                                            (bitcoin?.btcUsd ?? 0) *
+                                            (Number(values?.contractQuantity) || 0),
+                                        )}{' '}
+                                        ({originalCost.toFixed(6)} BTC)
+                                      </span>
+                                    )}
+                                  </div>
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={handleEditPrice}
+                                    className="h-8 w-8 p-0 hidden"
+                                  >
+                                    <Edit2 className="h-4 w-4" />
+                                  </Button>
+                                  {isCustomPricing && (
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      onClick={handleResetPrice}
+                                      className="h-8 px-2 text-xs"
+                                    >
+                                      Reset
+                                    </Button>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Options Details */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Short Option */}
+                    <Card className="bg-muted/30">
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-sm">
+                          Short Option (
+                          {(selectedPair.shortOption.parsed?.optionType || '').toString().toUpperCase() || '—'})
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent className="pt-0">
+                        <dl className="space-y-2 text-sm">
+                          <div>
+                            <dt className="text-muted-foreground">Instrumento</dt>
+                            <dd className="font-medium">
+                              {OptionsHelpers.getInstrumentName(selectedPair.shortOption as IInsurance)}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted-foreground">Strike</dt>
+                            <dd className="font-medium">
+                              $
+                              {FormatNumberToLocaleString(
+                                OptionsHelpers.getStrike(selectedPair.shortOption as IInsurance),
+                              )}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted-foreground">Vencimento</dt>
+                            <dd className="font-medium">
+                              {FormatDateToLocaleString(
+                                OptionsHelpers.getExpiryMs(selectedPair.shortOption as IInsurance),
+                              )}
+                            </dd>
+                          </div>
+                          <div className="hidden">
+                            <dt className="text-muted-foreground">Tipo de Ordem</dt>
+                            <dd className="font-medium space-y-1">
+                              <Select
+                                value={shortOrderType}
+                                onValueChange={handleShortOrderTypeChange}
+                                disabled={isCustomPricing}
+                              >
+                                <SelectTrigger className={`w-full ${isCustomPricing ? 'opacity-60' : ''}`}>
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="market">Mercado</SelectItem>
+                                  <SelectItem value="limit">Limite</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              {isCustomPricing && (
+                                <span className="text-xs text-muted-foreground">Bloqueado por preço personalizado</span>
+                              )}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted-foreground flex items-center gap-1">Preço Mark</dt>
+                            <dd className="font-medium">
+                              <div className="flex items-center gap-2">
+                                <AnimatedPrice option={selectedPair.shortOption} priceType="market" />
+                                <span className="text-xs text-muted-foreground">
+                                  {(selectedPair.shortOption.parsed?.mark_price ?? 0).toFixed(6)} BTC
+                                </span>
+                              </div>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted-foreground flex items-center gap-1">Preço Ask</dt>
+                            <dd className="font-medium">
+                              <div className="flex items-center gap-2">
+                                <AnimatedPrice option={selectedPair.shortOption} priceType="ask" />
+                                <span className="text-xs text-muted-foreground">
+                                  {(selectedPair.shortOption.parsed?.ask_price ?? 0).toFixed(6)} BTC
+                                </span>
+                              </div>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted-foreground flex items-center gap-1">Preço Bid</dt>
+                            <dd className="font-medium">
+                              <div className="flex items-center gap-2">
+                                <AnimatedPrice option={selectedPair.shortOption} priceType="bid" />
+                                <span className="text-xs text-muted-foreground">
+                                  {(selectedPair.shortOption.parsed?.bid_price ?? 0).toFixed(6)} BTC
+                                </span>
+                              </div>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted-foreground">Fonte</dt>
+                            <dd className="font-medium">
+                              {(selectedPair.shortOption.source || '').toString().toUpperCase()}
+                            </dd>
+                          </div>
+                        </dl>
+                      </CardContent>
+                    </Card>
+
+                    {/* Long Option */}
+                    <Card className="bg-muted/30">
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-sm">
+                          Long Option (
+                          {(selectedPair.longOption.parsed?.optionType || '').toString().toUpperCase() || '—'})
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent className="pt-0">
+                        <dl className="space-y-2 text-sm">
+                          <div>
+                            <dt className="text-muted-foreground">Instrumento</dt>
+                            <dd className="font-medium">
+                              {OptionsHelpers.getInstrumentName(selectedPair.longOption as IInsurance)}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted-foreground">Strike</dt>
+                            <dd className="font-medium">
+                              $
+                              {FormatNumberToLocaleString(
+                                OptionsHelpers.getStrike(selectedPair.longOption as IInsurance),
+                              )}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted-foreground">Vencimento</dt>
+                            <dd className="font-medium">
+                              {FormatDateToLocaleString(
+                                OptionsHelpers.getExpiryMs(selectedPair.longOption as IInsurance),
+                              )}
+                            </dd>
+                          </div>
+                          <div className="hidden">
+                            <dt className="text-muted-foreground">Tipo de Ordem</dt>
+                            <dd className="font-medium space-y-1">
+                              <Select
+                                value={longOrderType}
+                                onValueChange={handleLongOrderTypeChange}
+                                disabled={isCustomPricing}
+                              >
+                                <SelectTrigger className={`w-full ${isCustomPricing ? 'opacity-60' : ''}`}>
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="market">Mercado</SelectItem>
+                                  <SelectItem value="limit">Limite</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              {isCustomPricing && (
+                                <span className="text-xs text-muted-foreground">Bloqueado por preço personalizado</span>
+                              )}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted-foreground flex items-center gap-1">Preço Mark</dt>
+                            <dd className="font-medium">
+                              <div className="flex items-center gap-2">
+                                <AnimatedPrice option={selectedPair.longOption} priceType="market" />
+                                <span className="text-xs text-muted-foreground">
+                                  {(selectedPair.longOption.parsed?.mark_price ?? 0).toFixed(6)} BTC
+                                </span>
+                              </div>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted-foreground flex items-center gap-1">Preço Ask</dt>
+                            <dd className="font-medium">
+                              <div className="flex items-center gap-2">
+                                <AnimatedPrice option={selectedPair.longOption} priceType="ask" />
+                                <span className="text-xs text-muted-foreground">
+                                  {(selectedPair.longOption.parsed?.ask_price ?? 0).toFixed(6)} BTC
+                                </span>
+                              </div>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted-foreground flex items-center gap-1">
+                              Preço Bid
+                              {isRealTimePrice(selectedPair.longOption) && (
+                                <div
+                                  className="w-2 h-2 bg-green-500 rounded-full animate-pulse"
+                                  title="Preço em tempo real"
+                                />
+                              )}
+                            </dt>
+                            <dd className="font-medium">
+                              <div className="flex items-center gap-2">
+                                <AnimatedPrice option={selectedPair.longOption} priceType="bid" />
+                                <span className="text-xs text-muted-foreground">
+                                  {(selectedPair.longOption.parsed?.bid_price ?? 0).toFixed(6)} BTC
+                                </span>
+                              </div>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted-foreground">Fonte</dt>
+                            <dd className="font-medium">
+                              {(selectedPair.longOption.source || '').toString().toUpperCase()}
+                            </dd>
+                          </div>
+                        </dl>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Risk/Reward Information (if available) */}
+                  {selectedPair.riskReward && (
+                    <Card className="bg-muted/30">
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-sm">Análise de Risco/Retorno</CardTitle>
+                      </CardHeader>
+                      <CardContent className="pt-0">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                          {selectedPair.riskReward.maxProfit !== undefined && (
+                            <div>
+                              <dt className="text-muted-foreground">Lucro Máximo</dt>
+                              <dd className="font-medium text-green-600">
+                                <PriceDisplay
+                                  price={selectedPair.riskReward.maxProfit * (bitcoin?.btcUsd ?? 0)}
+                                  formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
+                                  showRealTimeIndicator={false}
+                                  animationDuration={1500}
+                                  className="px-0 py-0"
+                                />
+                              </dd>
+                            </div>
+                          )}
+                          {selectedPair.riskReward.maxLoss !== undefined && (
+                            <div>
+                              <dt className="text-muted-foreground">Perda Máxima</dt>
+                              <dd className="font-medium text-red-600">
+                                <PriceDisplay
+                                  price={Math.abs(selectedPair.riskReward.maxLoss) * (bitcoin?.btcUsd ?? 0)}
+                                  formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
+                                  showRealTimeIndicator={false}
+                                  animationDuration={1500}
+                                  className="px-0 py-0"
+                                />
+                              </dd>
+                            </div>
+                          )}
+                          {selectedPair.riskReward.netDebit !== undefined && (
+                            <div>
+                              <dt className="text-muted-foreground">Débito Líquido</dt>
+                              <dd className="font-medium">
+                                <PriceDisplay
+                                  price={selectedPair.riskReward.netDebit * (bitcoin?.btcUsd ?? 0)}
+                                  formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
+                                  showRealTimeIndicator={false}
+                                  animationDuration={1500}
+                                  className="px-0 py-0"
+                                />
+                              </dd>
+                            </div>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
         </CardContent>
       </Card>
     </div>

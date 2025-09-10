@@ -274,11 +274,21 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                           </span>
                           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground justify-center">
                             <AnimatedCost
-                              cost={(pair.cost ?? 0) * (bitcoin?.btcUsd ?? 0)}
+                              cost={(pair.cost ?? 0) * (bitcoin?.btcUsd ?? 0) * (Number(values?.contractQuantity) || 0)}
                               isPositive={pair.cost != null && pair.cost > 0}
                             />
                           </span>
                         </div>
+                        {pair.numberOfRolls !== undefined && (
+                          <div className="flex flex-wrap flex-row gap-1 w-full justify-between">
+                            <div className="flex items-center gap-1">
+                              <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                                N.º de Rolagens:
+                              </span>
+                              <span className="text-xs font-medium">{pair.numberOfRolls}</span>
+                            </div>
+                          </div>
+                        )}
                         {/* <Badge variant="secondary" className="text-[10px] uppercase tracking-wide">
                           {pair.optionType || '—'}
                         </Badge> */}
@@ -578,6 +588,20 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                         OptionsHelpers.getExpiryMs(selectedOptionPair.longOption as IInsurance),
                       )}
                     </span>
+                  </div>
+                  <div className="inline-flex items-center gap-3">
+                    {selectedOptionPair.numberOfRolls !== undefined && (
+                      <div className="inline-flex items-center gap-1">
+                        <span className="text-xs text-muted-foreground">N.º de Rolagens:</span>
+                        <span className="text-sm font-medium">{selectedOptionPair.numberOfRolls}</span>
+                      </div>
+                    )}
+                    <div className="inline-flex items-center gap-1">
+                      <span className="text-xs text-muted-foreground">Tipo:</span>
+                      <span className="text-sm font-medium">
+                        {(selectedOptionPair.optionType || '').toString().toUpperCase()}
+                      </span>
+                    </div>
                   </div>
                   <div className="ml-auto flex flex-col gap-1">
                     <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">

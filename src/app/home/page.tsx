@@ -4,23 +4,21 @@ import React from 'react';
 
 import { ResumeCard } from '@/components/cards/resume-card';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useAutomationSettingsStore, useBitcoinStore, useUserInsurancesStore, useUserIntegrationsStore } from '@/store';
-import { Activity, Cog, Link as LinkIcon, Shield, Wallet } from 'lucide-react';
+import { useBitcoinStore, useUserInsurancesStore, useUserIntegrationsStore } from '@/store';
+import { Activity, Link as LinkIcon, Shield } from 'lucide-react';
 
-function formatCurrencyUSD(value?: number | null) {
+function formatCurrencyUSD(value?: number | null, maximumFractionDigits = 2) {
   if (!Number.isFinite(value as number)) return '—';
-  return (value as number).toLocaleString('pt-BR', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
+  return (value as number).toLocaleString('pt-BR', { style: 'currency', currency: 'USD', maximumFractionDigits });
 }
 
 export default function Home() {
   const { bitcoin, isLoading: isLoadingBitcoin, get: getBitcoin } = useBitcoinStore();
-  const { automationSettings, isLoading: isLoadingAutomation, get: getAutomation } = useAutomationSettingsStore();
   const { userIntegrations, isLoading: isLoadingIntegrations, get: getIntegrations } = useUserIntegrationsStore();
   const { userInsurances, isLoading: isLoadingUserInsurances, get: getUserInsurances } = useUserInsurancesStore();
 
   React.useEffect(() => {
     getBitcoin();
-    getAutomation();
     getIntegrations();
     getUserInsurances();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -29,16 +27,16 @@ export default function Home() {
   const btcUsd = bitcoin?.btcUsd ?? null;
   const satUsd = bitcoin?.satUsd ?? (btcUsd ? btcUsd / 100_000_000 : null);
 
-  const lnMarketsBalance = React.useMemo(() => {
-    const balance = (userIntegrations?.[0]?.integrationData?.user as { balance?: number } | undefined)?.balance ?? 0;
-    const first = (balance as number) / 100_000_000;
-    return typeof first === 'number' ? first : null;
-  }, [userIntegrations]);
+  // const lnMarketsBalance = React.useMemo(() => {
+  //   const balance = (userIntegrations?.[0]?.integrationData?.user as { balance?: number } | undefined)?.balance ?? 0;
+  //   const first = (balance as number) / 100_000_000;
+  //   return typeof first === 'number' ? first : null;
+  // }, [userIntegrations]);
 
-  const automationsEnabled = automationSettings?.isEnabled ?? false;
-  const automationsActive = automationSettings?.isActive ?? false;
+  // const automationsEnabled = automationSettings?.isEnabled ?? false;
+  // const automationsActive = automationSettings?.isActive ?? false;
 
-  const isLoading = isLoadingBitcoin || isLoadingAutomation || isLoadingIntegrations || isLoadingUserInsurances;
+  const isLoading = isLoadingBitcoin || isLoadingIntegrations || isLoadingUserInsurances;
 
   const kpis = [
     {
@@ -51,20 +49,20 @@ export default function Home() {
     },
     {
       title: 'Preço do Satoshi',
-      value: formatCurrencyUSD((satUsd ?? 0) * 100),
-      description: '100 SAT em USD',
+      value: formatCurrencyUSD(satUsd ?? 0, 4),
+      description: '1 SAT em USD',
       bgColor: 'bg-blue-100',
       color: 'text-blue-600',
       icon: Activity,
     },
-    {
-      title: 'Saldo (LN Markets)',
-      value: formatCurrencyUSD((lnMarketsBalance ?? 0) * (btcUsd ?? 0)),
-      description: 'Saldo sintético em USD',
-      bgColor: 'bg-emerald-100',
-      color: 'text-emerald-600',
-      icon: Wallet,
-    },
+    // {
+    //   title: 'Saldo (LN Markets)',
+    //   value: formatCurrencyUSD((lnMarketsBalance ?? 0) * (btcUsd ?? 0), 4),
+    //   description: 'Saldo sintético em USD',
+    //   bgColor: 'bg-emerald-100',
+    //   color: 'text-emerald-600',
+    //   icon: Wallet,
+    // },
     {
       title: 'Integrações',
       value: String(userIntegrations?.length || 0),
@@ -73,14 +71,14 @@ export default function Home() {
       color: 'text-indigo-600',
       icon: LinkIcon,
     },
-    {
-      title: 'Automação',
-      value: automationsEnabled ? (automationsActive ? 'Ativa' : 'Ligada') : 'Desligada',
-      description: automationsEnabled ? 'Regras habilitadas' : 'Regras desabilitadas',
-      bgColor: automationsEnabled ? 'bg-green-100' : 'bg-gray-100',
-      color: automationsEnabled ? 'text-green-600' : 'text-gray-600',
-      icon: Cog,
-    },
+    // {
+    //   title: 'Automação',
+    //   value: automationsEnabled ? (automationsActive ? 'Ativa' : 'Ligada') : 'Desligada',
+    //   description: automationsEnabled ? 'Regras habilitadas' : 'Regras desabilitadas',
+    //   bgColor: automationsEnabled ? 'bg-green-100' : 'bg-gray-100',
+    //   color: automationsEnabled ? 'text-green-600' : 'text-gray-600',
+    //   icon: Cog,
+    // },
     {
       title: 'Seguros',
       value: String(userInsurances?.length || 0),
@@ -98,7 +96,7 @@ export default function Home() {
         <p className="text-sm text-muted-foreground">Resumo de mercado e operações para orientar suas decisões.</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4">
         {kpis.map((card, idx) => (
           <ResumeCard key={`${card.title}-${idx}`} card={card} isLoading={isLoading} />
         ))}
