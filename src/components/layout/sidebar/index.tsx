@@ -26,6 +26,7 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useAuthStore } from '@/store/authStore';
 import { useUserStore } from '@/store/userStore';
+import { toast } from 'sonner';
 import type { LucideIcon } from 'lucide-react';
 import {
   ChartAreaIcon,
@@ -224,7 +225,7 @@ export function AppSidebar() {
             <User className="w-4 h-4 mr-2" />
             Perfil
           </DropdownMenuItem>
-          <DropdownMenuItem className="cursor-pointer">
+          <DropdownMenuItem className="cursor-pointer" onClick={() => toast("Em breve...")}>
             <Settings className="w-4 h-4 mr-2" />
             Configurações
           </DropdownMenuItem>

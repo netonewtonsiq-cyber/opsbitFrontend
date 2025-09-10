@@ -218,13 +218,13 @@ export default function NovaEstrategiaPage() {
       </section>
 
       {currentStep >= 4 && (
-        <footer className="mt-8 flex items-center justify-between">
+        <footer className="fixed bottom-0 right-0 bg-background/95 backdrop-blur-sm border-t p-4 flex items-center justify-between z-[100]" style={{ left: 'var(--sidebar-width, 280px)' }}>
           <Button variant="outline" onClick={goPrev} disabled={currentStep === 1}>
             <ChevronLeft /> Voltar
           </Button>
           {currentStep < 4 ? (
             <Button onClick={goNext} disabled={currentStep === 1 && !canContinueFromStep1}>
-              Continuar <ChevronRight />
+              Continuar<ChevronRight />
             </Button>
           ) : (
             <Button type="button" onClick={handleCreateStrategy} disabled={isCreatingStrategy}>

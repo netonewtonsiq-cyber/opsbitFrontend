@@ -204,12 +204,13 @@ export default function StepSummary({ values }: StepSummaryProps) {
   const hasPairSelected = selectedPair && 'shortOption' in selectedPair && 'longOption' in selectedPair;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Resumo</CardTitle>
-        <CardDescription>Revise todos os detalhes antes de criar a estratégia.</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <div className="pb-20">
+      <Card>
+        <CardHeader>
+          <CardTitle>Resumo</CardTitle>
+          <CardDescription>Revise todos os detalhes antes de criar a estratégia.</CardDescription>
+        </CardHeader>
+        <CardContent>
         <div className="space-y-6">
           {/* Estratégia */}
           <div>
@@ -665,7 +666,8 @@ export default function StepSummary({ values }: StepSummaryProps) {
             )}
           </div>
         </div>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

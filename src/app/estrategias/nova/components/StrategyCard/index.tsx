@@ -76,11 +76,11 @@ export default function StrategyCard({
         <CardDescription>{shortDescription}</CardDescription>
       </CardHeader>
       <CardContent>
-        <ul className="text-muted-foreground list-disc space-y-1 pl-5 text-xs">
+        {/* <ul className="text-muted-foreground list-disc space-y-1 pl-5 text-xs">
           <li>Risco limitado ao prêmio.</li>
           <li>Exposição direcional ao mercado.</li>
           <li>Uso comum em estratégias de hedge.</li>
-        </ul>
+        </ul> */}
 
         {selected && (
           <CardAction>

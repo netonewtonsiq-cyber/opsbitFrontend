@@ -84,9 +84,11 @@ export default function StepParameters({ values, onChange, goNext, goPrev }: Ste
   };
 
   return (
-    <div>
-      {renderForm()}
-      <footer className="mt-8 flex items-center justify-between">
+    <div className="relative">
+      <div className="pb-20">
+        {renderForm()}
+      </div>
+      <footer className="fixed bottom-0 right-0 bg-background/95 backdrop-blur-sm border-t p-4 flex items-center justify-between z-[100]" style={{ left: 'var(--sidebar-width, 280px)' }}>
         <Button variant="outline" onClick={goPrev}>
           <ChevronLeftIcon /> Voltar
         </Button>

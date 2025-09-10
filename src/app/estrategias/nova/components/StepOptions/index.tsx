@@ -27,15 +27,17 @@ export default function StepOptions({ values, onChange, goNext, goPrev }: StepOp
   };
 
   return (
-    <div className="space-y-6">
-      <IntegrationSelect
-        selectedIntegrationId={values.selectedIntegrationId || 'ALL'}
-        onChange={handleIntegrationSelect}
-      />
+    <div className="relative">
+      <div className="space-y-6 pb-20">
+        <IntegrationSelect
+          selectedIntegrationId={values.selectedIntegrationId || 'ALL'}
+          onChange={handleIntegrationSelect}
+        />
 
-      <OptionSelect values={values} onChange={onChange} />
+        <OptionSelect values={values} onChange={onChange} />
+      </div>
 
-      <footer className="mt-8 flex items-center justify-between">
+      <footer className="fixed bottom-0 right-0 bg-background/95 backdrop-blur-sm border-t p-4 flex items-center justify-between z-[100]" style={{ left: 'var(--sidebar-width, 280px)' }}>
         <Button variant="outline" onClick={goPrev}>
           <ChevronLeftIcon /> Voltar
         </Button>
