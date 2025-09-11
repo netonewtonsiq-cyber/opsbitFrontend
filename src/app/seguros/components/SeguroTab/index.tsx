@@ -206,7 +206,7 @@ export default function SeguroTab() {
             </div>
             {settlementPriceUsd && (
               <div className="text-sm text-muted-foreground mb-2">
-                Preço de liquidação: {formatToBrazilianCurrency(settlementPriceUsd.toString())} USD
+                Preço de liquidação: {formatToBrazilianCurrency(Math.round(settlementPriceUsd).toString())} USD
               </div>
             )}
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
