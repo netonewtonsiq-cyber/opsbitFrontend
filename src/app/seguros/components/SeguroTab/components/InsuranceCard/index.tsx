@@ -101,7 +101,7 @@ export default function InsuranceCard({
     >
       {isBestInsurance ? (
         <Badge variant="secondary" className="absolute right-3 top-3 bg-primary/30 text-primary">
-          <Crown className="w-3 h-3" /> AI Suggestion
+          <Crown className="w-3 h-3" />
         </Badge>
       ) : null}
       {/* <CardHeader className="pb-2">

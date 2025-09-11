@@ -36,3 +36,23 @@ export const parseBrazilianCurrencyToNumber = (value: string): number => {
   const cleanValue = value.split(',')[0].replace(/\./g, '').replace(',', '.');
   return parseFloat(cleanValue) || 0;
 };
+
+// Integer currency formatting utilities (no decimals)
+export const formatToIntegerCurrency = (value: string): string => {
+  // Remove all non-numeric characters
+  const numericValue = value.replace(/\D/g, '');
+
+  if (!numericValue) return '';
+
+  // Convert to number
+  const number = parseInt(numericValue, 10);
+
+  // Format with Brazilian locale (no decimals)
+  return new Intl.NumberFormat('pt-BR').format(number);
+};
+
+export const parseIntegerCurrencyToNumber = (value: string): number => {
+  // Remove all non-numeric characters
+  const cleanValue = value.replace(/\D/g, '');
+  return parseInt(cleanValue, 10) || 0;
+};

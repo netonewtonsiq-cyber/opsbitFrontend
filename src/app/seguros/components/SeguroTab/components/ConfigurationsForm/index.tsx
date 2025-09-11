@@ -6,7 +6,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
+import { formatToIntegerCurrency, parseIntegerCurrencyToNumber } from '@/lib/formatters/currency';
 import { PlusIcon, SparklesIcon, TrashIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 export default function ConfigurationsForm({
   values,
@@ -59,6 +61,57 @@ export default function ConfigurationsForm({
     protectionPercent,
     orders,
   } = values;
+
+  // Formatted display values state
+  const [formattedTotalGuarantees, setFormattedTotalGuarantees] = useState('');
+  const [formattedOrderPrice, setFormattedOrderPrice] = useState('');
+  const [formattedInitialPriceUsd, setFormattedInitialPriceUsd] = useState('');
+  const [formattedPriceIntervalUsd, setFormattedPriceIntervalUsd] = useState('');
+  const [formattedOrdersAmounts, setFormattedOrdersAmounts] = useState<string[]>([]);
+  const [formattedOrdersPrices, setFormattedOrdersPrices] = useState<string[]>([]);
+
+  // Update formatted values when props change
+  useEffect(() => {
+    setFormattedTotalGuarantees(totalGuarantees > 0 ? formatToIntegerCurrency(totalGuarantees.toString()) : '');
+    setFormattedOrderPrice(orderPrice > 0 ? formatToIntegerCurrency(orderPrice.toString()) : '');
+    setFormattedInitialPriceUsd(initialPriceUsd > 0 ? formatToIntegerCurrency(initialPriceUsd.toString()) : '');
+    setFormattedPriceIntervalUsd(priceIntervalUsd > 0 ? formatToIntegerCurrency(priceIntervalUsd.toString()) : '');
+    setFormattedOrdersAmounts(
+      orders.map((order) => (order.amountUsd > 0 ? formatToIntegerCurrency(order.amountUsd.toString()) : '')),
+    );
+    setFormattedOrdersPrices(
+      orders.map((order) => (order.priceUsd > 0 ? formatToIntegerCurrency(order.priceUsd.toString()) : '')),
+    );
+  }, [totalGuarantees, orderPrice, initialPriceUsd, priceIntervalUsd, orders]);
+
+  // Helper functions for handling currency input changes
+  const handleCurrencyChange = (
+    value: string,
+    setFormatted: (value: string) => void,
+    updateField: (numericValue: number) => void,
+  ) => {
+    const formatted = formatToIntegerCurrency(value);
+    setFormatted(formatted);
+    const numericValue = parseIntegerCurrencyToNumber(formatted);
+    updateField(numericValue);
+  };
+
+  const handleOrderCurrencyChange = (orderIndex: number, field: 'amountUsd' | 'priceUsd', value: string) => {
+    const formatted = formatToIntegerCurrency(value);
+    const numericValue = parseIntegerCurrencyToNumber(formatted);
+
+    if (field === 'amountUsd') {
+      const newFormattedAmounts = [...formattedOrdersAmounts];
+      newFormattedAmounts[orderIndex] = formatted;
+      setFormattedOrdersAmounts(newFormattedAmounts);
+    } else {
+      const newFormattedPrices = [...formattedOrdersPrices];
+      newFormattedPrices[orderIndex] = formatted;
+      setFormattedOrdersPrices(newFormattedPrices);
+    }
+
+    updateOrder(orderIndex, field, numericValue);
+  };
 
   return (
     <div className="space-y-6">
@@ -116,13 +169,15 @@ export default function ConfigurationsForm({
                   <div className="relative">
                     <Input
                       id="total-sats-alav"
-                      type="number"
-                      min={0}
-                      step={1}
-                      inputMode="decimal"
-                      placeholder="Ex: 1000"
-                      value={totalGuarantees}
-                      onChange={(e) => onChange({ ...values, totalGuarantees: Number(e.target.value) })}
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="Ex: 1.000"
+                      value={formattedTotalGuarantees}
+                      onChange={(e) =>
+                        handleCurrencyChange(e.target.value, setFormattedTotalGuarantees, (numericValue) =>
+                          onChange({ ...values, totalGuarantees: numericValue }),
+                        )
+                      }
                       className="bg-muted/20 pr-12"
                     />
                     <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
@@ -141,13 +196,15 @@ export default function ConfigurationsForm({
                   <div className="relative">
                     <Input
                       id="price-interval-alav"
-                      type="number"
-                      min={0}
-                      step={1}
-                      inputMode="decimal"
+                      type="text"
+                      inputMode="numeric"
                       placeholder="Ex: 100"
-                      value={priceIntervalUsd}
-                      onChange={(e) => onChange({ ...values, priceIntervalUsd: Number(e.target.value) })}
+                      value={formattedPriceIntervalUsd}
+                      onChange={(e) =>
+                        handleCurrencyChange(e.target.value, setFormattedPriceIntervalUsd, (numericValue) =>
+                          onChange({ ...values, priceIntervalUsd: numericValue }),
+                        )
+                      }
                       className="bg-muted/20 pr-12"
                     />
                     <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
@@ -164,13 +221,15 @@ export default function ConfigurationsForm({
                   <div className="relative">
                     <Input
                       id="order-price-alav"
-                      type="number"
-                      min={0}
-                      step={1}
-                      inputMode="decimal"
-                      placeholder="Ex: 85000"
-                      value={orderPrice}
-                      onChange={(e) => onChange({ ...values, orderPrice: Number(e.target.value) })}
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="Ex: 85.000"
+                      value={formattedOrderPrice}
+                      onChange={(e) =>
+                        handleCurrencyChange(e.target.value, setFormattedOrderPrice, (numericValue) =>
+                          onChange({ ...values, orderPrice: numericValue }),
+                        )
+                      }
                       className="bg-muted/20 pr-12"
                     />
                     <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
@@ -186,13 +245,15 @@ export default function ConfigurationsForm({
                     <div className="relative">
                       <Input
                         id="initial-price-alav"
-                        type="number"
-                        min={0}
-                        step={1}
-                        inputMode="decimal"
-                        placeholder="Ex: 85000"
-                        value={initialPriceUsd}
-                        onChange={(e) => onChange({ ...values, initialPriceUsd: Number(e.target.value) })}
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="Ex: 85.000"
+                        value={formattedInitialPriceUsd}
+                        onChange={(e) =>
+                          handleCurrencyChange(e.target.value, setFormattedInitialPriceUsd, (numericValue) =>
+                            onChange({ ...values, initialPriceUsd: numericValue }),
+                          )
+                        }
                         className="bg-muted/20 pr-12"
                       />
                       <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
@@ -216,13 +277,15 @@ export default function ConfigurationsForm({
                 <div className="relative">
                   <Input
                     id="total-sats-ordens"
-                    type="number"
-                    min={0}
-                    step={1}
-                    inputMode="decimal"
-                    placeholder="Ex: 1000"
-                    value={totalGuarantees}
-                    onChange={(e) => onChange({ ...values, totalGuarantees: Number(e.target.value) })}
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="Ex: 1.000"
+                    value={formattedTotalGuarantees}
+                    onChange={(e) =>
+                      handleCurrencyChange(e.target.value, setFormattedTotalGuarantees, (numericValue) =>
+                        onChange({ ...values, totalGuarantees: numericValue }),
+                      )
+                    }
                     className="bg-muted/20 pr-12"
                   />
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
@@ -261,13 +324,11 @@ export default function ConfigurationsForm({
                           <div className="relative">
                             <Input
                               id={`amount-${index}`}
-                              type="number"
-                              min={0}
-                              step={0.01}
-                              inputMode="decimal"
-                              placeholder="Ex: 1000"
-                              value={order.amountUsd}
-                              onChange={(e) => updateOrder(index, 'amountUsd', Number(e.target.value))}
+                              type="text"
+                              inputMode="numeric"
+                              placeholder="Ex: 1.000"
+                              value={formattedOrdersAmounts[index] || ''}
+                              onChange={(e) => handleOrderCurrencyChange(index, 'amountUsd', e.target.value)}
                               className="pr-12"
                             />
                             <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
@@ -284,13 +345,11 @@ export default function ConfigurationsForm({
                           <div className="relative">
                             <Input
                               id={`price-${index}`}
-                              type="number"
-                              min={0}
-                              step={1}
-                              inputMode="decimal"
-                              placeholder="Ex: 85000"
-                              value={order.priceUsd}
-                              onChange={(e) => updateOrder(index, 'priceUsd', Number(e.target.value))}
+                              type="text"
+                              inputMode="numeric"
+                              placeholder="Ex: 85.000"
+                              value={formattedOrdersPrices[index] || ''}
+                              onChange={(e) => handleOrderCurrencyChange(index, 'priceUsd', e.target.value)}
                               className="pr-12"
                             />
                             <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
@@ -344,7 +403,7 @@ export default function ConfigurationsForm({
                 title="Atualizar melhores opções"
               >
                 <SparklesIcon className={`w-4 h-4 mr-2 ${isRefreshingBest ? 'animate-spin' : ''}`} />
-                Analisar com IA
+                Analisar
               </Button>
             </div>
           </div>
