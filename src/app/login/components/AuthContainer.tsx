@@ -2,17 +2,11 @@
 
 import { Zap } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { LoginForm } from './LoginForm';
-import { RegisterForm } from './RegisterForm';
 
 export function AuthContainer() {
-  const [isRegisterMode, setIsRegisterMode] = useState(false);
   const router = useRouter();
-
-  const switchToRegister = () => setIsRegisterMode(true);
-  const switchToLogin = () => setIsRegisterMode(false);
-
   // Check if user is already authenticated
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -42,11 +36,7 @@ export function AuthContainer() {
 
       {/* Card */}
       <div className="w-full max-w-[400px] bg-card text-card-foreground p-8 border border-border rounded-[1rem] shadow-2xl animate-fade-in">
-        {isRegisterMode ? (
-          <RegisterForm onSwitchToLogin={switchToLogin} />
-        ) : (
-          <LoginForm onSwitchToRegister={switchToRegister} />
-        )}
+        <LoginForm />
       </div>
 
       {/* Footer */}

@@ -1,13 +1,5 @@
 import { API } from '@/api/index';
 
-interface RegisterProps {
-  email: string;
-  password: string;
-  name: string;
-}
-
-const register = (body: RegisterProps) => API.post('/auth/register', body);
-
 interface LoginProps {
   email: string;
   password: string;
@@ -34,7 +26,6 @@ const resetPassword = (body: ResetPasswordProps) => API.post('/auth/reset-passwo
 const AuthAPI = {
   login,
   loginWithGoogle,
-  register,
   forgotPassword,
   resetPassword,
 };
