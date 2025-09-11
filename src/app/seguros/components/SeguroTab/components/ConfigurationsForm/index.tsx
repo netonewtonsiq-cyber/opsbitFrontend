@@ -67,6 +67,7 @@ export default function ConfigurationsForm({
   const [formattedOrderPrice, setFormattedOrderPrice] = useState('');
   const [formattedInitialPriceUsd, setFormattedInitialPriceUsd] = useState('');
   const [formattedPriceIntervalUsd, setFormattedPriceIntervalUsd] = useState('');
+  const [formattedOrdersCount, setFormattedOrdersCount] = useState('');
   const [formattedOrdersAmounts, setFormattedOrdersAmounts] = useState<string[]>([]);
   const [formattedOrdersPrices, setFormattedOrdersPrices] = useState<string[]>([]);
 
@@ -76,13 +77,14 @@ export default function ConfigurationsForm({
     setFormattedOrderPrice(orderPrice > 0 ? formatToIntegerCurrency(orderPrice.toString()) : '');
     setFormattedInitialPriceUsd(initialPriceUsd > 0 ? formatToIntegerCurrency(initialPriceUsd.toString()) : '');
     setFormattedPriceIntervalUsd(priceIntervalUsd > 0 ? formatToIntegerCurrency(priceIntervalUsd.toString()) : '');
+    setFormattedOrdersCount(ordersCount > 0 ? formatToIntegerCurrency(ordersCount.toString()) : '');
     setFormattedOrdersAmounts(
       orders.map((order) => (order.amountUsd > 0 ? formatToIntegerCurrency(order.amountUsd.toString()) : '')),
     );
     setFormattedOrdersPrices(
       orders.map((order) => (order.priceUsd > 0 ? formatToIntegerCurrency(order.priceUsd.toString()) : '')),
     );
-  }, [totalGuarantees, orderPrice, initialPriceUsd, priceIntervalUsd, orders]);
+  }, [totalGuarantees, orderPrice, initialPriceUsd, priceIntervalUsd, ordersCount, orders]);
 
   // Helper functions for handling currency input changes
   const handleCurrencyChange = (
@@ -150,13 +152,15 @@ export default function ConfigurationsForm({
                   <Label htmlFor="orders-count-alav">Quantidade de ordens</Label>
                   <Input
                     id="orders-count-alav"
-                    type="number"
-                    min={1}
-                    step={1}
-                    inputMode="decimal"
+                    type="text"
+                    inputMode="numeric"
                     placeholder="Ex: 5"
-                    value={ordersCount}
-                    onChange={(e) => onChange({ ...values, ordersCount: Number(e.target.value) })}
+                    value={formattedOrdersCount}
+                    onChange={(e) =>
+                      handleCurrencyChange(e.target.value, setFormattedOrdersCount, (numericValue) =>
+                        onChange({ ...values, ordersCount: numericValue }),
+                      )
+                    }
                     className="bg-muted/20"
                   />
                 </div>

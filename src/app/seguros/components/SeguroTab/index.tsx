@@ -172,7 +172,7 @@ export default function SeguroTab() {
       <div>
         {Array.isArray(bestInsurances) && bestInsurances.length > 0 && (
           <div className="mb-6">
-            <div className="flex flex-row justify-between items-center mb-2">
+            <div className="flex flex-row justify-between items-center">
               <div className="mb-2">
                 <h3 className="text-lg font-bold">Melhores opções</h3>
                 <p className="text-sm text-muted-foreground">Sugestões de seguros com melhor custo-benefício.</p>
@@ -205,7 +205,7 @@ export default function SeguroTab() {
               </div>
             </div>
             {settlementPriceUsd && (
-              <div className="text-sm text-muted-foreground mt-1 mb-1">
+              <div className="text-sm text-muted-foreground mb-2">
                 Preço de liquidação: {formatToBrazilianCurrency(settlementPriceUsd.toString())} USD
               </div>
             )}
