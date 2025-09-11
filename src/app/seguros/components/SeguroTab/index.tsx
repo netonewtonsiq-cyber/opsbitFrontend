@@ -8,7 +8,7 @@ import IntegrationSelect from '@/app/estrategias/nova/components/StepOptions/com
 import { Button } from '@/components/ui/button';
 import { FloatButton } from '@/components/ui/float-button';
 import Pagination from '@/components/ui/pagination';
-import { formatToBrazilianCurrency } from '@/lib/formatters/currency';
+import { FormatPriceToUsdCurrencyString } from '@/lib/formatters/currency';
 import { useBitcoinStore } from '@/store/bitcoin.store';
 import { useInsurancesStore } from '@/store/insurances.store';
 import { IBestInsurancesGroup, IInsurance } from '@/types/Insurances';
@@ -206,7 +206,7 @@ export default function SeguroTab() {
             </div>
             {settlementPriceUsd && (
               <div className="text-sm text-muted-foreground mb-2">
-                Preço de liquidação: {formatToBrazilianCurrency(Math.round(settlementPriceUsd).toString())} USD
+                Preço de liquidação: {FormatPriceToUsdCurrencyString(Math.round(settlementPriceUsd))} USD
               </div>
             )}
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
