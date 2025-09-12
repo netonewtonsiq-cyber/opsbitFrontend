@@ -20,7 +20,7 @@ import InsuranceConfirmDialog from './components/InsuranceConfirmDialog';
 export default function SeguroTab() {
   const {
     insurances,
-    settlementPriceUsd,
+    settlementPriceDetails,
     bestInsurances,
     count,
     isLoading: isLoadingInsurances,
@@ -67,12 +67,12 @@ export default function SeguroTab() {
   });
 
   const protectedUsd = React.useMemo(() => {
-    const settlement = settlementPriceUsd;
+    const settlement = settlementPriceDetails?.settlementPriceUsd;
     if (!settlement || !Number.isFinite(settlement)) return 0;
     if (!Number.isFinite(configurations.totalGuarantees)) return 0;
     const usdOfBalance = (configurations.totalGuarantees / 100_000_000) * settlement;
     return (usdOfBalance * configurations.protectionPercent) / 100;
-  }, [settlementPriceUsd, configurations.totalGuarantees, configurations.protectionPercent]);
+  }, [settlementPriceDetails, configurations.totalGuarantees, configurations.protectionPercent]);
 
   React.useEffect(() => {
     get({ page, instrumentDate: instrumentDate || undefined });
@@ -204,9 +204,21 @@ export default function SeguroTab() {
                 })}
               </div>
             </div>
-            {settlementPriceUsd && (
-              <div className="text-sm text-muted-foreground mb-2">
-                Preço de liquidação: {FormatPriceToUsdCurrencyString(Math.round(settlementPriceUsd))} USD
+            {settlementPriceDetails?.settlementPriceUsd && (
+              <div className="text-sm text-muted-foreground mb-1">
+                Preço de liquidação:{' '}
+                {FormatPriceToUsdCurrencyString(Math.round(settlementPriceDetails?.settlementPriceUsd))} USD
+              </div>
+            )}
+            {settlementPriceDetails?.medianPrice && (
+              <div className="text-sm text-muted-foreground mb-1">
+                Preço de médio de compra:{' '}
+                {FormatPriceToUsdCurrencyString(Math.round(settlementPriceDetails?.medianPrice))} USD
+              </div>
+            )}
+            {settlementPriceDetails?.totalAmount && (
+              <div className="text-sm text-muted-foreground mb-4">
+                Total comprado: {FormatPriceToUsdCurrencyString(Math.round(settlementPriceDetails?.totalAmount))} USD
               </div>
             )}
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
@@ -219,7 +231,7 @@ export default function SeguroTab() {
                   btcUsd={bitcoin?.btcUsd}
                   isBestInsurance
                   protectionPercent={configurations.protectionPercent}
-                  settlementPriceUsd={settlementPriceUsd ?? 0}
+                  settlementPriceUsd={settlementPriceDetails?.settlementPriceUsd ?? 0}
                   balance={configurations.totalGuarantees}
                 />
               ))}
@@ -288,7 +300,7 @@ export default function SeguroTab() {
                       setSelectedInsurance={setSelectedInsurance}
                       selectedInsurance={selectedInsurance}
                       protectionPercent={configurations.protectionPercent}
-                      settlementPriceUsd={settlementPriceUsd ?? 0}
+                      settlementPriceUsd={settlementPriceDetails?.settlementPriceUsd ?? 0}
                       btcUsd={bitcoin?.btcUsd}
                       balance={configurations.totalGuarantees}
                     />
@@ -323,7 +335,7 @@ export default function SeguroTab() {
             insurance={selectedInsurance as IInsurance & { additionalData?: Record<string, unknown> }}
             protectedUsd={protectedUsd}
             protectionPercent={configurations.protectionPercent}
-            settlementPriceUsd={settlementPriceUsd ?? 0}
+            settlementPriceUsd={settlementPriceDetails?.settlementPriceUsd ?? 0}
             userIntegrationId={selectedUserIntegrationId || undefined}
           />
         </>

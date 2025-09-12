@@ -36,7 +36,7 @@ const getBestInsurances = async (query?: {
   }>;
   userIntegrationId?: string;
 }) =>
-  API.post<{ data: IBestInsurancesGroup[]; settlementPriceUsd?: number; total?: number }>(
+  API.post<{ data: IBestInsurancesGroup[]; settlementPriceUsd?: number; medianPrice?: number; totalAmount?: number }>(
     '/insurances/best-insurances',
     query,
   );

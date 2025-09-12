@@ -8,7 +8,11 @@ interface InsurancesState {
   isLoading: boolean;
   count: number;
   bestInsurances?: IBestInsurancesGroup[];
-  settlementPriceUsd: number;
+  settlementPriceDetails: {
+    settlementPriceUsd: number | null;
+    medianPrice: number | null;
+    totalAmount: number | null;
+  };
 }
 
 interface InsurancesActions {
@@ -64,7 +68,11 @@ export const useInsurancesStore = create<InsurancesStore>((set) => ({
   isLoading: false,
   count: 0,
   bestInsurances: [],
-  settlementPriceUsd: 0,
+  settlementPriceDetails: {
+    settlementPriceUsd: null,
+    medianPrice: null,
+    totalAmount: null,
+  },
   // Actions
   setInsurances: (insurances) => set({ insurances }),
   setLoading: (isLoading) => set({ isLoading }),
@@ -109,7 +117,15 @@ export const useInsurancesStore = create<InsurancesStore>((set) => ({
     try {
       const response = await InsurancesAPI.getBestInsurances(params);
       const groups = (response?.data?.data as IBestInsurancesGroup[]) || [];
-      set({ bestInsurances: groups, isLoading: false, settlementPriceUsd: response?.data?.settlementPriceUsd ?? 0 });
+      set({
+        bestInsurances: groups,
+        isLoading: false,
+        settlementPriceDetails: {
+          settlementPriceUsd: response?.data?.settlementPriceUsd ?? 0,
+          medianPrice: response?.data?.medianPrice ?? 0,
+          totalAmount: response?.data?.totalAmount ?? 0,
+        },
+      });
       return groups;
     } catch (error: unknown) {
       console.error('Error fetching best insurances:', error);
