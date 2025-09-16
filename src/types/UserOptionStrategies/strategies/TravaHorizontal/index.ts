@@ -1,58 +1,58 @@
 export enum RollingModeEnum {
-	AUTOMATIC = 'AUTOMATIC',
-	MANUAL = 'MANUAL',
+  AUTOMATIC = 'AUTOMATIC',
+  MANUAL = 'MANUAL',
 }
 
 export enum RollingFrequencyEnum {
-	DAILY = 'DAILY',
-	WEEKLY = 'WEEKLY',
-	BIWEEKLY = 'BIWEEKLY',
-	MONTHLY = 'MONTHLY',
+  DAILY = 'DAILY',
+  WEEKLY = 'WEEKLY',
+  BIWEEKLY = 'BIWEEKLY',
+  MONTHLY = 'MONTHLY',
 }
 
 export interface IUserOptionStrategiesTravaHorizontalData {
-	// Vencimento máximo (da put comprada) - serão os meses da Deribit ou bybit
-	maxExpiration?: number; // meses
+  // Vencimento máximo (da put comprada) - serão os meses da Deribit ou bybit
+  maxExpiration?: number; // meses
 
-	// Quantidade de contratos (varia em 0,1)
-	contractQuantity?: number; // Decimal value, varies by 0.1
+  // Quantidade de contratos (varia em 0,1)
+  contractQuantity?: number; // Decimal value, varies by 0.1
 
-	// Risco estrutural máximo (em USD)
-	maxStructuralRiskUsd?: number;
+  // Risco estrutural máximo (em USD)
+  maxStructuralRiskUsd?: number;
 
-	// Put ou call?
-	optionType?: 'PUT' | 'CALL';
+  // Put ou call?
+  optionType?: 'PUT' | 'CALL';
 
-	// Strike máximo da put vendida
-	maxStrikeSoldPut?: number;
+  // Strike máximo da put vendida
+  maxStrikeSoldPut?: number;
 
-	// Quantidade mínima de semanas entre os vencimentos
-	minWeeksBetweenExpirations?: number;
+  // Quantidade mínima de semanas entre os vencimentos
+  minWeeksBetweenExpirations?: number;
 
-	// Selected options for strategy execution
-	selectedOptions?: {
-		longOptionId?: string;
-		shortOptionId?: string;
-	};
+  // Selected options for strategy execution
+  selectedOptions?: {
+    longOptionId?: string;
+    shortOptionId?: string;
+  };
 
-	rolling?: {
-		mode?: RollingModeEnum;
-		frequency?: RollingFrequencyEnum;
-		valueUsd?: number;
-		sendMessage?: boolean;
-		minDaysBeforeExpiration?: number;
-		isPartial?: boolean;
-		// partials?: [{
-		//     quantity?: number;
-		// 	minDaysBeforeExpiration?: number;
-		// 	price?: number;
-		// 	pricePerContact?: number;
-		// 	timeInForce?: 'good_til_day' | 'good_til_cancelled' | 'fill_or_kill' | 'immediate_or_cancel';
-		// 	postOnly?: boolean;
-		// 	reduceOnly?: boolean;
-		// 	label?: string;
-		// }]
-	};
+  rolling?: {
+    mode?: RollingModeEnum;
+    frequency?: RollingFrequencyEnum;
+    valueUsd?: number;
+    sendMessage?: boolean;
+    minDaysBeforeExpiration?: number;
+    isPartial?: boolean;
+    // partials?: [{
+    //     quantity?: number;
+    // 	minDaysBeforeExpiration?: number;
+    // 	price?: number;
+    // 	pricePerContact?: number;
+    // 	timeInForce?: 'good_til_day' | 'good_til_cancelled' | 'fill_or_kill' | 'immediate_or_cancel';
+    // 	postOnly?: boolean;
+    // 	reduceOnly?: boolean;
+    // 	label?: string;
+    // }]
+  };
 }
 
 export default IUserOptionStrategiesTravaHorizontalData;

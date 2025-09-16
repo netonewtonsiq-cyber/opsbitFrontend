@@ -85,6 +85,8 @@ export const useUserStore = create<UserState>()(
             error: null,
           });
         } catch (error) {
+          window.localStorage.clear();
+          window.location.href = '/login';
           console.error('Fetch user error:', error);
           set({
             error: 'Erro ao buscar dados do usuário. Tente novamente.',

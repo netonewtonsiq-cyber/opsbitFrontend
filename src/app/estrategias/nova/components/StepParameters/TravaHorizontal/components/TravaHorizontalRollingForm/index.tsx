@@ -133,6 +133,7 @@ export default function TravaHorizontalRollingForm({ values, onChange }: TravaHo
                       id="isPartial"
                       checked={rollingData.isPartial}
                       onCheckedChange={(checked) => updateRollingData({ isPartial: checked })}
+                      disabled
                     />
                     <Label htmlFor="isPartial">Rolling parcial</Label>
                   </div>
@@ -165,7 +166,7 @@ export default function TravaHorizontalRollingForm({ values, onChange }: TravaHo
           <p className="text-sm text-white/80">
             {isManualMode
               ? 'No modo manual, você será notificado sobre oportunidades de rolling, mas precisará confirmar cada operação manualmente.'
-              : 'O rolling automático permite renovar as posições próximas ao vencimento automaticamente, mantendo a estratégia ativa. Configure a frequência e os parâmetros de acordo com sua tolerância ao risco e objetivos de investimento.'}
+              : 'O rolling automático permite capturar de forma sistemática os prêmios de rolagem, ajustando-se às variações do mercado e garantindo a continuidade da estratégia. Os parâmetros podem ser configurados de acordo com o perfil de risco e as metas de rentabilidade do investidor, assegurando maior eficiência operacional e disciplina na execução.'}
           </p>
         </div>
       </CardContent>

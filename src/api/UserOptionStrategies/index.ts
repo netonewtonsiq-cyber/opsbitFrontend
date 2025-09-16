@@ -3,7 +3,7 @@ import { IUserOptionStrategies } from '@/types/UserOptionStrategies';
 
 const get = async () => API.get('/user-option-strategies');
 
-const getById = async (id: string) => API.get(`/user-option-strategies/${id}`);
+const getById = async (id: string) => API.get(`/user-option-strategies/${id}/details`);
 
 const create = async (data: IUserOptionStrategies) => API.post('/user-option-strategies', data);
 
@@ -18,6 +18,15 @@ const getOptionsByStrategyType = async (payload: {
   userIntegrationId?: string;
 }) => API.post('/user-option-strategies/options-by-strategy-type', payload);
 
+const roll = async (id: string) => API.post(`/user-option-strategies/${id}/roll`);
+
+const getRollingEstimate = async (id: string) => API.get(`/user-option-strategies/${id}/rolling-estimate`);
+
+const unmount = async (id: string) => API.post(`/user-option-strategies/${id}/unmount`);
+
+const updateRollingConfig = async (id: string, rollingConfig: object) =>
+  API.put(`/user-option-strategies/${id}/rolling-config`, rollingConfig);
+
 const UserOptionStrategiesAPI = {
   get,
   getById,
@@ -25,6 +34,10 @@ const UserOptionStrategiesAPI = {
   update,
   remove,
   getOptionsByStrategyType,
+  roll,
+  getRollingEstimate,
+  unmount,
+  updateRollingConfig,
 };
 
 export default UserOptionStrategiesAPI;

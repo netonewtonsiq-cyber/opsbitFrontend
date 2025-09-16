@@ -48,6 +48,10 @@ API.interceptors.response.use(
   (response) => response,
   async (error) => {
     if (error.response?.status === 401) {
+      window.localStorage.clear();
+      window.localStorage.removeItem('token');
+      window.localStorage.removeItem('user');
+
       // Prevent infinite redirects - only redirect if not already on login/auth pages
       const currentPath = window.location.pathname;
       const isOnAuthPage =
@@ -57,9 +61,6 @@ API.interceptors.response.use(
         currentPath.includes('reset-password');
 
       if (!isOnAuthPage) {
-        window.localStorage.clear();
-        window.localStorage.removeItem('token');
-        window.localStorage.removeItem('user');
         window.location.href = '/login';
       }
     }

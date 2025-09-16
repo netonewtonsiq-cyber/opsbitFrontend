@@ -56,3 +56,15 @@ export const parseIntegerCurrencyToNumber = (value: string): number => {
   const cleanValue = value.replace(/\D/g, '');
   return parseInt(cleanValue, 10) || 0;
 };
+
+export const FormatBTCToUsdCurrencyString = (value?: number | string | null, btcUsd?: number): string => {
+  if (!value) return 'N/A';
+  const numeric = typeof value === 'string' ? Number(value) : value;
+  if (numeric === undefined || Number.isNaN(numeric)) return 'N/A';
+  const formattedValue = numeric * (btcUsd ?? 0);
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+  }).format(formattedValue as number);
+};

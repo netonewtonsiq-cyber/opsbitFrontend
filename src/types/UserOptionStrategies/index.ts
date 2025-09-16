@@ -19,6 +19,11 @@ export const UserOptionStrategiesStatusEnum = {
   ERROR: 'ERROR',
 };
 
+export interface IUserOptionStrategiesBalance {
+  instrument_name: string;
+  amount: number; // Net position: positive = long, negative = short, 0 = flat
+}
+
 export interface IUserOptionStrategies {
   _id?: string;
   userId?: string;
@@ -55,7 +60,15 @@ export interface IUserOptionStrategies {
     otoco_config?: object[];
   };
   optionStrategyData?: IUserOptionStrategiesTravaHorizontalData;
+  balance?: IUserOptionStrategiesBalance[];
+  lastRollDate?: Date;
   status?: string;
+  initialCost?: number;
+  riskMax?: number;
+  currentProfit?: number;
+  currentRisk?: number;
+  maxRolls?: number;
+  currentRolls?: number;
   isEnabled?: boolean;
   isActive?: boolean;
   createdAt?: Date;

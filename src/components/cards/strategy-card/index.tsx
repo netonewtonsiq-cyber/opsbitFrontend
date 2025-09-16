@@ -2,12 +2,22 @@
 
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { FormatBTCToUsdCurrencyString } from '@/lib/formatters/currency';
 import { useBitcoinStore } from '@/store/bitcoin.store';
 import { IInsurance } from '@/types/Insurances';
 import { IOptionStrategiesTypes } from '@/types/OptionStrategiesTypes';
 import { IUserIntegrations } from '@/types/UserIntegrations';
 import { IUserOptionStrategies } from '@/types/UserOptionStrategies';
-import { CalendarIcon, CoinsIcon, LinkIcon, SettingsIcon } from 'lucide-react';
+import {
+  AlertTriangleIcon,
+  CalendarIcon,
+  CoinsIcon,
+  LinkIcon,
+  RotateCcwIcon,
+  SettingsIcon,
+  TrendingDownIcon,
+  TrendingUpIcon,
+} from 'lucide-react';
 import Image from 'next/image';
 
 export type StrategyWithDetails = IUserOptionStrategies & {
@@ -83,7 +93,10 @@ export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: S
   };
 
   return (
-    <Card className="hover:shadow-md transition-all duration-200 cursor-pointer" onClick={onClick}>
+    <Card
+      className="hover:shadow-lg hover:scale-[1.02] transition-all duration-200 cursor-pointer border hover:border-primary/20 hover:bg-primary/5"
+      onClick={onClick}
+    >
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
@@ -144,6 +157,84 @@ export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: S
             <div>
               <p className="text-xs text-muted-foreground">Integração</p>
               <p className="text-sm font-medium">{strategy.userIntegration?.integrationData?.name || '—'}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Performance e Risco */}
+        <div className="border-t pt-4">
+          <p className="text-xs text-muted-foreground mb-3">Performance e Risco</p>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex items-center gap-2">
+              <CoinsIcon className="w-4 h-4 text-muted-foreground" />
+              <div>
+                <p className="text-xs text-muted-foreground">Custo Inicial</p>
+                <p className="text-sm font-medium">
+                  {strategy.initialCost ? formatCurrency(strategy.initialCost) : '—'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <AlertTriangleIcon className="w-4 h-4 text-muted-foreground" />
+              <div>
+                <p className="text-xs text-muted-foreground">Risco Máximo</p>
+                <p className="text-sm font-medium">{strategy.riskMax ? formatCurrency(strategy.riskMax) : '—'}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {(strategy.currentProfit ?? 0) >= 0 ? (
+                <TrendingUpIcon className="w-4 h-4 text-green-600" />
+              ) : (
+                <TrendingDownIcon className="w-4 h-4 text-red-600" />
+              )}
+              <div>
+                <p className="text-xs text-muted-foreground">Lucro Atual</p>
+                <p
+                  className={`text-sm font-medium ${
+                    (strategy.currentProfit ?? 0) >= 0 ? 'text-green-600' : 'text-red-600'
+                  }`}
+                >
+                  {strategy.currentProfit !== undefined
+                    ? FormatBTCToUsdCurrencyString(strategy.currentProfit, bitcoin?.btcUsd)
+                    : '—'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <AlertTriangleIcon className="w-4 h-4 text-muted-foreground" />
+              <div>
+                <p className="text-xs text-muted-foreground">Risco Atual</p>
+                <p className="text-sm font-medium">
+                  {strategy.currentRisk ? formatCurrency(strategy.currentRisk) : '—'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <RotateCcwIcon className="w-4 h-4 text-muted-foreground" />
+              <div>
+                <p className="text-xs text-muted-foreground">Rolagens</p>
+                <p className="text-sm font-medium">
+                  {strategy.currentRolls !== undefined && strategy.maxRolls !== undefined
+                    ? `${strategy.currentRolls}/${strategy.maxRolls}`
+                    : strategy.currentRolls !== undefined
+                    ? `${strategy.currentRolls}`
+                    : '—'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <RotateCcwIcon className="w-4 h-4 text-muted-foreground" />
+              <div>
+                <p className="text-xs text-muted-foreground">Max. Rolagens</p>
+                <p className="text-sm font-medium">
+                  {strategy.maxRolls !== undefined ? strategy.maxRolls.toString() : '—'}
+                </p>
+              </div>
             </div>
           </div>
         </div>

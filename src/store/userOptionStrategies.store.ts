@@ -1,8 +1,40 @@
 import UserOptionStrategiesAPI from '@/api/UserOptionStrategies';
+import { IOptionOrders } from '@/types/OptionOrders';
 import { IUserOptionStrategies } from '@/types/UserOptionStrategies';
 import { IUserOptionStrategiesTravaHorizontalData } from '@/types/UserOptionStrategies/strategies/TravaHorizontal';
 import { toast } from 'sonner';
 import { create } from 'zustand';
+
+export interface IRollingEstimate {
+  strategyId: string;
+  totalPositions: number;
+  activePositions: number;
+  estimates: {
+    totalMarketProfit: number;
+    totalComboProfit: number;
+    recommendedProfit: number;
+    useComboExecution: boolean;
+  };
+  positions: Array<{
+    instrument_name: string;
+    amount: number;
+    marketProfit: number;
+    comboProfit: number;
+    currentPrice: number;
+    bidPrice: number;
+    askPrice: number;
+  }>;
+  rollingConfiguration: {
+    mode: string;
+    frequency: string;
+    valueUsd: number;
+    sendMessage: boolean;
+    minDaysBeforeExpiration: number;
+    isPartial: boolean;
+  };
+  currentProfit: number;
+  canRoll: boolean;
+}
 
 interface UserOptionStrategiesState {
   userOptionStrategies: IUserOptionStrategies[];
@@ -15,7 +47,7 @@ interface UserOptionStrategiesActions {
   setLoading: (loading: boolean) => void;
   setCount: (count: number) => void;
   get: (params?: Record<string, unknown>) => Promise<void>;
-  getById: (id: string) => Promise<IUserOptionStrategies | null>;
+  getById: (id: string) => Promise<{ strategy: IUserOptionStrategies; orders: IOptionOrders[] } | null>;
   create: (payload: IUserOptionStrategies) => Promise<boolean>;
   update: (payload: IUserOptionStrategies) => Promise<boolean>;
   remove: (id: string) => Promise<boolean>;
@@ -48,7 +80,9 @@ interface UserOptionStrategiesActions {
     isValid: boolean;
     errors: string[];
   };
-  getTravaHorizontalById: (strategyId: string) => IUserOptionStrategies | undefined;
+  roll: (id: string) => Promise<boolean>;
+  getRollingEstimate: (id: string) => Promise<IRollingEstimate | null>;
+  unmount: (id: string) => Promise<boolean>;
 }
 
 type UserOptionStrategiesStore = UserOptionStrategiesState & UserOptionStrategiesActions;
@@ -94,8 +128,9 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
   getById: async (id) => {
     try {
       const response = await UserOptionStrategiesAPI.getById(id);
-      const strategy = response.data as IUserOptionStrategies;
-      return strategy;
+      const strategy = response.data.userOptionStrategy as IUserOptionStrategies;
+      const orders = response.data.orders as IOptionOrders[];
+      return { strategy, orders };
     } catch (error: unknown) {
       console.error('Error fetching user option strategy by ID:', error);
       toast.error(extractErrorMessage(error, 'Erro ao buscar estratégia'));
@@ -157,6 +192,68 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
     }
   },
 
+  roll: async (id) => {
+    set({ isLoading: true });
+    try {
+      await UserOptionStrategiesAPI.roll(id);
+
+      // Refresh after roll
+      await get().get();
+
+      set({ isLoading: false });
+      toast.success('Estratégia rolada com sucesso');
+      return true;
+    } catch (error: unknown) {
+      console.error('Error rolling user option strategy:', error);
+      set({ isLoading: false });
+      toast.error(extractErrorMessage(error, 'Erro ao rolar estratégia'));
+      return false;
+    }
+  },
+
+  getRollingEstimate: async (id) => {
+    try {
+      const response = await UserOptionStrategiesAPI.getRollingEstimate(id);
+
+      // Handle different possible response structures
+      let estimate: IRollingEstimate | null = null;
+
+      if (response.data) {
+        // Check if it's wrapped in a data property (new standard format)
+        if (response.data.data) {
+          estimate = response.data.data as IRollingEstimate;
+        } else {
+          // Direct data format (legacy or simple format)
+          estimate = response.data as IRollingEstimate;
+        }
+      }
+
+      return estimate;
+    } catch (error: unknown) {
+      console.error('Error getting rolling estimate:', error);
+      return null;
+    }
+  },
+
+  unmount: async (id) => {
+    set({ isLoading: true });
+    try {
+      await UserOptionStrategiesAPI.unmount(id);
+
+      // Refresh after unmount
+      await get().get();
+
+      set({ isLoading: false });
+      toast.success('Estratégia desmontada com sucesso');
+      return true;
+    } catch (error: unknown) {
+      console.error('Error unmounting user option strategy:', error);
+      set({ isLoading: false });
+      toast.error(extractErrorMessage(error, 'Erro ao desmontar estratégia'));
+      return false;
+    }
+  },
+
   getOptionsByStrategyType: async (payload) => {
     set({ isLoading: true });
     try {
@@ -194,11 +291,14 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
   },
 
   updateTravaHorizontalData: async (strategyId, travaData) => {
-    const existingStrategy = get().getTravaHorizontalById(strategyId);
-    if (!existingStrategy) {
+    // Fetch the complete strategy details from the API
+    const strategyData = await get().getById(strategyId);
+    if (!strategyData) {
       toast.error('Estratégia não encontrada');
       return false;
     }
+
+    const existingStrategy = strategyData.strategy;
 
     const updatedData = {
       ...existingStrategy.optionStrategyData,
@@ -220,29 +320,26 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
   },
 
   updateRollingConfig: async (strategyId, rollingConfig) => {
-    const existingStrategy = get().getTravaHorizontalById(strategyId);
-    if (!existingStrategy || !existingStrategy.optionStrategyData) {
-      toast.error('Estratégia não encontrada');
+    try {
+      if (!strategyId) {
+        toast.error('Estratégia não encontrada');
+        return false;
+      }
+
+      // Validate rolling config
+      if (!rollingConfig) {
+        toast.error('Configuração de rolling inválida');
+        return false;
+      }
+
+      const response = await UserOptionStrategiesAPI.updateRollingConfig(strategyId, rollingConfig);
+
+      return response.data.data;
+    } catch (error: unknown) {
+      console.error('Error updating rolling config:', error);
+      toast.error(extractErrorMessage(error, 'Erro ao atualizar configuração de rolling'));
       return false;
     }
-
-    const updatedData: IUserOptionStrategiesTravaHorizontalData = {
-      ...existingStrategy.optionStrategyData,
-      rolling: rollingConfig,
-    };
-
-    const validation = get().validateTravaHorizontalData(updatedData);
-    if (!validation.isValid) {
-      toast.error(`Configuração de rolling inválida: ${validation.errors.join(', ')}`);
-      return false;
-    }
-
-    const payload: IUserOptionStrategies = {
-      ...existingStrategy,
-      optionStrategyData: updatedData,
-    };
-
-    return await get().update(payload);
   },
 
   validateTravaHorizontalData: (data) => {
@@ -296,9 +393,5 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
       isValid: errors.length === 0,
       errors,
     };
-  },
-
-  getTravaHorizontalById: (strategyId) => {
-    return get().userOptionStrategies.find((strategy) => strategy._id === strategyId);
   },
 }));
