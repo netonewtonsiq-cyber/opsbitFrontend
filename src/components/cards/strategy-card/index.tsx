@@ -132,7 +132,7 @@ export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: S
           <div className="flex items-center gap-2">
             <CoinsIcon className="w-4 h-4 text-muted-foreground" />
             <div>
-              <p className="text-xs text-muted-foreground">Custo Total</p>
+              <p className="text-xs text-muted-foreground">Custo de montagem da trava</p>
               <p className="text-sm font-medium">
                 {strategy.optionStrategyData?.selectedPair?.cost
                   ? formatCurrency(Math.abs(strategy.optionStrategyData.selectedPair.cost * (bitcoin?.btcUsd ?? 0)))

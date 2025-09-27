@@ -15,6 +15,7 @@ interface IConfirmDeleteModalProps {
   onConfirm: () => void;
   show: boolean;
   title?: string;
+  buttonTitle?: string;
 }
 
 const ConfirmDeleteModal: React.FC<IConfirmDeleteModalProps> = ({
@@ -23,6 +24,7 @@ const ConfirmDeleteModal: React.FC<IConfirmDeleteModalProps> = ({
   onConfirm,
   title,
   description,
+  buttonTitle = 'Deletar',
 }) => {
   if (!show) return null;
 
@@ -56,7 +58,7 @@ const ConfirmDeleteModal: React.FC<IConfirmDeleteModalProps> = ({
             title="Deletar"
           >
             <Trash2 className="w-4 h-4" />
-            Deletar
+            {buttonTitle || 'Deletar'}
           </Button>
         </DialogFooter>
       </DialogContent>

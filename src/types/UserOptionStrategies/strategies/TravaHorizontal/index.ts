@@ -35,6 +35,28 @@ export interface IUserOptionStrategiesTravaHorizontalData {
     shortOptionId?: string;
   };
 
+  // Selected pair of options with full data
+  selectedPair?: {
+    longOption?: {
+      parsed?: {
+        bid_price?: number;
+        ask_price?: number;
+        instrument_name?: string;
+        expiryDate?: string;
+      };
+      source?: string;
+    };
+    shortOption?: {
+      parsed?: {
+        bid_price?: number;
+        ask_price?: number;
+        instrument_name?: string;
+        expiryDate?: string;
+      };
+      source?: string;
+    };
+  };
+
   rolling?: {
     mode?: RollingModeEnum;
     frequency?: RollingFrequencyEnum;
