@@ -1,4 +1,5 @@
 import { API } from '@/api/index';
+import { IResultsResponse } from '@/types/Results';
 import { IUserOptionStrategies } from '@/types/UserOptionStrategies';
 
 const get = async () => API.get('/user-option-strategies');
@@ -27,6 +28,8 @@ const unmount = async (id: string) => API.post(`/user-option-strategies/${id}/un
 const updateRollingConfig = async (id: string, rollingConfig: object) =>
   API.put(`/user-option-strategies/${id}/rolling-config`, rollingConfig);
 
+const getResults = async (): Promise<IResultsResponse> => API.get('/user-option-strategies/results');
+
 const UserOptionStrategiesAPI = {
   get,
   getById,
@@ -38,6 +41,7 @@ const UserOptionStrategiesAPI = {
   getRollingEstimate,
   unmount,
   updateRollingConfig,
+  getResults,
 };
 
 export default UserOptionStrategiesAPI;

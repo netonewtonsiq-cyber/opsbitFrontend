@@ -68,3 +68,15 @@ export const FormatBTCToUsdCurrencyString = (value?: number | string | null, btc
     minimumFractionDigits: 2,
   }).format(formattedValue as number);
 };
+
+// Brazilian Real (BRL) currency formatting
+export const FormatPriceToBrlCurrencyString = (price?: number | string | null): string => {
+  if (!price) return 'N/A';
+  const numeric = typeof price === 'string' ? Number(price) : price;
+  if (numeric === undefined || Number.isNaN(numeric)) return 'N/A';
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+    minimumFractionDigits: 2,
+  }).format(numeric as number);
+};

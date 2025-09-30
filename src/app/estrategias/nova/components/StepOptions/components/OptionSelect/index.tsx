@@ -609,7 +609,11 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                     </span>
                     <span className="inline-flex items-center gap-1 text-xs text-muted-foreground justify-center">
                       <AnimatedCost
-                        cost={(selectedOptionPair.cost ?? 0) * (bitcoin?.btcUsd ?? 0)}
+                        cost={
+                          (selectedOptionPair.cost ?? 0) *
+                          (bitcoin?.btcUsd ?? 0) *
+                          (Number(values?.contractQuantity) || 0)
+                        }
                         isPositive={selectedOptionPair.cost != null && selectedOptionPair.cost > 0}
                       />
                     </span>

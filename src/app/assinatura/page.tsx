@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import SubscriptionsAPI from '@/api/Subscriptions';
+import InvoicePaymentModal from '@/components/modals/InvoicePaymentModal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -22,17 +23,8 @@ import { useUserStore } from '@/store/userStore';
 import { IPlans } from '@/types/Plans';
 import { toast } from 'sonner';
 
-type Currency = 'usd' | 'sats';
-
-function formatPrice(value: number | undefined, currency: Currency): string {
+function formatPrice(value: number | undefined): string {
   if (value === undefined || value === null) return '--';
-  if (currency === 'usd') {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: 2,
-    }).format(value);
-  }
   return `${new Intl.NumberFormat('en-US').format(value)} sats`;
 }
 
@@ -46,12 +38,13 @@ function sortPlans(plans: IPlans[]): IPlans[] {
 
 export default function AssinaturaPage() {
   const { plans, isLoading, get } = usePlansStore();
-  const [currency, setCurrency] = useState<Currency>('usd');
   const [coupon, setCoupon] = useState<string>('');
   const { check, status, couponCode, isLoading: couponIsLoading } = useCouponsStore();
   const [selectedPlan, setSelectedPlan] = useState<IPlans | null>(null);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
+  const [currentInvoice, setCurrentInvoice] = useState(null);
 
   useEffect(() => {
     get();
@@ -61,34 +54,9 @@ export default function AssinaturaPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
-      <div className="mb-8 flex items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Assinatura</h1>
-          <p className="text-muted-foreground mt-1">Escolha o plano ideal para você</p>
-        </div>
-
-        <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center">
-          <div className="rounded-md border p-1">
-            <div className="grid grid-cols-2 gap-1">
-              <Button
-                variant={currency === 'usd' ? 'default' : 'ghost'}
-                size="sm"
-                className="rounded-[6px]"
-                onClick={() => setCurrency('usd')}
-              >
-                USD
-              </Button>
-              <Button
-                variant={currency === 'sats' ? 'default' : 'ghost'}
-                size="sm"
-                className="rounded-[6px]"
-                onClick={() => setCurrency('sats')}
-              >
-                SATS
-              </Button>
-            </div>
-          </div>
-        </div>
+      <div className="mb-8">
+        <h1 className="text-2xl font-semibold">Assinatura</h1>
+        <p className="text-muted-foreground mt-1">Escolha o plano ideal para você</p>
       </div>
 
       {isLoading ? (
@@ -117,7 +85,7 @@ export default function AssinaturaPage() {
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {orderedPlans.map((plan) => {
-            const priceBlock = currency === 'usd' ? plan.price?.usd : plan.price?.sats;
+            const priceBlock = plan.price?.sats;
             const isPopular = Boolean(plan.uiOptions?.isPopular);
 
             return (
@@ -134,11 +102,9 @@ export default function AssinaturaPage() {
                 <CardContent>
                   <div className="flex items-baseline gap-2">
                     {priceBlock?.oldPrice ? (
-                      <span className="text-muted-foreground line-through">
-                        {formatPrice(priceBlock.oldPrice, currency)}
-                      </span>
+                      <span className="text-muted-foreground line-through">{formatPrice(priceBlock.oldPrice)}</span>
                     ) : null}
-                    <span className="text-3xl font-semibold">{formatPrice(priceBlock?.price, currency)}</span>
+                    <span className="text-3xl font-semibold">{formatPrice(priceBlock?.price)}</span>
                     <span className="text-muted-foreground">/ mês</span>
                   </div>
                 </CardContent>
@@ -212,16 +178,29 @@ export default function AssinaturaPage() {
                 }
                 setIsCreating(true);
                 try {
-                  await SubscriptionsAPI.create({
+                  const response = await SubscriptionsAPI.create({
                     planId: selectedPlan._id,
                     // only send couponId when truly applied
                     ...(useCouponsStore.getState().appliedCouponId
                       ? { couponId: useCouponsStore.getState().appliedCouponId as string }
                       : {}),
                   });
-                  await useUserStore.getState().getMe();
-                  toast.success('Assinatura criada com sucesso');
-                  setIsConfirmOpen(false);
+
+                  // Check if response contains invoice data
+                  if (response.data?.status === 'INVOICE_CREATED' && response.data?.invoice) {
+                    setCurrentInvoice(response.data.invoice);
+                    setIsInvoiceModalOpen(true);
+                    setIsConfirmOpen(false);
+                    toast.success('Invoice criada com sucesso! Complete o pagamento em até 2 horas.');
+                  } else if (response.data?.status === 'TRIAL_SUBSCRIPTION_CREATED') {
+                    await useUserStore.getState().getMe();
+                    toast.success('Período de teste ativado com sucesso!');
+                    setIsConfirmOpen(false);
+                  } else {
+                    await useUserStore.getState().getMe();
+                    toast.success('Assinatura criada com sucesso');
+                    setIsConfirmOpen(false);
+                  }
                 } catch (error) {
                   const message =
                     typeof error === 'object' &&
@@ -242,6 +221,20 @@ export default function AssinaturaPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Invoice Payment Modal */}
+      <InvoicePaymentModal
+        isOpen={isInvoiceModalOpen}
+        onClose={() => {
+          setIsInvoiceModalOpen(false);
+          setCurrentInvoice(null);
+        }}
+        invoice={currentInvoice}
+        onPaymentSuccess={async () => {
+          await useUserStore.getState().getMe();
+          toast.success('Assinatura ativada com sucesso!');
+        }}
+      />
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import {
   Activity,
+  AlertTriangle,
   ArrowLeft,
   Calendar,
   DollarSign,
@@ -14,17 +15,27 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useAuthenticatedWebSocket } from '@/hooks/useAuthenticatedWebSocket';
+import { useInstrumentSubscriptions } from '@/hooks/useInstrumentSubscriptions';
 import { FormatBTCToUsdCurrencyString, FormatPriceToUsdCurrencyString } from '@/lib/formatters/currency';
 import { useBitcoinStore } from '@/store/bitcoin.store';
 import { useOptionStrategiesTypesStore } from '@/store/optionStrategiesTypes.store';
@@ -45,12 +56,17 @@ export default function EstrategiaDetailsPage() {
     getById,
     updateRollingConfig,
     roll,
-    unmount,
     getRollingEstimate,
     isLoading: isUpdating,
   } = useUserOptionStrategiesStore();
   const { get: getTypes, optionStrategiesTypes } = useOptionStrategiesTypesStore();
   const { bitcoin } = useBitcoinStore();
+
+  // WebSocket connection for real-time price updates
+  const webSocket = useAuthenticatedWebSocket({
+    autoConnect: true,
+    autoSubscribeToBtc: true,
+  });
 
   const [strategy, setStrategy] = useState<IUserOptionStrategies | null>(null);
   const [orders, setOrders] = useState<IOptionOrders[]>([]);
@@ -58,13 +74,48 @@ export default function EstrategiaDetailsPage() {
   const [isEditingRolling, setIsEditingRolling] = useState(false);
   const [rollingEstimate, setRollingEstimate] = useState<IRollingEstimate | null>(null);
   const [isLoadingEstimate, setIsLoadingEstimate] = useState(false);
+  const [showRollConfirmModal, setShowRollConfirmModal] = useState(false);
   const [rollingConfig, setRollingConfig] = useState<IUserOptionStrategiesTravaHorizontalData['rolling']>({
-    mode: RollingModeEnum.AUTOMATIC,
-    frequency: RollingFrequencyEnum.DAILY,
+    mode: RollingModeEnum.MANUAL,
+    frequency: RollingFrequencyEnum.WEEKLY,
     valueUsd: 0,
     sendMessage: false,
     minDaysBeforeExpiration: 0,
     isPartial: false,
+    apregoamento: {
+      enabled: false,
+      targetProfit: 0,
+      maxWaitTime: 24,
+      fallbackToMarket: true,
+    },
+  });
+
+  // Get instrument names from both rolling estimate positions and strategy balance for real-time price updates
+  const instrumentNames = useMemo(() => {
+    const instruments = new Set<string>();
+
+    // Add instruments from rolling estimate positions
+    if (rollingEstimate?.positions) {
+      rollingEstimate.positions.forEach((position) => {
+        instruments.add(position.instrument_name);
+      });
+    }
+
+    // Add instruments from strategy balance (active positions)
+    if (strategy?.balance) {
+      strategy.balance.forEach((position) => {
+        instruments.add(position.instrument_name);
+      });
+    }
+
+    return Array.from(instruments);
+  }, [rollingEstimate?.positions, strategy?.balance]);
+
+  // Subscribe to real-time price updates for the strategy's instruments
+  const { instrumentPrices } = useInstrumentSubscriptions({
+    webSocket: webSocket.webSocket,
+    instrumentNames,
+    autoSubscribe: true,
   });
 
   // Load rolling estimate
@@ -136,7 +187,12 @@ export default function EstrategiaDetailsPage() {
     setIsEditingRolling(false);
   };
 
-  const handleRoll = async () => {
+  const handleRollClick = () => {
+    setShowRollConfirmModal(true);
+  };
+
+  const handleRollConfirm = async () => {
+    setShowRollConfirmModal(false);
     const success = await roll(strategyId);
     if (success) {
       // Reload strategy data to reflect changes
@@ -148,40 +204,14 @@ export default function EstrategiaDetailsPage() {
     }
   };
 
-  const handleUnmount = async () => {
-    // Show confirmation dialog
-    const confirmed = window.confirm(
-      'Tem certeza que deseja desmontar esta estratégia? Esta ação não pode ser desfeita.',
-    );
-
-    if (confirmed) {
-      const success = await unmount(strategyId);
-      if (success) {
-        // Redirect to strategies list after successful unmount
-        router.push('/estrategias');
-      }
-    }
+  const handleRollCancel = () => {
+    setShowRollConfirmModal(false);
   };
 
   const getStrategyTypeName = () => {
     if (!strategy?.optionStrategyTypeId) return 'Estratégia';
     const type = optionStrategiesTypes.find((t) => t._id === strategy.optionStrategyTypeId);
     return type?.name || 'Estratégia';
-  };
-
-  const getStatusDisplay = (status?: string) => {
-    switch (status) {
-      case 'ACTIVE':
-        return 'Ativa';
-      case 'INACTIVE':
-        return 'Inativa';
-      case 'PENDING':
-        return 'Pendente';
-      case 'ERROR':
-        return 'Erro';
-      default:
-        return '—';
-    }
   };
 
   const getModeDisplay = (mode: string) => {
@@ -299,7 +329,7 @@ export default function EstrategiaDetailsPage() {
       </header>
 
       <div className="space-y-6">
-        <GeneralData strategy={strategy} />
+        <GeneralData strategy={strategy} instrumentPrices={instrumentPrices} />
 
         {/* Rolling Estimate */}
         {strategy && strategy.status === 'ACTIVE' && (
@@ -313,22 +343,23 @@ export default function EstrategiaDetailsPage() {
                   </CardTitle>
                   <CardDescription>Previsão do resultado se executar rolling agora.</CardDescription>
                 </div>
-                <Button variant="outline" size="sm" onClick={loadRollingEstimate} disabled={isLoadingEstimate}>
-                  {isLoadingEstimate ? 'Atualizando...' : 'Atualizar'}
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button variant="outline" size="sm" onClick={loadRollingEstimate} disabled={isLoadingEstimate}>
+                    {isLoadingEstimate ? 'Atualizando...' : 'Atualizar'}
+                  </Button>
+                  <Button
+                    onClick={handleRollClick}
+                    disabled={isUpdating || (rollingEstimate ? !rollingEstimate.canRoll : false)}
+                    variant="outline"
+                    className="flex items-center gap-2 bg-red-500/30 hover:bg-red-500/50 transition-colors"
+                  >
+                    <RotateCcw size={16} />
+                    {isUpdating ? 'Processando...' : 'Rolar Estratégia'}
+                  </Button>
+                </div>
               </div>
             </CardHeader>
             <CardContent>
-              <Button
-                onClick={handleRoll}
-                disabled={isUpdating || (rollingEstimate ? !rollingEstimate.canRoll : false)}
-                variant="outline"
-                className="flex items-center gap-2"
-              >
-                <RotateCcw size={16} />
-                {isUpdating ? 'Processando...' : 'Rolar Estratégia'}
-              </Button>
-
               {isLoadingEstimate ? (
                 <div className="space-y-3">
                   <div className="h-16 bg-muted/50 rounded-lg animate-pulse" />
@@ -340,77 +371,109 @@ export default function EstrategiaDetailsPage() {
                   {/* Summary metrics */}
                   <div className="p-4 bg-primary/5 rounded-lg border border-primary/20 mb-6">
                     <h4 className="text-sm font-medium mb-3 text-primary">Resumo da Estimativa</h4>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                      <div className="text-center">
-                        <p className="text-xs text-muted-foreground">Lucro de Mercado</p>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between p-2 border border-primary/10 rounded-md">
+                        <p className="text-sm text-muted-foreground">Lucro de Mercado</p>
                         <p
                           className={`text-lg font-bold ${
-                            rollingEstimate.estimates.totalMarketProfit >= 0 ? 'text-green-600' : 'text-red-600'
+                            rollingEstimate.estimates.legsProfit >= 0 ? 'text-green-600' : 'text-red-600'
                           }`}
                         >
-                          {FormatBTCToUsdCurrencyString(rollingEstimate.estimates.totalMarketProfit, bitcoin?.btcUsd)}
+                          {FormatBTCToUsdCurrencyString(rollingEstimate.estimates.legsProfit, bitcoin?.btcUsd)}
                         </p>
                       </div>
-                      <div className="text-center">
-                        <p className="text-xs text-muted-foreground">Lucro Combo</p>
+                      <div className="flex items-center justify-between p-2 border border-primary/10 rounded-md">
+                        <p className="text-sm text-muted-foreground">Lucro Combo</p>
                         <p
                           className={`text-lg font-bold ${
-                            rollingEstimate.estimates.totalComboProfit >= 0 ? 'text-green-600' : 'text-red-600'
+                            rollingEstimate.estimates.comboProfit >= 0 ? 'text-green-600' : 'text-red-600'
                           }`}
                         >
-                          {FormatBTCToUsdCurrencyString(rollingEstimate.estimates.totalComboProfit, bitcoin?.btcUsd)}
+                          {FormatBTCToUsdCurrencyString(rollingEstimate.estimates.comboProfit, bitcoin?.btcUsd)}
                         </p>
                       </div>
                     </div>
                   </div>
 
-                  {/* Current positions section */}
-                  {rollingEstimate.positions && rollingEstimate.positions.length > 0 && (
+                  {/* Current positions section - Only show short positions (amount < 0) */}
+                  {rollingEstimate.positions && rollingEstimate.positions.filter((p) => p.amount < 0).length > 0 && (
                     <div>
                       <h4 className="text-sm font-medium mb-3">Put a ser rolada:</h4>
                       <div className="space-y-2">
-                        {rollingEstimate.positions.map((position, index) => (
-                          <div
-                            key={index}
-                            className="flex items-center justify-between p-3 bg-blue-50/10 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800"
-                          >
-                            <div>
-                              <p className="font-medium text-sm">{position.instrument_name}</p>
-                              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                <span>Quantidade: {position.amount}</span>
-                                <span>• Preço Atual: {position.currentPrice.toFixed(4)} BTC</span>
-                              </div>
-                              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                <span>Bid: {position.bidPrice.toFixed(4)} BTC</span>
-                                <span>• Ask: {position.askPrice.toFixed(4)} BTC</span>
-                              </div>
-                            </div>
-                            <div className="text-right">
-                              <div className="space-y-1">
+                        {rollingEstimate.positions
+                          .filter((position) => position.amount < 0) // Only show short positions
+                          .map((position, index) => {
+                            // Get real-time price data for this instrument
+                            const realTimePrice = instrumentPrices.get(position.instrument_name);
+                            const currentPrice =
+                              realTimePrice?.marketPrice || realTimePrice?.currentPrice || position.currentPrice;
+                            const bidPrice = realTimePrice?.bidPrice || position.bidPrice;
+                            const askPrice = realTimePrice?.askPrice || position.askPrice;
+                            const hasRealTimeData = !!realTimePrice;
+
+                            return (
+                              <div
+                                key={index}
+                                className="flex items-center justify-between p-3 bg-blue-50/10 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800"
+                              >
                                 <div>
-                                  <p className="text-xs text-muted-foreground">Lucro Mercado</p>
-                                  <p
-                                    className={`font-medium text-sm ${
-                                      position.marketProfit >= 0 ? 'text-green-600' : 'text-red-600'
-                                    }`}
-                                  >
-                                    {FormatBTCToUsdCurrencyString(position.marketProfit, bitcoin?.btcUsd)}
-                                  </p>
+                                  <div className="flex items-center gap-2">
+                                    <p className="font-medium text-sm">{position.instrument_name}</p>
+                                    {hasRealTimeData && (
+                                      <div
+                                        className="w-2 h-2 bg-green-500 rounded-full animate-pulse"
+                                        title="Preço em tempo real"
+                                      />
+                                    )}
+                                  </div>
+                                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                    <span>Quantidade: {position.amount}</span>
+                                    <span>• Preço Atual: {currentPrice.toFixed(4)} BTC</span>
+                                  </div>
+                                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                    <span>Bid: {bidPrice.toFixed(4)} BTC</span>
+                                    <span>• Ask: {askPrice.toFixed(4)} BTC</span>
+                                  </div>
                                 </div>
-                                <div>
-                                  <p className="text-xs text-muted-foreground">Lucro Combo</p>
-                                  <p
-                                    className={`font-medium text-sm ${
-                                      position.comboProfit >= 0 ? 'text-green-600' : 'text-red-600'
-                                    }`}
-                                  >
-                                    {FormatBTCToUsdCurrencyString(position.comboProfit, bitcoin?.btcUsd)}
-                                  </p>
+                                <div className="text-right">
+                                  <div className="space-y-1">
+                                    <div>
+                                      <p className="text-xs text-muted-foreground">Lucro Mercado</p>
+                                      <p
+                                        className={`font-medium text-sm ${
+                                          position.marketProfit >= 0 ? 'text-green-600' : 'text-red-600'
+                                        }`}
+                                      >
+                                        {FormatBTCToUsdCurrencyString(position.marketProfit, bitcoin?.btcUsd)}
+                                      </p>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs text-muted-foreground">Lucro Combo</p>
+                                      <p
+                                        className={`font-medium text-sm ${
+                                          position.comboProfit >= 0 ? 'text-green-600' : 'text-red-600'
+                                        }`}
+                                      >
+                                        {FormatBTCToUsdCurrencyString(position.comboProfit, bitcoin?.btcUsd)}
+                                      </p>
+                                    </div>
+                                    {position.apregoamentoProfit !== undefined && (
+                                      <div>
+                                        <p className="text-xs text-muted-foreground">Lucro Apregoamento</p>
+                                        <p
+                                          className={`font-medium text-sm ${
+                                            position.apregoamentoProfit >= 0 ? 'text-green-600' : 'text-red-600'
+                                          }`}
+                                        >
+                                          {FormatBTCToUsdCurrencyString(position.apregoamentoProfit, bitcoin?.btcUsd)}
+                                        </p>
+                                      </div>
+                                    )}
+                                  </div>
                                 </div>
                               </div>
-                            </div>
-                          </div>
-                        ))}
+                            );
+                          })}
                       </div>
                     </div>
                   )}
@@ -553,35 +616,76 @@ export default function EstrategiaDetailsPage() {
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <div>
-                  <Label className="text-sm font-medium">Modo</Label>
-                  <p className="text-sm text-muted-foreground">
-                    {getModeDisplay(rollingConfig?.mode || RollingModeEnum.AUTOMATIC)}
-                  </p>
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div>
+                    <Label className="text-sm font-medium">Modo</Label>
+                    <p className="text-sm text-muted-foreground">
+                      {getModeDisplay(rollingConfig?.mode || RollingModeEnum.AUTOMATIC)}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-sm font-medium">Frequência</Label>
+                    <p className="text-sm text-muted-foreground">
+                      {getFrequencyDisplay(rollingConfig?.frequency || RollingFrequencyEnum.WEEKLY)}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-sm font-medium">Valor USD</Label>
+                    <p className="text-sm text-muted-foreground">${rollingConfig?.valueUsd}</p>
+                  </div>
+                  <div>
+                    <Label className="text-sm font-medium">Dias Mínimos Antes do Vencimento</Label>
+                    <p className="text-sm text-muted-foreground">{rollingConfig?.minDaysBeforeExpiration} dias</p>
+                  </div>
+                  <div>
+                    <Label className="text-sm font-medium">Enviar Mensagem</Label>
+                    <p className="text-sm text-muted-foreground">{rollingConfig?.sendMessage ? 'Sim' : 'Não'}</p>
+                  </div>
+                  <div>
+                    <Label className="text-sm font-medium">Rolling Parcial</Label>
+                    <p className="text-sm text-muted-foreground">{rollingConfig?.isPartial ? 'Sim' : 'Não'}</p>
+                  </div>
                 </div>
-                <div>
-                  <Label className="text-sm font-medium">Frequência</Label>
-                  <p className="text-sm text-muted-foreground">
-                    {getFrequencyDisplay(rollingConfig?.frequency || RollingFrequencyEnum.DAILY)}
-                  </p>
-                </div>
-                <div>
-                  <Label className="text-sm font-medium">Valor USD</Label>
-                  <p className="text-sm text-muted-foreground">${rollingConfig?.valueUsd}</p>
-                </div>
-                <div>
-                  <Label className="text-sm font-medium">Dias Mínimos Antes do Vencimento</Label>
-                  <p className="text-sm text-muted-foreground">{rollingConfig?.minDaysBeforeExpiration} dias</p>
-                </div>
-                <div>
-                  <Label className="text-sm font-medium">Enviar Mensagem</Label>
-                  <p className="text-sm text-muted-foreground">{rollingConfig?.sendMessage ? 'Sim' : 'Não'}</p>
-                </div>
-                <div>
-                  <Label className="text-sm font-medium">Rolling Parcial</Label>
-                  <p className="text-sm text-muted-foreground">{rollingConfig?.isPartial ? 'Sim' : 'Não'}</p>
-                </div>
+
+                {/* Apregoamento Configuration Display */}
+                {/* {rollingConfig?.apregoamento && (
+                  <div className="p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <h4 className="text-sm font-medium mb-3 text-blue-900 dark:text-blue-100">
+                      Configuração de Apregoamento
+                    </h4>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                      <div>
+                        <Label className="text-sm font-medium">Apregoamento Ativado</Label>
+                        <p className="text-sm text-muted-foreground">
+                          {rollingConfig.apregoamento.enabled ? 'Sim' : 'Não'}
+                        </p>
+                      </div>
+                      {rollingConfig.apregoamento.enabled && (
+                        <>
+                          <div>
+                            <Label className="text-sm font-medium">Lucro Alvo (USD)</Label>
+                            <p className="text-sm text-muted-foreground">
+                              ${rollingConfig.apregoamento.targetProfit || 0}
+                            </p>
+                          </div>
+                          <div>
+                            <Label className="text-sm font-medium">Tempo Máximo de Espera</Label>
+                            <p className="text-sm text-muted-foreground">
+                              {rollingConfig.apregoamento.maxWaitTime || 24} horas
+                            </p>
+                          </div>
+                          <div>
+                            <Label className="text-sm font-medium">Fallback para Mercado</Label>
+                            <p className="text-sm text-muted-foreground">
+                              {rollingConfig.apregoamento.fallbackToMarket ? 'Sim' : 'Não'}
+                            </p>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )} */}
               </div>
             )}
           </CardContent>
@@ -790,6 +894,90 @@ export default function EstrategiaDetailsPage() {
         {/* Unmount Strategy Card */}
         <UnmountStrategy strategy={strategy} />
       </div>
+
+      {/* Roll Confirmation Modal */}
+      <Dialog open={showRollConfirmModal} onOpenChange={setShowRollConfirmModal}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-orange-100 dark:bg-orange-900 rounded-lg">
+                <AlertTriangle className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+              </div>
+              <div>
+                <DialogTitle>Confirmar Rolling da Estratégia</DialogTitle>
+                <DialogDescription className="mt-1">Tem certeza que deseja rolar esta estratégia?</DialogDescription>
+              </div>
+            </div>
+          </DialogHeader>
+
+          <div className="py-4">
+            <div className="p-4 bg-amber-950/20 rounded-lg border border-amber-800">
+              <div className="flex items-start gap-3">
+                <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
+                <div className="text-sm">
+                  <p className="font-medium text-amber-900 dark:text-amber-100 mb-1">Aviso Importante</p>
+                  <p className="text-amber-800 dark:text-amber-200">
+                    Esta ação irá fechar as posições atuais e abrir novas posições com vencimento posterior. Esta
+                    operação não pode ser desfeita.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Show rolling estimate summary if available */}
+            {rollingEstimate && (
+              <div className="mt-4 p-4 bg-blue-950/20 rounded-lg border border-blue-800">
+                <h4 className="text-sm font-medium mb-3 text-blue-900 dark:text-blue-100">Resumo da Estimativa</h4>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Lucro de Mercado:</span>
+                    <span
+                      className={`font-medium ${
+                        rollingEstimate.estimates.legsProfit >= 0 ? 'text-green-600' : 'text-red-600'
+                      }`}
+                    >
+                      {FormatBTCToUsdCurrencyString(rollingEstimate.estimates.legsProfit, bitcoin?.btcUsd)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Lucro Combo:</span>
+                    <span
+                      className={`font-medium ${
+                        rollingEstimate.estimates.comboProfit >= 0 ? 'text-green-600' : 'text-red-600'
+                      }`}
+                    >
+                      {FormatBTCToUsdCurrencyString(rollingEstimate.estimates.comboProfit, bitcoin?.btcUsd)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={handleRollCancel} disabled={isUpdating}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleRollConfirm}
+              disabled={isUpdating}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              {isUpdating ? (
+                <>
+                  <RotateCcw className="w-4 h-4 mr-2 animate-spin" />
+                  Processando...
+                </>
+              ) : (
+                <>
+                  <RotateCcw className="w-4 h-4 mr-2" />
+                  Confirmar Rolling
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

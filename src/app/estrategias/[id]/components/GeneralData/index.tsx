@@ -2,6 +2,7 @@
 
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { InstrumentPrice } from '@/hooks/useInstrumentSubscriptions';
 import { FormatBTCToUsdCurrencyString, FormatPriceToUsdCurrencyString } from '@/lib/formatters/currency';
 import { useBitcoinStore } from '@/store/bitcoin.store';
 import { IUserOptionStrategies } from '@/types/UserOptionStrategies';
@@ -11,7 +12,6 @@ import {
   CalendarIcon,
   CheckCircleIcon,
   ClockIcon,
-  DollarSignIcon,
   RotateCcwIcon,
   ShieldIcon,
   TrendingDownIcon,
@@ -19,8 +19,69 @@ import {
   XCircleIcon,
 } from 'lucide-react';
 
-export default function GeneralData({ strategy }: { strategy: IUserOptionStrategies }) {
+interface GeneralDataProps {
+  strategy: IUserOptionStrategies;
+  instrumentPrices?: Map<string, InstrumentPrice>;
+}
+
+export default function GeneralData({ strategy, instrumentPrices }: GeneralDataProps) {
   const { bitcoin } = useBitcoinStore();
+
+  // Calculate structural risk based on actual strike differences
+  const calculateStructuralRisk = () => {
+    if (!strategy.balance || strategy.balance.length === 0) {
+      // Fallback to strategy data
+      if (strategy.optionStrategyData) {
+        const maxStrikeSoldPut = strategy.optionStrategyData.maxStrikeSoldPut || 0;
+        const contractQuantity = strategy.optionStrategyData.contractQuantity || 0;
+        return maxStrikeSoldPut * contractQuantity;
+      }
+      return strategy.riskMax || 0;
+    }
+
+    // Find long and short positions
+    const longPositions = strategy.balance.filter((pos) => pos.amount > 0);
+    const shortPositions = strategy.balance.filter((pos) => pos.amount < 0);
+
+    if (longPositions.length === 0 || shortPositions.length === 0) {
+      // Fallback if we don't have both long and short positions
+      if (strategy.optionStrategyData) {
+        const maxStrikeSoldPut = strategy.optionStrategyData.maxStrikeSoldPut || 0;
+        const contractQuantity = strategy.optionStrategyData.contractQuantity || 0;
+        return maxStrikeSoldPut * contractQuantity;
+      }
+      return strategy.riskMax || 0;
+    }
+
+    // Extract strike prices from instrument names
+    // Format: BTC-29MAR24-65000-P (strike is the number before the last letter)
+    const extractStrike = (instrumentName: string): number => {
+      const parts = instrumentName.split('-');
+      if (parts.length >= 3) {
+        const strikeStr = parts[parts.length - 2];
+        return parseFloat(strikeStr) || 0;
+      }
+      return 0;
+    };
+
+    // Get strikes from positions
+    const longStrikes = longPositions.map((pos) => extractStrike(pos.instrument_name));
+    const shortStrikes = shortPositions.map((pos) => extractStrike(pos.instrument_name));
+
+    if (longStrikes.length === 0 || shortStrikes.length === 0) {
+      return strategy.riskMax || 0;
+    }
+
+    // Calculate strike difference (assuming we take the first of each for simplicity)
+    // In a more complex scenario, you might want to match specific pairs
+    const strikeDifference = Math.abs(longStrikes[0] - shortStrikes[0]);
+    const contractQuantity = Math.abs(longPositions[0].amount) || strategy.optionStrategyData?.contractQuantity || 0;
+
+    return strikeDifference * contractQuantity;
+  };
+
+  const structuralRisk = calculateStructuralRisk();
+  const currentRisk = Math.max(0, structuralRisk - (strategy.currentProfit || 0));
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -76,7 +137,7 @@ export default function GeneralData({ strategy }: { strategy: IUserOptionStrateg
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="group relative overflow-hidden rounded-xl p-4 border hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
+          {/* <div className="group relative overflow-hidden rounded-xl p-4 border hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
             <div className="flex items-center gap-4">
               <div className="p-3 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg">
                 <DollarSignIcon className="w-5 h-5 text-white" />
@@ -89,7 +150,7 @@ export default function GeneralData({ strategy }: { strategy: IUserOptionStrateg
               </div>
             </div>
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-          </div>
+          </div> */}
 
           <div className="group relative overflow-hidden rounded-xl p-4 border transition-all duration-300 hover:shadow-lg hover:scale-[1.02]">
             <div className="flex items-center gap-4">
@@ -130,10 +191,8 @@ export default function GeneralData({ strategy }: { strategy: IUserOptionStrateg
                 <ShieldIcon className="w-5 h-5 text-white" />
               </div>
               <div className="flex-1">
-                <p className="text-xs font-medium uppercase tracking-wide">Risco Máximo</p>
-                <p className="text-lg font-bold mt-1">
-                  {strategy.riskMax !== undefined ? FormatPriceToUsdCurrencyString(strategy.riskMax) : '—'}
-                </p>
+                <p className="text-xs font-medium uppercase tracking-wide">Risco Estrutural Real</p>
+                <p className="text-lg font-bold mt-1">{FormatPriceToUsdCurrencyString(structuralRisk)}</p>
               </div>
             </div>
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -146,9 +205,7 @@ export default function GeneralData({ strategy }: { strategy: IUserOptionStrateg
               </div>
               <div className="flex-1">
                 <p className="text-xs font-medium uppercase tracking-wide">Risco Atual</p>
-                <p className="text-lg font-bold mt-1">
-                  {strategy.currentRisk !== undefined ? FormatPriceToUsdCurrencyString(strategy.currentRisk) : '—'}
-                </p>
+                <p className="text-lg font-bold mt-1">{FormatPriceToUsdCurrencyString(currentRisk)}</p>
               </div>
             </div>
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -198,78 +255,181 @@ export default function GeneralData({ strategy }: { strategy: IUserOptionStrateg
               <h3 className="text-lg font-semibold">Posições Ativas</h3>
             </div>
             <div className="grid gap-3">
-              {strategy.balance.map((position, index) => (
-                <div
-                  key={index}
-                  className="group relative overflow-hidden rounded-xl p-4 border hover:shadow-lg transition-all duration-300 hover:scale-[1.01]"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div
-                        className={`p-3 rounded-xl shadow-lg ${
-                          position.amount > 0
-                            ? 'bg-green-500 to-green-600'
-                            : position.amount < 0
-                            ? 'bg-red-500 to-red-600'
-                            : 'bg-gray-500 to-gray-600'
-                        }`}
-                      >
-                        {position.amount > 0 ? (
-                          <TrendingUpIcon className="w-4 h-4 text-white" />
-                        ) : position.amount < 0 ? (
-                          <TrendingDownIcon className="w-4 h-4 text-white" />
-                        ) : (
-                          <ActivityIcon className="w-4 h-4 text-white" />
-                        )}
-                      </div>
-                      <div>
-                        <p className="font-medium text-gray-100 text-sm">{position.instrument_name}</p>
-                        <p
-                          className={`text-xs uppercase tracking-wide ${
+              {strategy.balance.map((position, index) => {
+                // Get real-time price data for this instrument
+                const realTimePrice = instrumentPrices?.get(position.instrument_name);
+                const hasRealTimeData = !!realTimePrice;
+
+                return (
+                  <div
+                    key={index}
+                    className="group relative overflow-hidden rounded-xl p-4 border hover:shadow-lg transition-all duration-300 hover:scale-[1.01]"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div
+                          className={`p-3 rounded-xl shadow-lg ${
                             position.amount > 0
-                              ? 'text-green-600 dark:text-green-400'
+                              ? 'bg-green-500 to-green-600'
                               : position.amount < 0
-                              ? 'text-red-600 dark:text-red-400'
-                              : 'text-gray-600 dark:text-gray-400'
+                              ? 'bg-red-500 to-red-600'
+                              : 'bg-gray-500 to-gray-600'
                           }`}
                         >
-                          {position.amount > 0
-                            ? 'Posição Comprada'
-                            : position.amount < 0
-                            ? 'Posição Vendida'
-                            : 'Posição Zerada'}
+                          {position.amount > 0 ? (
+                            <TrendingUpIcon className="w-4 h-4 text-white" />
+                          ) : position.amount < 0 ? (
+                            <TrendingDownIcon className="w-4 h-4 text-white" />
+                          ) : (
+                            <ActivityIcon className="w-4 h-4 text-white" />
+                          )}
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <p className="font-medium text-gray-100 text-sm">{position.instrument_name}</p>
+                            {hasRealTimeData && (
+                              <div
+                                className="w-2 h-2 bg-green-500 rounded-full animate-pulse"
+                                title="Preço em tempo real"
+                              />
+                            )}
+                          </div>
+                          <p
+                            className={`text-xs uppercase tracking-wide ${
+                              position.amount > 0
+                                ? 'text-green-600 dark:text-green-400'
+                                : position.amount < 0
+                                ? 'text-red-600 dark:text-red-400'
+                                : 'text-gray-600 dark:text-gray-400'
+                            }`}
+                          >
+                            {position.amount > 0
+                              ? 'Posição Comprada'
+                              : position.amount < 0
+                              ? 'Posição Vendida'
+                              : 'Posição Zerada'}
+                          </p>
+                          {hasRealTimeData && (
+                            <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                              <div className="flex items-center gap-2">
+                                <span>
+                                  Preço:{' '}
+                                  {realTimePrice?.marketPrice?.toFixed(4) ||
+                                    realTimePrice?.currentPrice?.toFixed(4) ||
+                                    '—'}{' '}
+                                  BTC
+                                </span>
+                                {realTimePrice?.priceChanged && (
+                                  <span
+                                    className={`text-xs ${
+                                      realTimePrice.changeDirection === 'up'
+                                        ? 'text-green-500'
+                                        : realTimePrice.changeDirection === 'down'
+                                        ? 'text-red-500'
+                                        : 'text-gray-500'
+                                    }`}
+                                  >
+                                    {realTimePrice.changeDirection === 'up'
+                                      ? '↗'
+                                      : realTimePrice.changeDirection === 'down'
+                                      ? '↘'
+                                      : '→'}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p
+                          className={`text-lg font-bold ${
+                            position.amount > 0
+                              ? 'text-green-700 dark:text-green-300'
+                              : position.amount < 0
+                              ? 'text-red-700 dark:text-red-300'
+                              : 'text-gray-700 dark:text-gray-300'
+                          }`}
+                        >
+                          Posição: {position.amount > 0 ? '+' : ''}
+                          {position.amount.toFixed(1)}
                         </p>
+                        <div className="space-y-1">
+                          <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">
+                            {hasRealTimeData ? 'Valor Atual da Trava' : 'Valor da Posição'}
+                          </p>
+                          <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">
+                            {(() => {
+                              // Calculate current spread cost: Bid of long put - Ask of short put
+                              if (hasRealTimeData && realTimePrice) {
+                                const bidPrice = realTimePrice?.parsed?.bid_price || realTimePrice?.bidPrice || 0;
+                                const askPrice = realTimePrice?.parsed?.ask_price || realTimePrice?.askPrice || 0;
+
+                                if (position.amount > 0) {
+                                  // Long position: use bid price (what we can sell for)
+                                  const currentValue = position.amount * bidPrice;
+                                  return FormatBTCToUsdCurrencyString(Math.abs(currentValue), bitcoin?.btcUsd);
+                                } else if (position.amount < 0) {
+                                  // Short position: use ask price (what we need to buy back for)
+                                  const currentValue = Math.abs(position.amount) * askPrice;
+                                  return FormatBTCToUsdCurrencyString(currentValue, bitcoin?.btcUsd);
+                                }
+                              }
+
+                              // Fallback to original calculation if no real-time data
+                              return FormatBTCToUsdCurrencyString(Math.abs(position.amount), bitcoin?.btcUsd);
+                            })()}
+                          </p>
+                          <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">
+                            {(() => {
+                              // Calculate current spread cost: Bid of long put - Ask of short put
+                              if (hasRealTimeData && realTimePrice) {
+                                const bidPrice = realTimePrice?.parsed?.bid_price || realTimePrice?.bidPrice || 0;
+                                const askPrice = realTimePrice?.parsed?.ask_price || realTimePrice?.askPrice || 0;
+
+                                if (position.amount > 0) {
+                                  // Long position: use bid price (what we can sell for)
+                                  const currentValue = position.amount * bidPrice;
+                                  return `${currentValue.toFixed(4)} BTC`;
+                                } else if (position.amount < 0) {
+                                  // Short position: use ask price (what we need to buy back for)
+                                  const currentValue = Math.abs(position.amount) * askPrice;
+                                  return `${currentValue.toFixed(4)} BTC`;
+                                }
+                              }
+
+                              // Fallback to original calculation if no real-time data
+                              return `${Math.abs(position.amount).toFixed(4)} BTC`;
+                            })()}
+                          </p>
+                        </div>
+                        {hasRealTimeData && (
+                          <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                            <div className="flex items-center gap-1">
+                              <span>
+                                Bid: {realTimePrice?.parsed?.bid_price || realTimePrice?.bidPrice?.toFixed(4) || '—'}
+                              </span>
+                              <span>•</span>
+                              <span>
+                                Ask: {realTimePrice?.parsed?.ask_price || realTimePrice?.askPrice?.toFixed(4) || '—'}
+                              </span>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
-                    <div className="text-right">
-                      <p
-                        className={`text-lg font-bold ${
-                          position.amount > 0
-                            ? 'text-green-700 dark:text-green-300'
-                            : position.amount < 0
-                            ? 'text-red-700 dark:text-red-300'
-                            : 'text-gray-700 dark:text-gray-300'
-                        }`}
-                      >
-                        {position.amount > 0 ? '+' : ''}
-                        {position.amount.toFixed(8)} BTC
-                      </p>
-                      <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">
-                        {FormatBTCToUsdCurrencyString(Math.abs(position.amount), bitcoin?.btcUsd)}
-                      </p>
-                    </div>
+                    <div
+                      className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
+                        position.amount > 0
+                          ? 'bg-gradient-to-r from-green-500/5 to-transparent'
+                          : position.amount < 0
+                          ? 'bg-gradient-to-r from-red-500/5 to-transparent'
+                          : 'bg-gradient-to-r from-gray-500/5 to-transparent'
+                      }`}
+                    />
                   </div>
-                  <div
-                    className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
-                      position.amount > 0
-                        ? 'bg-gradient-to-r from-green-500/5 to-transparent'
-                        : position.amount < 0
-                        ? 'bg-gradient-to-r from-red-500/5 to-transparent'
-                        : 'bg-gradient-to-r from-gray-500/5 to-transparent'
-                    }`}
-                  />
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         ) : (

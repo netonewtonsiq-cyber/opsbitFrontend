@@ -64,6 +64,12 @@ export interface IUserOptionStrategiesTravaHorizontalData {
     sendMessage?: boolean;
     minDaysBeforeExpiration?: number;
     isPartial?: boolean;
+    apregoamento?: {
+      enabled?: boolean;
+      targetProfit?: number; // Target profit in USD for apregoamento
+      maxWaitTime?: number; // Maximum time to wait for limit order to fill (in hours)
+      fallbackToMarket?: boolean; // Whether to fallback to market if limit order doesn't fill
+    };
     // partials?: [{
     //     quantity?: number;
     // 	minDaysBeforeExpiration?: number;

@@ -255,7 +255,14 @@ export const useInstrumentSubscriptions = (
         unsubscribeFromInstrument(instrumentName);
       }
     });
-  }, [autoSubscribe, isAuthenticated, instrumentNames, subscribeToInstrument, unsubscribeFromInstrument]); // Removed subscribedInstruments from dependencies to prevent infinite loops
+  }, [
+    autoSubscribe,
+    isAuthenticated,
+    instrumentNames,
+    subscribeToInstrument,
+    unsubscribeFromInstrument,
+    subscribedInstruments,
+  ]); // Removed subscribedInstruments from dependencies to prevent infinite loops
 
   // Clean up subscriptions on unmount
   useEffect(() => {

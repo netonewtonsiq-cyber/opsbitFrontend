@@ -26,7 +26,6 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useAuthStore } from '@/store/authStore';
 import { useUserStore } from '@/store/userStore';
-import { toast } from 'sonner';
 import type { LucideIcon } from 'lucide-react';
 import {
   ChartAreaIcon,
@@ -47,6 +46,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 
 // Type definitions for menu items
 type MenuItem = {
@@ -112,8 +112,8 @@ const items: MenuItem[] = [
   //   icon: BookOpen,
   // },
   {
-    title: 'Resultados (em breve)',
-    url: '/',
+    title: 'Resultados',
+    url: '/resultados',
     icon: ChartBarIcon,
   },
   {
@@ -170,24 +170,18 @@ export function AppSidebar() {
     setIsLoggingOut(true);
 
     try {
-      // Call the logout API endpoint
-      await UserAPI.logout();
+      UserAPI.logout();
     } catch (error) {
       console.error('Error calling logout API:', error);
       // Continue with logout even if API call fails
+    } finally {
+      clearUser();
+      authLogout();
+      await localStorage.clear();
+      await sessionStorage.clear();
+      // Redirect to login page
+      window.location.href = '/login';
     }
-
-    // Clear auth data from auth store
-    authLogout();
-
-    // Clear user data from user store
-    clearUser();
-
-    // Clear user data from localStorage (for backward compatibility)
-    localStorage.clear();
-
-    // Redirect to login page
-    window.location.href = '/login';
   };
 
   // Get user name and email from Zustand store or use defaults
@@ -225,7 +219,7 @@ export function AppSidebar() {
             <User className="w-4 h-4 mr-2" />
             Perfil
           </DropdownMenuItem>
-          <DropdownMenuItem className="cursor-pointer" onClick={() => toast("Em breve...")}>
+          <DropdownMenuItem className="cursor-pointer" onClick={() => toast('Em breve...')}>
             <Settings className="w-4 h-4 mr-2" />
             Configurações
           </DropdownMenuItem>

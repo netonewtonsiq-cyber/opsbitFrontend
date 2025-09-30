@@ -10,8 +10,8 @@ export interface IRollingEstimate {
   totalPositions: number;
   activePositions: number;
   estimates: {
-    totalMarketProfit: number;
-    totalComboProfit: number;
+    comboProfit: number;
+    legsProfit: number;
     recommendedProfit: number;
     useComboExecution: boolean;
   };
@@ -20,6 +20,7 @@ export interface IRollingEstimate {
     amount: number;
     marketProfit: number;
     comboProfit: number;
+    apregoamentoProfit?: number;
     currentPrice: number;
     bidPrice: number;
     askPrice: number;
@@ -31,6 +32,12 @@ export interface IRollingEstimate {
     sendMessage: boolean;
     minDaysBeforeExpiration: number;
     isPartial: boolean;
+    apregoamento?: {
+      enabled: boolean;
+      targetProfit: number;
+      maxWaitTime: number;
+      fallbackToMarket: boolean;
+    };
   };
   currentProfit: number;
   canRoll: boolean;

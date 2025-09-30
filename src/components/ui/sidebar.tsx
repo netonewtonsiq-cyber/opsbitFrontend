@@ -82,7 +82,7 @@ function SidebarProvider({
     if (!bitcoin && user) {
       getBitcoin();
     }
-  }, [bitcoin, getBitcoin]);
+  }, [bitcoin, getBitcoin, user]);
 
   const isMobile = useIsMobile();
   const [openMobile, setOpenMobile] = React.useState(false);

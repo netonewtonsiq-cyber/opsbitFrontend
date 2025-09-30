@@ -282,7 +282,7 @@ export const useWebSocket = (config: WebSocketConfig) => {
     return () => {
       disconnect();
     };
-  }, [autoConnect, token]); // Removed connect and disconnect from dependencies to prevent re-connections
+  }, [autoConnect, token, connect, disconnect]); // Removed connect and disconnect from dependencies to prevent re-connections
 
   // Cleanup on unmount
   useEffect(() => {
