@@ -183,7 +183,7 @@ export default function SeguroTab() {
                   <h3 className="text-sm font-bold text-muted-foreground">Filtre por vencimento:</h3>
                 </div>
 
-                {((bestInsurances as IBestInsurancesGroup[]) || []).slice(0, 3).map((g) => {
+                {((bestInsurances as IBestInsurancesGroup[]) || []).map((g) => {
                   const active = activeExpiryFilters.includes(g.expiryRaw);
                   return (
                     <Button
