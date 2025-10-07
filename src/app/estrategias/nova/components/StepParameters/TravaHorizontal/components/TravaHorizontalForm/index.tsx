@@ -52,7 +52,10 @@ export default function TravaHorizontalForm({ values, onChange }: TravaHorizonta
                 inputMode="decimal"
                 placeholder="0.1"
                 value={values.contractQuantity.toString()}
-                onChange={(e) => onChange({ contractQuantity: e.target.value })}
+                onChange={(e) => {
+                  onChange({ contractQuantity: e.target.value });
+                  onChange({ maxStrikeSoldPut: `$${Number(e.target.value) * 25000}` });
+                }}
               />
               <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
                 Contratos

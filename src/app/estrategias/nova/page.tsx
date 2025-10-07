@@ -46,7 +46,7 @@ export default function NovaEstrategiaPage() {
     maxStructuralRiskUsd: '2500',
     optionType: 'PUT',
     onlyCurrentStrike: false,
-    maxStrikeSoldPut: Math.round(bitcoin?.btcUsd ?? 0 + 2000).toString(), // btc usd price + 2000 math round
+    maxStrikeSoldPut: (Math.round((bitcoin?.btcUsd ?? 0 + 2000) / 1000) * 1000).toString(),
     minWeeksBetweenExpirations: '15',
     rolling: {
       mode: 'MANUAL',
