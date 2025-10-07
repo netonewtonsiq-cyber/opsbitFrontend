@@ -205,7 +205,7 @@ export default function SeguroTab() {
               </div>
             </div>
             {settlementPriceDetails?.settlementPriceUsd && (
-              <div className="text-sm text-muted-foreground mb-1">
+              <div className="text-lg font-bold text-primary mb-1">
                 Preço de liquidação:{' '}
                 {FormatPriceToUsdCurrencyString(Math.round(settlementPriceDetails?.settlementPriceUsd))} USD
               </div>

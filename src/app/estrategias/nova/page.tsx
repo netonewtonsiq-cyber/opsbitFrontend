@@ -11,6 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { parseBrazilianCurrencyToNumber } from '@/lib/formatters/currency';
 import { cn } from '@/lib/utils';
+import { useBitcoinStore } from '@/store/bitcoin.store';
 import { useOptionStrategiesTypesStore } from '@/store/optionStrategiesTypes.store';
 import { useUserOptionStrategiesStore } from '@/store/userOptionStrategies.store';
 import { useUserStore } from '@/store/userStore';
@@ -37,14 +38,16 @@ export default function NovaEstrategiaPage() {
   const router = useRouter();
   const [currentStep, setCurrentStep] = React.useState<number>(1);
   const [isCreatingStrategy, setIsCreatingStrategy] = React.useState<boolean>(false);
+  const { bitcoin } = useBitcoinStore();
   const [form, setForm] = React.useState<StrategyFormState>({
     selectedType: null,
-    maxExpiration: '',
-    contractQuantity: '',
-    maxStructuralRiskUsd: '',
+    maxExpiration: '6',
+    contractQuantity: '0.1',
+    maxStructuralRiskUsd: '2500',
     optionType: 'PUT',
-    maxStrikeSoldPut: '',
-    minWeeksBetweenExpirations: '',
+    onlyCurrentStrike: false,
+    maxStrikeSoldPut: Math.round(bitcoin?.btcUsd ?? 0 + 2000).toString(), // btc usd price + 2000 math round
+    minWeeksBetweenExpirations: '15',
     rolling: {
       mode: 'MANUAL',
       sendMessage: false,
@@ -94,6 +97,7 @@ export default function NovaEstrategiaPage() {
         contractQuantity: Number(form.contractQuantity),
         maxStructuralRiskUsd: Number(parseBrazilianCurrencyToNumber(form.maxStructuralRiskUsd)),
         optionType: form.optionType,
+        onlyCurrentStrike: form.onlyCurrentStrike,
         maxStrikeSoldPut: Number(parseBrazilianCurrencyToNumber(form.maxStrikeSoldPut)),
         minWeeksBetweenExpirations: Number(form.minWeeksBetweenExpirations),
 
@@ -218,13 +222,17 @@ export default function NovaEstrategiaPage() {
       </section>
 
       {currentStep >= 4 && (
-        <footer className="fixed bottom-0 right-0 bg-background/95 backdrop-blur-sm border-t p-4 flex items-center justify-between z-[100]" style={{ left: 'var(--sidebar-width, 280px)' }}>
+        <footer
+          className="fixed bottom-0 right-0 bg-background/95 backdrop-blur-sm border-t p-4 flex items-center justify-between z-[100]"
+          style={{ left: 'var(--sidebar-width, 280px)' }}
+        >
           <Button variant="outline" onClick={goPrev} disabled={currentStep === 1}>
             <ChevronLeft /> Voltar
           </Button>
           {currentStep < 4 ? (
             <Button onClick={goNext} disabled={currentStep === 1 && !canContinueFromStep1}>
-              Continuar<ChevronRight />
+              Continuar
+              <ChevronRight />
             </Button>
           ) : (
             <Button type="button" onClick={handleCreateStrategy} disabled={isCreatingStrategy}>

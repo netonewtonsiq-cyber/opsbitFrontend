@@ -12,13 +12,6 @@ export const API = Axios.create({
   },
 });
 
-export const API_FILES = Axios.create({
-  baseURL: `${API_URL}/api`,
-  headers: {
-    'Content-Type': 'multipart/form-data',
-  },
-});
-
 export function useSWRFetch<Data = unknown, Error = unknown>(url: string, params?: object) {
   const { data, error } = useSWR<Data, Error>(url, async (url: string) => {
     const response = await API.get(url, { params });
@@ -34,7 +27,6 @@ export const setToken = (token: string) => {
   window.localStorage.setItem('token', token);
 
   API.defaults.headers.Authorization = `Bearer ${token}`;
-  API_FILES.defaults.headers.Authorization = `Bearer ${token}`;
 };
 
 export const getAndSetToken = async () => {
@@ -64,30 +56,13 @@ API.interceptors.response.use(
         window.location.href = '/login';
       }
     }
-
-    return Promise.reject(error?.response?.data || error);
-  },
-);
-
-API_FILES.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    if (error.response?.status === 401) {
-      // Prevent infinite redirects - only redirect if not already on login/auth pages
-      const currentPath = window.location.pathname;
-      const isOnAuthPage =
-        currentPath === '/login' ||
-        currentPath === '/register' ||
-        currentPath === '/' ||
-        currentPath.includes('reset-password');
-
-      if (!isOnAuthPage) {
-        window.localStorage.clear();
-        window.localStorage.removeItem('token');
-        window.localStorage.removeItem('user');
-        window.location.href = '/login';
-      }
-    }
+    // else if (error.response?.status === 402) {
+    //   const { user } = error.response.data || {};
+    //   if (user) {
+    //     useUserStore.getState().setUser(user);
+    //   }
+    //   window.location.href = '/assinatura';
+    // }
 
     return Promise.reject(error?.response?.data || error);
   },

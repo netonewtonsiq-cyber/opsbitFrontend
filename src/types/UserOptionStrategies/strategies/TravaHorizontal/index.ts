@@ -23,6 +23,9 @@ export interface IUserOptionStrategiesTravaHorizontalData {
   // Put ou call?
   optionType?: 'PUT' | 'CALL';
 
+  // Apenas strike atual
+  onlyCurrentStrike?: boolean;
+
   // Strike máximo da put vendida
   maxStrikeSoldPut?: number;
 

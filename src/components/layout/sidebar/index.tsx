@@ -308,15 +308,17 @@ export function AppSidebar() {
             <div className="flex items-center gap-2 justify-center">
               {/* Show logo only in expanded state */}
               <div className="group-data-[collapsible=icon]:hidden">
-                <div className="flex items-center rounded-lg p-2">
-                  <Image src="/logo.png" alt="Logo ProteusTrade" width={100} height={50} />
-                  <span className="text-xs text-muted-foreground italic font-bold mt-2.5">Beta</span>
+                <div
+                  className="flex flex-col gap-0 items-center rounded-lg p-2 rounded-2xl bg-primary flex items-center justify-center shadow-lg"
+                  style={{ borderRadius: '0.75rem' }}
+                >
+                  <Image src="/logo.png" alt="Logo Opsbit" width={100} height={50} />
                 </div>
               </div>
 
               {/* Show logo only in minimized state */}
               <div className="group-data-[collapsible=icon]:flex hidden">
-                <Image src="/favicon-32x32.png" alt="Logo ProteusTrade" width={30} height={30} />
+                <Image src="/favicon-32x32.png" alt="Logo Opsbit" width={30} height={30} />
               </div>
             </div>
 

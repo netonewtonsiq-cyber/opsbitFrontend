@@ -1,4 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -138,6 +139,19 @@ export default function TravaHorizontalForm({ values, onChange }: TravaHorizonta
               </span>
             </div>
             <p className="text-xs text-muted-foreground">Preço de exercício máximo para a put vendida</p>
+          </div>
+          <div className="grid gap-2">
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="onlyCurrentStrike"
+                checked={values.onlyCurrentStrike}
+                onCheckedChange={(checked) => onChange({ onlyCurrentStrike: checked as boolean })}
+              />
+              <Label htmlFor="onlyCurrentStrike" className="text-sm font-medium">
+                Apenas strike atual
+              </Label>
+            </div>
+            <p className="text-xs text-muted-foreground">Buscar opções apenas com o strike atual do ativo</p>
           </div>
 
           <div className="grid gap-2">

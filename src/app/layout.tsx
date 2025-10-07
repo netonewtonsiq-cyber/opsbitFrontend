@@ -5,28 +5,28 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: 'ProteusTrade - Plataforma de Gestão de Investimentos',
-    template: '%s | ProteusTrade',
+    default: 'Opsbit - Plataforma de Gestão de Investimentos',
+    template: '%s | Opsbit',
   },
   description: 'Gerencie suas operações de investimentos em criptomoedas com facilidade.',
   keywords: ['criptomoedas', 'investimentos', 'trading', 'cripto', 'cripto trading', 'cripto investimentos'],
-  authors: [{ name: 'ProteusTrade Team' }],
-  creator: 'ProteusTrade',
-  publisher: 'ProteusTrade',
+  authors: [{ name: 'Opsbit Team' }],
+  creator: 'Opsbit',
+  publisher: 'Opsbit',
   formatDetection: {
     email: false,
     address: false,
     telephone: false,
   },
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://proteustrade.app'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://opsbit.app'),
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    title: 'ProteusTrade - Plataforma de Gestão de Investimentos',
+    title: 'Opsbit - Plataforma de Gestão de Investimentos',
     description: 'Gerencie suas operações de investimentos em criptomoedas com facilidade.',
     url: '/',
-    siteName: 'ProteusTrade',
+    siteName: 'Opsbit',
     locale: 'pt_BR',
     type: 'website',
     images: [
@@ -34,13 +34,13 @@ export const metadata: Metadata = {
         url: '/logo.png',
         width: 1200,
         height: 630,
-        alt: 'ProteusTrade - Plataforma de Gestão de Investimentos',
+        alt: 'Opsbit - Plataforma de Gestão de Investimentos',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ProteusTrade - Plataforma de Gestão de Investimentos',
+    title: 'Opsbit - Plataforma de Gestão de Investimentos',
     description: 'Gerencie suas operações de investimentos em criptomoedas com facilidade.',
     images: ['/logo.png'],
   },
@@ -76,9 +76,9 @@ export default function RootLayout({
         <meta name="theme-color" content="#222222" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="ProteusTrade" />
+        <meta name="apple-mobile-web-app-title" content="Opsbit" />
         <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="application-name" content="ProteusTrade" />
+        <meta name="application-name" content="Opsbit" />
       </head>
       <body className="antialiased">
         <ConditionalLayout>{children}</ConditionalLayout>

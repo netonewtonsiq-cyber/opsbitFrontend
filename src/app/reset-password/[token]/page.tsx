@@ -158,9 +158,11 @@ export default function ResetPasswordPage({ params }: ResetPasswordPageProps) {
           <div className="bg-white lg:bg-transparent rounded-3xl lg:rounded-none p-8 lg:p-0 shadow-lg lg:shadow-none">
             {/* Logo */}
             <div className="text-center mb-8 lg:mb-12 flex justify-center">
-              <div className="bg-black/80 px-4 py-2 rounded-lg">
-                <Image src="/logo.png" alt="Logo ProteusTrade" width={120} height={40} className="mx-auto" priority />
-                <span className="text-xs text-muted-foreground italic font-bold mt-2.5">Beta</span>
+              <div
+                className="rounded-2xl bg-primary flex items-center justify-center shadow-lg"
+                style={{ borderRadius: '0.75rem' }}
+              >
+                <Image src="/logo.png" alt="Logo Opsbit" width={120} height={40} className="mx-auto" priority />
               </div>
             </div>
 

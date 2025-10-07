@@ -76,6 +76,7 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
         minWeeksBetweenExpirations: values.minWeeksBetweenExpirations
           ? parseInt(values.minWeeksBetweenExpirations)
           : undefined,
+        onlyCurrentStrike: !!values.onlyCurrentStrike,
       };
 
       try {

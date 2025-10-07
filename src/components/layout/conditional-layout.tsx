@@ -81,10 +81,12 @@ export function ConditionalLayout({ children }: ConditionalLayoutProps) {
             {/* Center - Logo with PRO badge OR Search Input */}
             <div className="flex items-center justify-center flex-1 mx-4">
               <div className="flex items-center gap-0 animate-in slide-in-from-bottom-2 duration-200 gap-2">
-                <div className="flex items-center rounded-lg p-2">
-                  <Image src="/logo.png" alt="Logo ProteusTrade" width={100} height={100} />
+                <div
+                  className="flex items-center rounded-lg p-2 rounded-2xl bg-primary flex items-center justify-center shadow-lg"
+                  style={{ borderRadius: '0.75rem' }}
+                >
+                  <Image src="/logo.png" alt="Logo Opsbit" width={100} height={100} />
                   <span className="text-xs text-muted-foreground italic font-bold mt-2.5">Beta</span>
-
                 </div>
                 {badgeLabel && (
                   <Badge variant="secondary" className="bg-purple-100 text-purple-700 text-xs font-medium px-2 py-0.5">

@@ -132,14 +132,9 @@ export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: S
           <div className="flex items-center gap-2">
             <CoinsIcon className="w-4 h-4 text-muted-foreground" />
             <div>
-              <p className="text-xs text-muted-foreground">Custo de montagem</p>
+              <p className="text-xs text-muted-foreground">Valor atual</p>
               <p className="text-sm font-medium">
-                {strategy.optionStrategyData?.selectedPair?.cost
-                  ? formatCurrency(
-                      Math.abs(strategy.optionStrategyData.selectedPair.cost * (bitcoin?.btcUsd ?? 0)) *
-                        (strategy.optionStrategyData?.contractQuantity ?? 1),
-                    )
-                  : '—'}
+                {strategy?.currentCost ? formatCurrency(strategy?.currentCost) : '—'}
               </p>
             </div>
           </div>
@@ -243,36 +238,34 @@ export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: S
         </div>
 
         {/* Opções selecionadas */}
-        {strategy.optionStrategyData?.selectedPair && (
-          <div className="border-t pt-4">
-            <p className="text-xs text-muted-foreground mb-2">Opções Selecionadas</p>
-            <div className="space-y-2">
+        <div className="border-t pt-4">
+          <p className="text-xs text-muted-foreground mb-2">Opções Selecionadas</p>
+          <div className="space-y-2">
+            {strategy?.balance?.[0]?.instrument_name && (
               <div className="flex justify-between items-center bg-muted/50 rounded-lg p-2">
                 <div>
                   <p className="text-xs text-muted-foreground">Short Option</p>
-                  <p className="text-sm font-medium">
-                    {strategy.optionStrategyData.selectedPair.shortOption?.parsed?.instrument_name}
-                  </p>
+                  <p className="text-sm font-medium">{strategy?.balance?.[0]?.instrument_name}</p>
                 </div>
                 <Badge variant="outline" className="text-xs">
-                  {strategy.optionStrategyData.selectedPair.shortOption?.parsed?.expiryDate}
+                  {strategy?.balance?.[0]?.instrument_name?.split('-')[1]}
                 </Badge>
               </div>
+            )}
 
+            {strategy?.balance?.[1]?.instrument_name && (
               <div className="flex justify-between items-center bg-muted/50 rounded-lg p-2">
                 <div>
                   <p className="text-xs text-muted-foreground">Long Option</p>
-                  <p className="text-sm font-medium">
-                    {strategy.optionStrategyData.selectedPair.longOption?.parsed?.instrument_name}
-                  </p>
+                  <p className="text-sm font-medium">{strategy?.balance?.[1]?.instrument_name}</p>
                 </div>
                 <Badge variant="outline" className="text-xs">
-                  {strategy.optionStrategyData.selectedPair.longOption?.parsed?.expiryDate}
+                  {strategy?.balance?.[1]?.instrument_name?.split('-')[1]}
                 </Badge>
               </div>
-            </div>
+            )}
           </div>
-        )}
+        </div>
       </CardContent>
     </Card>
   );

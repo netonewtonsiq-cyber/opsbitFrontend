@@ -1,6 +1,6 @@
 'use client';
 
-import { Zap } from 'lucide-react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { LoginForm } from './LoginForm';
@@ -26,10 +26,10 @@ export function AuthContainer() {
           className="size-20 rounded-2xl bg-primary flex items-center justify-center shadow-lg"
           style={{ borderRadius: '0.75rem' }}
         >
-          <Zap className="text-primary-foreground" />
+          <Image src="/logo.png" alt="Opsbit" width={100} height={100} />
         </div>
         <div className="text-center">
-          <h1 className="text-3xl font-semibold text-white">ProteusTrade</h1>
+          <h1 className="text-3xl font-semibold text-white">Opsbit</h1>
           <p className="text-sm text-muted-foreground">Entre na sua conta</p>
         </div>
       </div>
@@ -40,7 +40,7 @@ export function AuthContainer() {
       </div>
 
       {/* Footer */}
-      <p className="mt-8 text-xs text-muted-foreground">© 2025 ProteusTrade Pro. Todos os direitos reservados.</p>
+      <p className="mt-8 text-xs text-muted-foreground">© 2025 Opsbit Pro. Todos os direitos reservados.</p>
     </div>
   );
 }

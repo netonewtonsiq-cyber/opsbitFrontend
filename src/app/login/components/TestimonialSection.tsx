@@ -7,7 +7,7 @@ const testimonials = [
     id: 1,
     title: 'Best trading bot I’ve ever used',
     content:
-      'I started using ProteusTrade Pro last month, and I’m blown away. The auto buy and auto sell features are incredibly precise, saving me hours of manual tracking. My profits have grown steadily without me staring at charts all day.',
+      'I started using Opsbit Pro last month, and I’m blown away. The auto buy and auto sell features are incredibly precise, saving me hours of manual tracking. My profits have grown steadily without me staring at charts all day.',
     author: 'Roberta Casas',
     role: 'Independent Trader',
     avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b47c?w=48&h=48&fit=crop&crop=face',
@@ -37,7 +37,7 @@ const testimonials = [
     id: 4,
     title: 'Perfect for busy traders',
     content:
-      'I run multiple businesses and don’t have time to monitor charts. ProteusTrade Pro’s automation, especially the call and put options, has been a game-changer for keeping my portfolio active and profitable.',
+      'I run multiple businesses and don’t have time to monitor charts. Opsbit Pro’s automation, especially the call and put options, has been a game-changer for keeping my portfolio active and profitable.',
     author: 'João Santos',
     role: 'Entrepreneur & Investor',
     avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=48&h=48&fit=crop&crop=face',
@@ -111,7 +111,7 @@ export function TestimonialSection() {
               </Avatar>
             </div>
 
-            <p className="text-sm opacity-90 font-medium text-gray-800">+2000 traders já usam ProteusTrade</p>
+            <p className="text-sm opacity-90 font-medium text-gray-800">+2000 traders já usam Opsbit</p>
           </div>
 
           {/* Testimonial Card */}

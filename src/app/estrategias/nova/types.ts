@@ -54,6 +54,7 @@ export interface StrategyFormState {
   contractQuantity: string;
   maxStructuralRiskUsd: string;
   optionType: 'PUT' | 'CALL';
+  onlyCurrentStrike: boolean;
   maxStrikeSoldPut: string;
   minWeeksBetweenExpirations: string;
 

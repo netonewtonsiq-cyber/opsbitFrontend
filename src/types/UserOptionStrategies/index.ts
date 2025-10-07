@@ -64,6 +64,7 @@ export interface IUserOptionStrategies {
   lastRollDate?: Date;
   status?: string;
   initialCost?: number;
+  currentCost?: number;
   riskMax?: number;
   currentProfit?: number;
   currentRisk?: number;
