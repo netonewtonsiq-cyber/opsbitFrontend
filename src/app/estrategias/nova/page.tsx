@@ -46,7 +46,7 @@ export default function NovaEstrategiaPage() {
     maxStructuralRiskUsd: '2500',
     optionType: 'PUT',
     onlyCurrentStrike: false,
-    maxStrikeSoldPut: (Math.round((bitcoin?.btcUsd ?? 0 + 2000) / 1000) * 1000).toString(),
+    maxStrikeSoldPut: (Math.round(((bitcoin?.btcUsd ?? 0) + 2000) / 1000) * 1000).toString(),
     minWeeksBetweenExpirations: '15',
     rolling: {
       mode: 'MANUAL',
@@ -67,6 +67,12 @@ export default function NovaEstrategiaPage() {
   }, [optionStrategiesTypes.length, get]);
 
   function goNext() {
+    if (currentStep === 1) {
+      setForm((f) => ({
+        ...f,
+        maxStrikeSoldPut: (Math.round(((bitcoin?.btcUsd ?? 0) + 2000) / 1000) * 1000).toString(),
+      }));
+    }
     setCurrentStep((s) => Math.min(s + 1, STEPS.length));
   }
 
