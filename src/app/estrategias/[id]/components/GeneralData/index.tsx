@@ -116,9 +116,7 @@ export default function GeneralData({ strategy, instrumentPrices }: GeneralDataP
                     (strategy.currentProfit ?? 0) >= 0 ? 'text-green-700' : 'text-red-700'
                   }`}
                 >
-                  {strategy.currentProfit !== undefined
-                    ? FormatBTCToUsdCurrencyString(strategy.currentProfit, bitcoin?.btcUsd)
-                    : '—'}
+                  {strategy.currentProfit !== undefined ? FormatPriceToUsdCurrencyString(strategy.currentProfit) : '—'}
                 </p>
               </div>
             </div>

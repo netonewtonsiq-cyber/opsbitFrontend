@@ -2,7 +2,7 @@
 
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { FormatBTCToUsdCurrencyString } from '@/lib/formatters/currency';
+import { FormatPriceToUsdCurrencyString } from '@/lib/formatters/currency';
 import { useBitcoinStore } from '@/store/bitcoin.store';
 import { IInsurance } from '@/types/Insurances';
 import { IOptionStrategiesTypes } from '@/types/OptionStrategiesTypes';
@@ -194,9 +194,7 @@ export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: S
                     (strategy.currentProfit ?? 0) >= 0 ? 'text-green-600' : 'text-red-600'
                   }`}
                 >
-                  {strategy.currentProfit !== undefined
-                    ? FormatBTCToUsdCurrencyString(strategy.currentProfit, bitcoin?.btcUsd)
-                    : '—'}
+                  {strategy.currentProfit !== undefined ? FormatPriceToUsdCurrencyString(strategy.currentProfit) : '—'}
                 </p>
               </div>
             </div>
