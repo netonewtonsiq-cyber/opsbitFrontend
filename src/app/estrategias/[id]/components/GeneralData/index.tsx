@@ -27,62 +27,6 @@ interface GeneralDataProps {
 export default function GeneralData({ strategy, instrumentPrices }: GeneralDataProps) {
   const { bitcoin } = useBitcoinStore();
 
-  // Calculate structural risk based on actual strike differences
-  const calculateStructuralRisk = () => {
-    if (!strategy.balance || strategy.balance.length === 0) {
-      // Fallback to strategy data
-      if (strategy.optionStrategyData) {
-        const maxStrikeSoldPut = strategy.optionStrategyData.maxStrikeSoldPut || 0;
-        const contractQuantity = strategy.optionStrategyData.contractQuantity || 0;
-        return maxStrikeSoldPut * contractQuantity;
-      }
-      return strategy.riskMax || 0;
-    }
-
-    // Find long and short positions
-    const longPositions = strategy.balance.filter((pos) => pos.amount > 0);
-    const shortPositions = strategy.balance.filter((pos) => pos.amount < 0);
-
-    if (longPositions.length === 0 || shortPositions.length === 0) {
-      // Fallback if we don't have both long and short positions
-      if (strategy.optionStrategyData) {
-        const maxStrikeSoldPut = strategy.optionStrategyData.maxStrikeSoldPut || 0;
-        const contractQuantity = strategy.optionStrategyData.contractQuantity || 0;
-        return maxStrikeSoldPut * contractQuantity;
-      }
-      return strategy.riskMax || 0;
-    }
-
-    // Extract strike prices from instrument names
-    // Format: BTC-29MAR24-65000-P (strike is the number before the last letter)
-    const extractStrike = (instrumentName: string): number => {
-      const parts = instrumentName.split('-');
-      if (parts.length >= 3) {
-        const strikeStr = parts[parts.length - 2];
-        return parseFloat(strikeStr) || 0;
-      }
-      return 0;
-    };
-
-    // Get strikes from positions
-    const longStrikes = longPositions.map((pos) => extractStrike(pos.instrument_name));
-    const shortStrikes = shortPositions.map((pos) => extractStrike(pos.instrument_name));
-
-    if (longStrikes.length === 0 || shortStrikes.length === 0) {
-      return strategy.riskMax || 0;
-    }
-
-    // Calculate strike difference (assuming we take the first of each for simplicity)
-    // In a more complex scenario, you might want to match specific pairs
-    const strikeDifference = Math.abs(longStrikes[0] - shortStrikes[0]);
-    const contractQuantity = Math.abs(longPositions[0].amount) || strategy.optionStrategyData?.contractQuantity || 0;
-
-    return strikeDifference * contractQuantity;
-  };
-
-  const structuralRisk = calculateStructuralRisk();
-  const currentRisk = Math.max(0, structuralRisk - (strategy.currentProfit || 0));
-
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'ACTIVE':
