@@ -3,7 +3,6 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FormatPriceToUsdCurrencyString } from '@/lib/formatters/currency';
-import { useBitcoinStore } from '@/store/bitcoin.store';
 import { IInsurance } from '@/types/Insurances';
 import { IOptionStrategiesTypes } from '@/types/OptionStrategiesTypes';
 import { IUserIntegrations } from '@/types/UserIntegrations';
@@ -38,7 +37,6 @@ interface StrategyCardProps {
 }
 
 export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: StrategyCardProps) {
-  const { bitcoin } = useBitcoinStore();
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('pt-BR', {
       style: 'currency',
