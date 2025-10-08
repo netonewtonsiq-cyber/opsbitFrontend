@@ -192,7 +192,7 @@ export default function GeneralData({ strategy, instrumentPrices }: GeneralDataP
               </div>
               <div className="flex-1">
                 <p className="text-xs font-medium uppercase tracking-wide">Risco Estrutural Real</p>
-                <p className="text-lg font-bold mt-1">{FormatPriceToUsdCurrencyString(structuralRisk)}</p>
+                <p className="text-lg font-bold mt-1">{FormatPriceToUsdCurrencyString(strategy.riskMax)}</p>
               </div>
             </div>
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -205,7 +205,7 @@ export default function GeneralData({ strategy, instrumentPrices }: GeneralDataP
               </div>
               <div className="flex-1">
                 <p className="text-xs font-medium uppercase tracking-wide">Risco Atual</p>
-                <p className="text-lg font-bold mt-1">{FormatPriceToUsdCurrencyString(currentRisk)}</p>
+                <p className="text-lg font-bold mt-1">{FormatPriceToUsdCurrencyString(strategy.currentRisk)}</p>
               </div>
             </div>
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -256,7 +256,6 @@ export default function GeneralData({ strategy, instrumentPrices }: GeneralDataP
             </div>
             <div className="grid gap-3">
               {strategy.balance.map((position, index) => {
-                // Get real-time price data for this instrument
                 const realTimePrice = instrumentPrices?.get(position.instrument_name);
                 const hasRealTimeData = !!realTimePrice;
 

@@ -767,11 +767,7 @@ export default function EstrategiaDetailsPage() {
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Risco Estrutural Máximo</p>
-                    <p className="font-semibold text-red-600">
-                      {strategy.optionStrategyData.maxStructuralRiskUsd
-                        ? FormatPriceToUsdCurrencyString(strategy.optionStrategyData.maxStructuralRiskUsd)
-                        : '—'}
-                    </p>
+                    <p className="font-semibold text-red-600">{strategy.riskMax ?? '-'}</p>
                   </div>
                 </div>
 
