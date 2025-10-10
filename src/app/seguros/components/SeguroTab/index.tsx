@@ -112,7 +112,12 @@ export default function SeguroTab() {
     return groups
       .filter((g) => selectedSet.has(g.expiryRaw))
       .flatMap((g) => g.items?.map((it) => it.insurance) || [])
-      .filter(Boolean);
+      .filter(Boolean)
+      .sort((a, b) => {
+        const priceA = a.parsed?.ask_price ?? Infinity;
+        const priceB = b.parsed?.ask_price ?? Infinity;
+        return priceA - priceB;
+      });
   }, [bestInsurances, activeExpiryFilters]);
 
   async function handleRefreshBestInsurances() {
@@ -293,18 +298,24 @@ export default function SeguroTab() {
                 </div>
               ) : (
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-                  {insurances.map((it: IInsurance) => (
-                    <InsuranceCard
-                      key={it._id || `${it.source}-${it.data?.instrument_name}`}
-                      insurance={it}
-                      setSelectedInsurance={setSelectedInsurance}
-                      selectedInsurance={selectedInsurance}
-                      protectionPercent={configurations.protectionPercent}
-                      settlementPriceUsd={settlementPriceDetails?.settlementPriceUsd ?? 0}
-                      btcUsd={bitcoin?.btcUsd}
-                      balance={configurations.totalGuarantees}
-                    />
-                  ))}
+                  {[...insurances]
+                    .sort((a, b) => {
+                      const priceA = a.parsed?.ask_price ?? Infinity;
+                      const priceB = b.parsed?.ask_price ?? Infinity;
+                      return priceA - priceB;
+                    })
+                    .map((it: IInsurance) => (
+                      <InsuranceCard
+                        key={it._id || `${it.source}-${it.data?.instrument_name}`}
+                        insurance={it}
+                        setSelectedInsurance={setSelectedInsurance}
+                        selectedInsurance={selectedInsurance}
+                        protectionPercent={configurations.protectionPercent}
+                        settlementPriceUsd={settlementPriceDetails?.settlementPriceUsd ?? 0}
+                        btcUsd={bitcoin?.btcUsd}
+                        balance={configurations.totalGuarantees}
+                      />
+                    ))}
                 </div>
               )}
             </div>
