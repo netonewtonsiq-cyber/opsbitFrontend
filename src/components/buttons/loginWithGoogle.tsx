@@ -1,3 +1,4 @@
+import { analytics } from '@/lib/analytics';
 import { useAuthStore } from '@/store';
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
 import { toast } from 'sonner';
@@ -11,9 +12,13 @@ const LoginWithGoogle = () => {
     <GoogleOAuthProvider clientId={googleClientId || ''}>
       <GoogleLogin
         onSuccess={(credentialResponse) => {
+          analytics.engagement.buttonClick('google_login', 'login_page');
+          analytics.action('login_success', { method: 'google' });
           loginWithGoogle({ token: credentialResponse?.credential || '' });
         }}
         onError={() => {
+          analytics.engagement.buttonClick('google_login_error', 'login_page');
+          analytics.error('google_login_error', 'Failed to authenticate with Google');
           toast.error('Erro ao fazer login com Google');
         }}
         containerProps={{

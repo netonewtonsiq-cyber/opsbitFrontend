@@ -76,7 +76,7 @@ export const FormatPriceToBrlCurrencyString = (price?: number | string | null): 
   if (numeric === undefined || Number.isNaN(numeric)) return 'N/A';
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
-    currency: 'BRL',
+    currency: 'USD',
     minimumFractionDigits: 2,
   }).format(numeric as number);
 };

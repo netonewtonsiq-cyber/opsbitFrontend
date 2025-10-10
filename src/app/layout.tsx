@@ -1,5 +1,6 @@
 import { ConditionalLayout } from '@/components/layout/conditional-layout';
 import { Toaster } from '@/components/ui/sonner';
+import { Analytics } from '@vercel/analytics/react';
 import type { Metadata } from 'next';
 import './globals.css';
 
@@ -83,6 +84,7 @@ export default function RootLayout({
       <body className="antialiased">
         <ConditionalLayout>{children}</ConditionalLayout>
         <Toaster closeButton theme="light" richColors />
+        <Analytics />
       </body>
     </html>
   );

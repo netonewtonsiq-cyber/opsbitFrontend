@@ -210,7 +210,7 @@ export default function SeguroTab() {
                 {FormatPriceToUsdCurrencyString(Math.round(settlementPriceDetails?.settlementPriceUsd))} USD
               </div>
             )}
-            {settlementPriceDetails?.medianPrice && (
+            {/* {settlementPriceDetails?.medianPrice && (
               <div className="text-sm text-muted-foreground mb-1">
                 Preço de médio de compra:{' '}
                 {FormatPriceToUsdCurrencyString(Math.round(settlementPriceDetails?.medianPrice))} USD
@@ -220,7 +220,7 @@ export default function SeguroTab() {
               <div className="text-sm text-muted-foreground mb-4">
                 Total comprado: {FormatPriceToUsdCurrencyString(Math.round(settlementPriceDetails?.totalAmount))} USD
               </div>
-            )}
+            )} */}
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
               {bestInsuranceCards.map((ins) => (
                 <InsuranceCard

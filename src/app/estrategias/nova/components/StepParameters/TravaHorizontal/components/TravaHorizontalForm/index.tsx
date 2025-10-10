@@ -148,7 +148,7 @@ export default function TravaHorizontalForm({ values, onChange }: TravaHorizonta
             <div className="flex items-center space-x-2">
               <Checkbox
                 id="onlyCurrentStrike"
-                checked={values.onlyCurrentStrike}
+                checked={values?.onlyCurrentStrike ?? false}
                 onCheckedChange={(checked) => onChange({ onlyCurrentStrike: checked as boolean })}
               />
               <Label htmlFor="onlyCurrentStrike" className="text-sm font-medium">
