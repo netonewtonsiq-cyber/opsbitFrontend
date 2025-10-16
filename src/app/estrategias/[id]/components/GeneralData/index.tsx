@@ -116,7 +116,9 @@ export default function GeneralData({ strategy, instrumentPrices }: GeneralDataP
                     (strategy.currentProfit ?? 0) >= 0 ? 'text-green-700' : 'text-red-700'
                   }`}
                 >
-                  {strategy.currentProfit !== undefined ? FormatPriceToUsdCurrencyString(strategy.currentProfit) : '—'}
+                  {strategy.currentProfit !== undefined
+                    ? FormatBTCToUsdCurrencyString(strategy.currentProfit, bitcoin?.btcUsd)
+                    : '—'}
                 </p>
               </div>
             </div>
@@ -147,7 +149,11 @@ export default function GeneralData({ strategy, instrumentPrices }: GeneralDataP
               </div>
               <div className="flex-1">
                 <p className="text-xs font-medium uppercase tracking-wide">Risco Atual</p>
-                <p className="text-lg font-bold mt-1">{FormatPriceToUsdCurrencyString(strategy.currentRisk)}</p>
+                <p className="text-lg font-bold mt-1">
+                  {FormatPriceToUsdCurrencyString(
+                    (strategy.riskMax ?? 0) - (strategy.currentProfit ?? 0) * (bitcoin?.btcUsd ?? 0),
+                  )}
+                </p>
               </div>
             </div>
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />

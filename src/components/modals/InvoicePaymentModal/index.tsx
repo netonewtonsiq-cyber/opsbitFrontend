@@ -1,6 +1,8 @@
 'use client';
 
 import { AlertCircle, CheckCircle, Clock, Copy, XCircle } from 'lucide-react';
+import Image from 'next/image';
+import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 
 import SubscriptionsAPI from '@/api/Subscriptions';
@@ -8,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useBitcoinStore } from '@/store/bitcoin.store';
 import { toast } from 'sonner';
 
 interface InvoiceData {
@@ -31,6 +34,35 @@ export default function InvoicePaymentModal({ isOpen, onClose, invoice, onPaymen
   const [timeLeft, setTimeLeft] = useState<number>(0);
   const [isChecking, setIsChecking] = useState(false);
   const [currentStatus, setCurrentStatus] = useState<string>('PENDING');
+  const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>('');
+  const { bitcoin } = useBitcoinStore();
+
+  // Generate QR code when invoice changes
+  useEffect(() => {
+    if (!invoice?.paymentRequest) {
+      setQrCodeDataUrl('');
+      return;
+    }
+
+    const generateQRCode = async () => {
+      try {
+        const qrCodeUrl = await QRCode.toDataURL(invoice.paymentRequest, {
+          width: 200,
+          margin: 2,
+          color: {
+            dark: '#000000',
+            light: '#FFFFFF',
+          },
+        });
+        setQrCodeDataUrl(qrCodeUrl);
+      } catch (error) {
+        console.error('Error generating QR code:', error);
+        setQrCodeDataUrl('');
+      }
+    };
+
+    generateQRCode();
+  }, [invoice?.paymentRequest]);
 
   // Calculate time left until expiry
   useEffect(() => {
@@ -148,8 +180,8 @@ export default function InvoicePaymentModal({ isOpen, onClose, invoice, onPaymen
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
+      <DialogContent className="max-w-lg max-h-[95vh] overflow-auto flex flex-col">
+        <DialogHeader className="flex-shrink-0">
           <DialogTitle className="flex items-center gap-2">
             {getStatusIcon()}
             Pagamento Lightning
@@ -159,7 +191,7 @@ export default function InvoicePaymentModal({ isOpen, onClose, invoice, onPaymen
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-6">
+        <div className="space-y-6 overflow-y-auto flex-1 pr-2">
           {/* Status and Timer */}
           <div className="flex items-center justify-between">
             <Badge className={getStatusColor()}>{getStatusText()}</Badge>
@@ -175,9 +207,25 @@ export default function InvoicePaymentModal({ isOpen, onClose, invoice, onPaymen
           <div className="text-center">
             <div className="text-3xl font-bold">{invoice.amountSats.toLocaleString()} sats</div>
             <div className="text-sm text-muted-foreground">
-              ≈ R$ {(invoice.amountSats * 0.0004).toFixed(2)} (estimativa)
+              ≈ USD {(invoice.amountSats * bitcoin?.satUsd).toFixed(2)} (estimativa)
             </div>
           </div>
+
+          {/* QR Code */}
+          {qrCodeDataUrl && (
+            <div className="flex flex-col items-center space-y-3">
+              <div className="text-sm font-medium text-center">Escaneie com sua carteira Lightning:</div>
+              <div className="p-3 bg-white rounded-lg border-2 border-gray-200 shadow-sm">
+                <Image
+                  src={qrCodeDataUrl}
+                  alt="QR Code para pagamento Lightning"
+                  width={200}
+                  height={200}
+                  className="w-[200px] h-[200px]"
+                />
+              </div>
+            </div>
+          )}
 
           {/* Payment Request */}
           <div className="space-y-2">
@@ -222,6 +270,8 @@ export default function InvoicePaymentModal({ isOpen, onClose, invoice, onPaymen
                         toast.success('Pagamento confirmado! Sua assinatura foi ativada.');
                         onPaymentSuccess?.();
                         onClose();
+                      } else if (newStatus === 'PENDING') {
+                        toast.info('Pagamento ainda não foi confirmado. Aguarde alguns minutos e tente novamente.');
                       }
                     } catch (error) {
                       console.error('Error checking invoice status:', error);

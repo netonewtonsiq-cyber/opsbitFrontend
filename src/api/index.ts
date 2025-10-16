@@ -1,6 +1,7 @@
 'use client';
 
 import Axios from 'axios';
+import { toast } from 'sonner';
 import useSWR from 'swr';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_URL_LOCAL;
@@ -55,14 +56,29 @@ API.interceptors.response.use(
       if (!isOnAuthPage) {
         window.location.href = '/login';
       }
+    } else if (error.response?.status === 402) {
+      const { user, message } = error.response.data || {};
+
+      // Update user data if provided
+      if (user) {
+        // Import useUserStore dynamically to avoid circular dependency
+        const { useUserStore } = await import('@/store/userStore');
+        useUserStore.getState().setUser(user);
+      }
+
+      // Show toast notification
+      toast.error(message || 'Sua assinatura expirou, realize a renovação.', {
+        duration: 5000,
+      });
+
+      // Prevent infinite redirects - only redirect if not already on subscription page
+      const currentPath = window.location.pathname;
+      const isOnSubscriptionPage = currentPath === '/assinatura';
+
+      if (!isOnSubscriptionPage) {
+        window.location.href = '/assinatura';
+      }
     }
-    // else if (error.response?.status === 402) {
-    //   const { user } = error.response.data || {};
-    //   if (user) {
-    //     useUserStore.getState().setUser(user);
-    //   }
-    //   window.location.href = '/assinatura';
-    // }
 
     return Promise.reject(error?.response?.data || error);
   },

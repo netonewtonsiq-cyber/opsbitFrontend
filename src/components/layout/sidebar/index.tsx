@@ -4,6 +4,7 @@ import UserAPI from '@/api/User';
 import { BtcPriceDisplay } from '@/components/layout/BtcPriceDisplay';
 import UserProfileModal from '@/components/modals/UserProfileModal';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,6 +25,12 @@ import {
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useIsMobile } from '@/hooks/use-mobile';
+import {
+  getRemainingSubscriptionDays,
+  getRemainingTrialDays,
+  isUserInTrial,
+  isUserSubscriptionActive,
+} from '@/lib/utils/trial';
 import { useAuthStore } from '@/store/authStore';
 import { useUserStore } from '@/store/userStore';
 import type { LucideIcon } from 'lucide-react';
@@ -33,6 +40,8 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronUp,
+  Clock,
+  Crown,
   DollarSign,
   FolderOpen,
   HelpCircle,
@@ -137,6 +146,12 @@ export function AppSidebar() {
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
+  // Calculate remaining days for trial and subscription
+  const remainingTrialDays = getRemainingTrialDays(user);
+  const remainingSubscriptionDays = getRemainingSubscriptionDays(user);
+  const isInTrial = isUserInTrial(user);
+  const isSubscriptionActive = isUserSubscriptionActive(user);
+
   // Fetch user data when component mounts or on page refresh
   useEffect(() => {
     const routesToSkip = ['/login', '/register', '/recuperar-senha'];
@@ -198,38 +213,62 @@ export function AppSidebar() {
 
   const renderUserDropdown = () => {
     return (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild className="group-data-[collapsible=icon]:border-none">
-          <button className="flex items-center gap-3 w-full p-2 rounded-[0.5rem] bg-card hover:bg-muted/20 transition-colors cursor-pointer border border-border group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0">
-            <Avatar className="w-8 h-8">
-              <AvatarImage src={userAvatar || '/api/placeholder/32/32'} />
-              <AvatarFallback className="bg-primary/20 text-primary">{userInitials}</AvatarFallback>
-            </Avatar>
-            <div className="flex-1 min-w-0 text-left group-data-[collapsible=icon]:hidden">
-              <p className="text-sm font-medium text-sidebar-foreground truncate">{userName}</p>
-              <p className="text-xs text-sidebar-foreground/70 truncate">{userEmail}</p>
-            </div>
-            <ChevronUp className="w-4 h-4 text-muted-foreground group-data-[collapsible=icon]:hidden" />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56" side="top">
-          <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem className="cursor-pointer" onClick={() => setIsProfileOpen(true)}>
-            <User className="w-4 h-4 mr-2" />
-            Perfil
-          </DropdownMenuItem>
-          <DropdownMenuItem className="cursor-pointer" onClick={() => toast('Em breve...')}>
-            <Settings className="w-4 h-4 mr-2" />
-            Configurações
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem className="cursor-pointer text-destructive focus:text-destructive" onClick={handleLogout}>
-            <LogOut className="w-4 h-4 mr-2" />
-            Sair
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div className="flex flex-col items-center gap-2">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild className="group-data-[collapsible=icon]:border-none">
+            <button className="flex items-center gap-3 w-full p-2 rounded-[0.5rem] bg-card hover:bg-muted/20 transition-colors cursor-pointer border border-border group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0">
+              <Avatar className="w-8 h-8">
+                <AvatarImage src={userAvatar || '/api/placeholder/32/32'} />
+                <AvatarFallback className="bg-primary/20 text-primary">{userInitials}</AvatarFallback>
+              </Avatar>
+              <div className="flex-1 min-w-0 text-left group-data-[collapsible=icon]:hidden">
+                <p className="text-sm font-medium text-sidebar-foreground truncate">{userName}</p>
+                <p className="text-xs text-sidebar-foreground/70 truncate">{userEmail}</p>
+              </div>
+              <ChevronUp className="w-4 h-4 text-muted-foreground group-data-[collapsible=icon]:hidden" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56" side="top">
+            <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="cursor-pointer" onClick={() => setIsProfileOpen(true)}>
+              <User className="w-4 h-4 mr-2" />
+              Perfil
+            </DropdownMenuItem>
+            <DropdownMenuItem className="cursor-pointer" onClick={() => toast('Em breve...')}>
+              <Settings className="w-4 h-4 mr-2" />
+              Configurações
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="cursor-pointer text-destructive focus:text-destructive" onClick={handleLogout}>
+              <LogOut className="w-4 h-4 mr-2" />
+              Sair
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* Trial/Subscription Status */}
+        <div className="mt-1 space-y-1">
+          {isInTrial && remainingTrialDays !== null && (
+            <Badge
+              variant="outline"
+              className="bg-orange-50 text-orange-700 border-orange-200 text-xs font-medium px-2 py-0.5 flex items-center gap-1 w-fit"
+            >
+              <Clock className="h-3 w-3" />
+              {remainingTrialDays === 0 ? 'Trial expira hoje' : `${remainingTrialDays} dias restantes`}
+            </Badge>
+          )}
+          {isSubscriptionActive && remainingSubscriptionDays !== null && (
+            <Badge
+              variant="outline"
+              className="bg-green-50 text-green-700 border-green-200 text-xs font-medium px-2 py-0.5 flex items-center gap-1 w-fit"
+            >
+              <Crown className="h-3 w-3" />
+              {remainingSubscriptionDays === 0 ? 'Plano expira hoje' : `Ativo até ${remainingSubscriptionDays} dias`}
+            </Badge>
+          )}
+        </div>
+      </div>
     );
   };
 

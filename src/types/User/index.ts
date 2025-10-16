@@ -18,6 +18,11 @@ export interface IUser {
     language: string;
     currency: string;
   };
+  trial?: {
+    isTrialing?: boolean;
+    trialStartsAt?: Date;
+    trialEndsAt?: Date;
+  };
   subscription?: {
     planId?: string;
     couponId?: string;

@@ -3,6 +3,10 @@ export interface IPlans {
   name?: string;
   description?: string;
   price?: {
+    brl?: {
+      oldPrice?: number;
+      price?: number;
+    };
     usd?: {
       oldPrice?: number;
       price?: number;
@@ -12,8 +16,21 @@ export interface IPlans {
       price?: number;
     };
   };
+  billingCycle?: string;
+  access?: {
+    daysOfAccess?: number;
+    trialDays?: number;
+  };
+  paymentMethods?: {
+    lightning?: {
+      address?: string;
+    };
+  };
   uiOptions?: {
     isPopular?: boolean;
     order?: number;
   };
+  isActive?: boolean;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
