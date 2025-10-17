@@ -207,7 +207,7 @@ export default function InvoicePaymentModal({ isOpen, onClose, invoice, onPaymen
           <div className="text-center">
             <div className="text-3xl font-bold">{invoice.amountSats.toLocaleString()} sats</div>
             <div className="text-sm text-muted-foreground">
-              ≈ USD {(invoice.amountSats * bitcoin?.satUsd).toFixed(2)} (estimativa)
+              ≈ USD {(invoice.amountSats * (bitcoin?.satUsd ?? 0)).toFixed(2)} (estimativa)
             </div>
           </div>
 
