@@ -41,6 +41,7 @@ import {
   ChevronRight,
   ChevronUp,
   Clock,
+  CreditCard,
   Crown,
   DollarSign,
   FolderOpen,
@@ -53,7 +54,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -145,6 +146,8 @@ export function AppSidebar() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+
+  const router = useRouter();
 
   // Calculate remaining days for trial and subscription
   const remainingTrialDays = getRemainingTrialDays(user);
@@ -238,6 +241,10 @@ export function AppSidebar() {
             <DropdownMenuItem className="cursor-pointer" onClick={() => toast('Em breve...')}>
               <Settings className="w-4 h-4 mr-2" />
               Configurações
+            </DropdownMenuItem>
+            <DropdownMenuItem className="cursor-pointer" onClick={() => router.push('/assinatura')}>
+              <CreditCard className="w-4 h-4 mr-2" />
+              Assinaturas
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem className="cursor-pointer text-destructive focus:text-destructive" onClick={handleLogout}>

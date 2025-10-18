@@ -6,9 +6,12 @@ import { useEffect, useState } from 'react';
 import UserOptionStrategiesAPI from '@/api/UserOptionStrategies';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { FormatPriceToBrlCurrencyString } from '@/lib/formatters/currency';
+import { useBitcoinStore } from '@/store';
 import { IResultsData } from '@/types/Results';
 
 export default function ResultadosPage() {
+  const { bitcoin } = useBitcoinStore();
+
   const [results, setResults] = useState<IResultsData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -90,8 +93,8 @@ export default function ResultadosPage() {
             <TrendingUp className="h-4 w-4 text-green-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">
-              {FormatPriceToBrlCurrencyString(results.totalProfit)}
+            <div className={`text-2xl font-bold ${results.totalProfit >= 0 ? 'text-green-600' : 'text-red-500'}`}>
+              {FormatPriceToBrlCurrencyString(results.totalProfit * (bitcoin?.btcUsd ?? 0))}
             </div>
             <p className="text-xs text-muted-foreground">
               {results?.profitPercentage?.toFixed(2) || 0}% sobre o investimento inicial
@@ -103,10 +106,10 @@ export default function ResultadosPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Risco Atual Total</CardTitle>
-            <Shield className="h-4 w-4 text-orange-600" />
+            <Shield className="h-4 w-4 text-orange-300" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-orange-600">
+            <div className="text-2xl font-bold text-orange-300">
               {FormatPriceToBrlCurrencyString(results.totalRisk)}
             </div>
             <p className="text-xs text-muted-foreground">{results?.riskPercentage?.toFixed(2) || 0}% do risco máximo</p>
@@ -153,13 +156,27 @@ export default function ResultadosPage() {
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <span className="text-sm font-medium">Lucro Total</span>
-                <span className="text-sm font-bold text-green-600">
-                  {FormatPriceToBrlCurrencyString(results.totalProfit)}
+                <span className={`text-sm font-bold ${results?.totalProfit >= 0 ? 'text-green-600' : 'text-red-500'}`}>
+                  {FormatPriceToBrlCurrencyString(results.totalProfit * (bitcoin?.btcUsd ?? 0))}
                 </span>
               </div>
               <div className="flex justify-between items-center">
+                <span className="text-sm font-medium">Lucro Médio por Rolagem</span>
+                <span
+                  className={`text-sm font-bold ${
+                    results?.averageProfitPerRoll >= 0 ? 'text-green-600' : 'text-red-500'
+                  }`}
+                >
+                  {FormatPriceToBrlCurrencyString((results?.averageProfitPerRoll ?? 0) * (bitcoin?.btcUsd ?? 0))}
+                </span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-medium">Total de Rolagens</span>
+                <span className="text-sm font-bold text-blue-600">{results?.totalOfRolls ?? 0}</span>
+              </div>
+              <div className="flex justify-between items-center">
                 <span className="text-sm font-medium">Risco Atual</span>
-                <span className="text-sm font-bold text-orange-600">
+                <span className="text-sm font-bold text-orange-300">
                   {FormatPriceToBrlCurrencyString(results.totalRisk)}
                 </span>
               </div>
@@ -169,7 +186,7 @@ export default function ResultadosPage() {
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm font-medium">Risco Máximo</span>
-                <span className="text-sm font-bold text-red-600">
+                <span className="text-sm font-bold text-red-500">
                   {FormatPriceToBrlCurrencyString(results.totalMaxRisk)}
                 </span>
               </div>

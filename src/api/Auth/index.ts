@@ -23,7 +23,16 @@ interface ResetPasswordProps {
 
 const resetPassword = (body: ResetPasswordProps) => API.post('/auth/reset-password', body);
 
+interface RegisterProps {
+  email: string;
+  password: string;
+  name: string;
+}
+
+const register = (body: RegisterProps) => API.post('/auth/register', body);
+
 const AuthAPI = {
+  register,
   login,
   loginWithGoogle,
   forgotPassword,

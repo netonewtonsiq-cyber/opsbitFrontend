@@ -186,7 +186,7 @@ export default function GeneralData({ strategy, instrumentPrices }: GeneralDataP
               <div className="flex-1">
                 <p className="text-xs font-medium uppercase tracking-wide">Última Rolagem</p>
                 <p className="text-lg font-bold mt-1">
-                  {strategy.lastRollDate ? new Date(strategy.lastRollDate).toLocaleDateString('pt-BR') : 'Nunca'}
+                  {strategy?.lastRollDate ? new Date(strategy?.lastRollDate).toLocaleDateString('pt-BR') : 'Nunca'}
                 </p>
               </div>
             </div>

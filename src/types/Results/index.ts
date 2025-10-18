@@ -20,6 +20,8 @@ export interface IResultsData {
   profitPercentage: number;
   riskPercentage: number;
   strategies: IStrategyResult[];
+  averageProfitPerRoll: number;
+  totalOfRolls: number;
 }
 
 export interface IResultsResponse {

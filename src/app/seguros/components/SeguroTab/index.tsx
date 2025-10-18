@@ -227,19 +227,25 @@ export default function SeguroTab() {
               </div>
             )} */}
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-              {bestInsuranceCards.map((ins) => (
-                <InsuranceCard
-                  key={`best-${ins._id || `${ins.source}-${ins.data?.instrument_name}`}`}
-                  insurance={ins}
-                  setSelectedInsurance={setSelectedInsurance}
-                  selectedInsurance={selectedInsurance}
-                  btcUsd={bitcoin?.btcUsd}
-                  isBestInsurance
-                  protectionPercent={configurations.protectionPercent}
-                  settlementPriceUsd={settlementPriceDetails?.settlementPriceUsd ?? 0}
-                  balance={configurations.totalGuarantees}
-                />
-              ))}
+              {bestInsuranceCards
+                ?.sort((a, b) => {
+                  const priceA = a.parsed?.ask_price ?? Infinity;
+                  const priceB = b.parsed?.ask_price ?? Infinity;
+                  return priceA - priceB;
+                })
+                ?.map((ins) => (
+                  <InsuranceCard
+                    key={`best-${ins._id || `${ins.source}-${ins.data?.instrument_name}`}`}
+                    insurance={ins}
+                    setSelectedInsurance={setSelectedInsurance}
+                    selectedInsurance={selectedInsurance}
+                    btcUsd={bitcoin?.btcUsd}
+                    isBestInsurance
+                    protectionPercent={configurations.protectionPercent}
+                    settlementPriceUsd={settlementPriceDetails?.settlementPriceUsd ?? 0}
+                    balance={configurations.totalGuarantees}
+                  />
+                ))}
             </div>
           </div>
         )}

@@ -237,11 +237,6 @@ export default function SuportePage() {
                   <HelpCircle className="w-4 h-4 mr-2" /> Conectar integrações
                 </Button>
               </a>
-              <a href="/settings">
-                <Button variant="outline" className="w-full justify-center rounded-[0.5rem]">
-                  <HelpCircle className="w-4 h-4 mr-2" /> Configurações da conta
-                </Button>
-              </a>
             </CardContent>
           </Card>
         </div>

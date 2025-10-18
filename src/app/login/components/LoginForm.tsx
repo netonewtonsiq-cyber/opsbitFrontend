@@ -7,13 +7,15 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { ForgotPasswordModal } from './ForgotPasswordModal';
-
+interface LoginFormProps {
+  onSwitchToRegister: () => void;
+}
 interface LoginFormData {
   email: string;
   password: string;
 }
 
-export function LoginForm() {
+export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
 
@@ -146,6 +148,16 @@ export function LoginForm() {
       >
         {isLoading ? 'Entrando...' : 'Entrar'}
       </Button>
+
+      {/* Switch to Register */}
+      <div className="text-center mt-4">
+        <p className="text-sm text-gray-600">
+          Não tem uma conta?{' '}
+          <button onClick={onSwitchToRegister} className="text-primary hover:underline font-medium cursor-pointer">
+            Criar conta
+          </button>
+        </p>
+      </div>
     </>
   );
 }

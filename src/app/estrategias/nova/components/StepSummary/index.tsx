@@ -268,7 +268,7 @@ export default function StepSummary({ values }: StepSummaryProps) {
                   <>
                     <div>
                       <dt className="text-muted-foreground text-xs">Frequência</dt>
-                      <dd className="font-medium">{formatRollingFrequency(values.rolling.frequency)}</dd>
+                      <dd className="font-medium">{formatRollingFrequency(values.rolling.frequency || 'WEEKLY')}</dd>
                     </div>
                     <div>
                       <dt className="text-muted-foreground text-xs">Valor USD</dt>

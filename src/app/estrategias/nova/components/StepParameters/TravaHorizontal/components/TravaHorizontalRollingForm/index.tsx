@@ -106,7 +106,7 @@ export default function TravaHorizontalRollingForm({ values, onChange }: TravaHo
                 <p className="text-xs text-muted-foreground">Quantos dias antes do vencimento executar o rolling</p>
               </div>
 
-              <div className="grid gap-2">
+              {/* <div className="grid gap-2">
                 <Label htmlFor="rollingFrequency">Frequência</Label>
                 <Select
                   value={rollingData.frequency || ''}
@@ -124,7 +124,7 @@ export default function TravaHorizontalRollingForm({ values, onChange }: TravaHo
                     <SelectItem value="MONTHLY">Mensal</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
+              </div> */}
 
               <div className="col-span-2 grid grid-cols-2 gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">

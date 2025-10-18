@@ -528,7 +528,7 @@ export default function EstrategiaDetailsPage() {
                     </Select>
                   </div>
 
-                  <div className="grid gap-2">
+                  {/* <div className="grid gap-2">
                     <Label htmlFor="rollingFrequency">Frequência</Label>
                     <Select
                       value={rollingConfig?.frequency}
@@ -549,7 +549,7 @@ export default function EstrategiaDetailsPage() {
                         <SelectItem value="MONTHLY">Mensal</SelectItem>
                       </SelectContent>
                     </Select>
-                  </div>
+                  </div> */}
 
                   <div className="grid gap-2">
                     <Label htmlFor="rollingValueUsd">Lucro USD</Label>

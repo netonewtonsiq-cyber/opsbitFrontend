@@ -10,6 +10,7 @@ interface AuthState {
   error: string | null;
 
   // Actions
+  register: (data: { email: string; password: string; name: string }) => Promise<void>;
   login: (data: { email: string; password: string }) => Promise<void>;
   loginWithGoogle: (data: { token: string }) => Promise<void>;
   logout: () => void;
@@ -21,6 +22,34 @@ export const useAuthStore = create<AuthState>()(
     (set) => ({
       isLoading: false,
       error: null,
+
+      register: async (data) => {
+        set({ isLoading: true, error: null });
+
+        try {
+          const response = await AuthAPI.register(data);
+
+          const user = response.data.user;
+
+          localStorage.setItem('token', response.data.token);
+          setToken(response.data.token);
+
+          set({
+            isLoading: false,
+            error: null,
+          });
+
+          useUserStore.getState().setUser(user);
+        } catch (error) {
+          console.error('Registration error:', error);
+          set({
+            error: 'Erro ao criar conta. Tente novamente.',
+            isLoading: false,
+          });
+          toast.error((error as unknown as { message: string })?.message || 'Erro ao criar conta. Tente novamente.');
+          throw error;
+        }
+      },
 
       login: async (data) => {
         set({ isLoading: true, error: null });

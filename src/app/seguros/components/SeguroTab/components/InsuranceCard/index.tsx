@@ -8,7 +8,10 @@ import { Check, Crown, ShieldCheck } from 'lucide-react';
 
 function formatNumber(value?: number | null) {
   if (value === undefined || value === null) return '-';
-  return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(value);
+  return new Intl.NumberFormat('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
 }
 
 function formatDate(value?: Date | string) {
