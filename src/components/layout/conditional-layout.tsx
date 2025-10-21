@@ -18,7 +18,7 @@ interface ConditionalLayoutProps {
 }
 
 // Pages that should not have the sidebar
-const excludedPaths = ['login', 'register', '/', 'reset-password'];
+const excludedPaths = ['login', 'register', '/', 'reset-password', 'sobre'];
 
 export function ConditionalLayout({ children }: ConditionalLayoutProps) {
   const pathname = usePathname().split('/')[1];
