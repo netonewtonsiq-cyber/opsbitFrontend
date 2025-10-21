@@ -339,7 +339,10 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
         return false;
       }
 
-      const response = await UserOptionStrategiesAPI.updateRollingConfig(strategyId, rollingConfig);
+      const response = await UserOptionStrategiesAPI.updateRollingConfig(strategyId, {
+        ...rollingConfig,
+        frequency: rollingConfig.frequency || 'WEEKLY',
+      });
 
       return response.data.data;
     } catch (error: unknown) {

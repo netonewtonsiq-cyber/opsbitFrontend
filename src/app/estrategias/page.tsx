@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { StrategyCard, StrategyWithDetails } from '@/components/cards/strategy-card';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { event } from '@/lib/google-analytics';
 import { useOptionStrategiesTypesStore } from '@/store/optionStrategiesTypes.store';
 import { useUserOptionStrategiesStore } from '@/store/userOptionStrategies.store';
 import * as React from 'react';
@@ -41,6 +42,23 @@ export default function EstrategiasPage() {
   const isLoading = isLoadingUser || (optionStrategiesTypes.length === 0 && isLoadingTypes);
   const hasItems = enrichedStrategies.length > 0;
 
+  const handleNewStrategyClick = () => {
+    event({
+      action: 'click',
+      category: 'Strategy',
+      label: 'Open New Strategy Page',
+    });
+  };
+
+  const handleStrategyClick = (strategyId: string) => {
+    event({
+      action: 'click',
+      category: 'Strategy',
+      label: 'View Strategy Details',
+    });
+    router.push(`/estrategias/${strategyId}`);
+  };
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
       <header className="mb-6 flex items-start justify-between gap-4">
@@ -49,7 +67,7 @@ export default function EstrategiasPage() {
           <p className="text-muted-foreground mt-1 text-sm">Gerencie e acompanhe suas estratégias.</p>
         </div>
 
-        <Button asChild>
+        <Button asChild onClick={handleNewStrategyClick}>
           <Link href="/estrategias/nova">
             <Plus /> Nova Estratégia
           </Link>
@@ -70,14 +88,14 @@ export default function EstrategiasPage() {
                 <StrategyCard
                   key={strategy._id || `${strategy.optionStrategyTypeId}`}
                   strategy={strategy as StrategyWithDetails}
-                  onClick={() => router.push(`/estrategias/${strategy._id}`)}
+                  onClick={() => handleStrategyClick(strategy._id || '')}
                 />
               ))}
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
               <p className="text-sm text-muted-foreground">Você ainda não possui estratégias cadastradas.</p>
-              <Button asChild>
+              <Button asChild onClick={handleNewStrategyClick}>
                 <Link href="/estrategias/nova">
                   <Plus /> Criar primeira estratégia
                 </Link>

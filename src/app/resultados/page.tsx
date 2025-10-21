@@ -230,6 +230,98 @@ export default function ResultadosPage() {
         </Card>
       </div>
 
+      {/* Profits Section */}
+      <div className="grid gap-6 md:grid-cols-2 mb-8">
+        {/* Highest Profit Card */}
+        {results.highestProfit && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <TrendingUp className="h-5 w-5 text-green-600" />
+                Maior Lucro em uma Rolagem
+              </CardTitle>
+              <CardDescription>Melhor resultado obtido até agora</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Lucro</span>
+                  <span className="text-2xl font-bold text-green-600">
+                    {FormatPriceToBrlCurrencyString(results.highestProfit.profit * (bitcoin?.btcUsd ?? 0))}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">Rolagem #</span>
+                  <span className="text-sm font-medium">{results.highestProfit.rollNumber}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">Quantidade</span>
+                  <span className="text-sm font-medium">{results.highestProfit.amount.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">Data</span>
+                  <span className="text-sm font-medium">
+                    {new Date(results.highestProfit.rollDate).toLocaleDateString('pt-BR', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </span>
+                </div>
+                <div className="pt-2 border-t">
+                  <p className="text-xs text-muted-foreground truncate">{results.highestProfit.instrument_name}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Last 15 Profits Card */}
+        {results.last15Profits && results.last15Profits.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Activity className="h-5 w-5" />
+                Histórico de Rolagens
+              </CardTitle>
+              <CardDescription>Últimas 15 rolagens realizadas</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="max-h-[400px] overflow-y-auto space-y-2">
+                {results.last15Profits.map((profit, index) => (
+                  <div key={`${profit.strategyId}-${profit.rollNumber}-${index}`} className="border rounded-lg p-3">
+                    <div className="flex justify-between items-start mb-2">
+                      <div>
+                        <p className="text-sm font-medium">Rolagem #{profit.rollNumber}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {new Date(profit.rollDate).toLocaleDateString('pt-BR', {
+                            day: '2-digit',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </p>
+                      </div>
+                      <span className={`text-sm font-bold ${profit.profit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                        {FormatPriceToBrlCurrencyString(profit.profit * (bitcoin?.btcUsd ?? 0))}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center text-xs text-muted-foreground">
+                      <span>Qtd: {profit.amount.toFixed(2)}</span>
+                      <span className="truncate max-w-[180px]" title={profit.instrument_name}>
+                        {profit.instrument_name}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+
       {/* Individual Strategies Table */}
       {/* {results?.strategies?.length > 0 && (
         <Card>

@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { event } from '@/lib/google-analytics';
 import { useIntegrationTypesStore } from '@/store/integrationTypes.store';
 import { useUserIntegrationsStore } from '@/store/userIntegrations.store';
 import { UserIntegrationsStatusEnum } from '@/types/UserIntegrations';
@@ -83,6 +84,28 @@ export default function IntegracoesScreen() {
   const isLoading = isLoadingUser || (integrationTypes.length === 0 && isLoadingTypes);
   const isEmpty = !isLoading && userIntegrations.length === 0;
 
+  const handleOpenNewIntegration = () => {
+    event({
+      action: 'click',
+      category: 'Integration',
+      label: 'Open New Integration Modal',
+    });
+    setOpenModal(true);
+  };
+
+  const handleDeleteIntegration = async (id: string) => {
+    if (!id) return;
+    const ok = await useUserIntegrationsStore.getState().remove(id);
+    if (ok) {
+      event({
+        action: 'delete',
+        category: 'Integration',
+        label: 'Integration Deleted',
+      });
+      setDeleting({ open: false });
+    }
+  };
+
   return (
     <div className="flex flex-col gap-4 p-6">
       <div className="flex items-center justify-between">
@@ -93,7 +116,7 @@ export default function IntegracoesScreen() {
 
         <Button
           className="bg-primary hover:bg-[#00e685] text-primary-foreground rounded-[0.5rem]"
-          onClick={() => setOpenModal(true)}
+          onClick={handleOpenNewIntegration}
         >
           <Plus className="w-4 h-4 mr-2" />
           Nova Integração
@@ -169,7 +192,7 @@ export default function IntegracoesScreen() {
             </p>
             <Button
               className="mt-2 bg-primary hover:bg-[#00e685] text-primary-foreground rounded-[0.5rem]"
-              onClick={() => setOpenModal(true)}
+              onClick={handleOpenNewIntegration}
             >
               <Plus className="w-4 h-4 mr-2" /> Nova Integração
             </Button>
@@ -205,12 +228,7 @@ export default function IntegracoesScreen() {
       <ConfirmDeleteModal
         show={deleting.open}
         onClose={() => setDeleting({ open: false })}
-        onConfirm={async () => {
-          if (!deleting.id) return;
-          // Call delete action and close modal
-          const ok = await useUserIntegrationsStore.getState().remove(deleting.id);
-          if (ok) setDeleting({ open: false });
-        }}
+        onConfirm={() => deleting.id && handleDeleteIntegration(deleting.id)}
         title="Excluir integração"
         description={
           deletingIntegration?.integrationData?.name

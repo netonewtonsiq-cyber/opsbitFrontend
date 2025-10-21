@@ -1,6 +1,7 @@
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { trackError, trackSignup } from '@/lib/google-analytics';
 import { useAuthStore } from '@/store/authStore';
 import { AlertCircle, Check, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -94,9 +95,15 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
         password: data.password,
       });
 
+      // Track successful signup
+      trackSignup('email');
+
       // Redirect to home page on successful registration
       router.push('/home');
     } catch (error) {
+      // Track signup error
+      trackError('Registration failed', 'RegisterForm');
+
       // Error is handled by the store
       console.error('Registration failed:', error);
     }
@@ -300,22 +307,50 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
       {/* Terms Bottom Sheet */}
       <BottomSheet isOpen={isTermsOpen} onClose={() => setIsTermsOpen(false)} title="Termos e condições">
         <div className="prose prose-sm max-w-none">
+          <h3 className="text-white font-semibold mb-4">Termos e Condições de Uso — OpsBit</h3>
+
           <p className="text-white mb-4">
-            Quisque consectetur laoreet libero in tempor. Morbi vitae placerat nibh. Integer a tempus justo. Sed
-            sagittis, nulla non rutrum semper, nunc quam ultrices felis, vel posuere mauris justo ac lectus. Phasellus
-            massa purus, imperdiet fringilla sollicitudin a, maximus luctus turpis. Sed eu tristique nisl, vel suscipit
-            lacus. Sed maximus tincidunt augue sed blandit. Aliquam erat volutpat. Mauris pulvinar blandit dolor, nec
-            faucibus nulla aliquet et. Aliquam eget scelerisque quam, sed faucibus massa. Nunc vestibulum nisl lacus, a
-            luctus justo lobortis eu.
+            Ao acessar ou criar uma conta na OpsBit, o usuário concorda integralmente com estes Termos e Condições de
+            Uso.
           </p>
+
+          <p className="text-white mb-4">
+            A OpsBit é uma plataforma de automação de estratégias com opções de criptomoedas, projetada para auxiliar o
+            usuário na execução e gerenciamento de operações em corretoras integradas via API. A conexão é restrita a
+            permissões de envio de ordens de compra e venda de opções, sem qualquer acesso a saques, transferências ou
+            movimentação de fundos.
+          </p>
+
+          <p className="text-white mb-4">
+            A OpsBit não atua como corretora, custodiante, consultora financeira ou gestora de investimentos. Todas as
+            decisões operacionais e de risco são de exclusiva responsabilidade do usuário. A plataforma apenas executa,
+            de forma automatizada, as estratégias e parâmetros previamente configurados pelo usuário.
+          </p>
+
+          <p className="text-white mb-4">
+            Cada estratégia informa o risco máximo potencial da operação, cabendo ao usuário garantir saldo suficiente
+            na corretora vinculada. A OpsBit não se responsabiliza por perdas decorrentes de variações de mercado,
+            falhas técnicas, indisponibilidade de corretoras, erros de conexão ou desvalorização de garantias e margens.
+          </p>
+
+          <p className="text-white mb-4">
+            A plataforma não garante rentabilidade, não oferece recomendações de investimento e não substitui a análise
+            pessoal do usuário. O uso das ferramentas deve ser feito de forma consciente, considerando os riscos
+            inerentes ao mercado de derivativos e criptoativos.
+          </p>
+
+          <p className="text-white mb-4">
+            Os dados fornecidos pelo usuário são utilizados apenas para autenticação, comunicação e funcionamento da
+            conta, conforme práticas básicas de privacidade e segurança digital.
+          </p>
+
+          <p className="text-white mb-4">
+            A OpsBit reserva-se o direito de alterar estes termos a qualquer momento, sendo responsabilidade do usuário
+            verificar periodicamente as atualizações.
+          </p>
+
           <p className="text-white">
-            Nulla dui justo, molestie vitae sapien at, efficitur lobortis lectus. Curabitur at quam in arcu suscipit
-            pretium vel sit amet erat. Nulla eu lacinia metus. Mauris tristique vitae ante sed pharetra. Ut ornare
-            feugiat leo in molestie. Duis sit amet neque blandit, gravida metus et, ornare nisl. In lacinia hendrerit
-            felis, quis efficitur nunc mollis ac. Ut libero dolor, elementum vitae mattis sed, scelerisque at massa.
-            Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Nullam eget
-            sem id eros rutrum mollis. Donec eu nunc ullamcorper, eleifend leo nec, rutrum massa. Sed congue lectus id
-            aliquet porttitor. Sed quam dui, posuere mollis lorem quis, posuere efficitur arcu.
+            O uso continuado da plataforma implica a aceitação integral e irrestrita das condições aqui estabelecidas.
           </p>
         </div>
       </BottomSheet>
@@ -323,22 +358,39 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
       {/* Privacy Policy Bottom Sheet */}
       <BottomSheet isOpen={isPrivacyOpen} onClose={() => setIsPrivacyOpen(false)} title="Política de privacidade">
         <div className="prose prose-sm max-w-none">
+          <h3 className="text-white font-semibold mb-4">Política de Privacidade — OpsBit</h3>
+
           <p className="text-white mb-4">
-            Nossa política de privacidade descreve como coletamos, usamos e protegemos suas informações pessoais quando
-            você usa nossos serviços. Respeitamos sua privacidade e estamos comprometidos em proteger seus dados
-            pessoais.
+            A OpsBit respeita a privacidade e a segurança dos dados de seus usuários. Esta política descreve como as
+            informações são coletadas, utilizadas e protegidas durante o uso da plataforma.
           </p>
+
           <p className="text-white mb-4">
-            <strong>Coleta de Informações:</strong> Coletamos informações que você nos fornece diretamente, como quando
-            você cria uma conta, preenche formulários ou entra em contato conosco.
+            A OpsBit coleta apenas dados essenciais, como nome, e-mail e chaves de API das corretoras conectadas. Esses
+            dados são usados exclusivamente para autenticar o usuário, executar estratégias automatizadas e enviar
+            comunicações operacionais.
           </p>
+
           <p className="text-white mb-4">
-            <strong>Uso das Informações:</strong> Usamos suas informações para fornecer, manter e melhorar nossos
-            serviços, processar transações e comunicar com você.
+            As chaves de API são utilizadas somente para envio de ordens de compra e venda de opções, sem qualquer
+            permissão de saques, transferências ou movimentação de fundos. A OpsBit não vende, compartilha nem cede
+            dados a terceiros.
           </p>
+
+          <p className="text-white mb-4">
+            Todas as informações são armazenadas em ambientes protegidos, com uso de criptografia e práticas de
+            segurança digital adequadas. A plataforma adota medidas técnicas e administrativas para prevenir acessos não
+            autorizados e garantir a integridade dos dados.
+          </p>
+
+          <p className="text-white mb-4">
+            O usuário pode solicitar, a qualquer momento, a exclusão de sua conta e informações associadas, mediante
+            contato pelo e-mail <strong>opsbitclientservices@gmail.com</strong>.
+          </p>
+
           <p className="text-white">
-            <strong>Proteção de Dados:</strong> Implementamos medidas de segurança adequadas para proteger suas
-            informações pessoais contra acesso não autorizado, alteração, divulgação ou destruição.
+            A OpsBit poderá atualizar esta política sempre que necessário, visando aprimorar a transparência e a
+            segurança. O uso contínuo da plataforma implica a aceitação integral desta Política de Privacidade.
           </p>
         </div>
       </BottomSheet>

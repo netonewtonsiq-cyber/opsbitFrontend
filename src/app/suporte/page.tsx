@@ -29,9 +29,9 @@ const FAQS: FaqItem[] = [
   {
     id: 'q1',
     category: 'geral',
-    question: 'O que é o Opsbit?',
+    question: 'O que é a OpsBit?',
     answer:
-      'O Opsbit é uma plataforma para gestão de investimentos em criptomoedas, permitindo conectar integrações, acompanhar métricas e otimizar suas operações.',
+      'OpsBit é uma plataforma voltada para estratégias com opções de criptomoedas, que oferece ferramentas para análise, simulação e automação de operações em exchanges como a Deribit, Bybit e outras.',
   },
   {
     id: 'q2',
@@ -44,7 +44,7 @@ const FAQS: FaqItem[] = [
     category: 'integracoes',
     question: 'Como conectar uma nova integração?',
     answer:
-      "Vá até a página de Integrações, clique em 'Nova Integração' e siga o passo a passo para autorizar o provedor desejado.",
+      "Vá até a página de Integrações, clique em 'Nova Integração' e siga o passo a passo dos tutoriais para autorizar a nova integração com a corretora desejada.",
   },
   {
     id: 'q4',
@@ -58,10 +58,31 @@ const FAQS: FaqItem[] = [
     category: 'pagamentos',
     question: 'Quais são os planos e formas de pagamento?',
     answer:
-      'Oferecemos planos gratuitos e pagos. Os pagamentos podem ser realizados via cartão de crédito. Consulte a área de Billing/Configurações para detalhes.',
+      'Inicialmente existe o plano padrão para todos os usuários. A forma de pagamento é via lightning network, podendo o usuário enviar os pagamentos utilizando qualquer carteira lighting, como por exemplo wallet of satoshi. Em breve haverão novos planos mais flexíveis de acordo com os parâmetros de cada usuário.',
   },
   {
     id: 'q6',
+    category: 'geral',
+    question: 'O que é uma trava calendário?',
+    answer:
+      'Na OpsBit, a trava calendário é uma estratégia que compra uma opção com vencimento mais longo e vende outra com vencimento mais curto, podendo ter strikes diferentes. A plataforma realiza rolagens automáticas para ajustar a posição e maximizar os resultados conforme o mercado se movimenta com o passar do tempo.',
+  },
+  {
+    id: 'q7',
+    category: 'seguranca',
+    question: 'A OpsBit pode movimentar minhas cryptomoedas?',
+    answer:
+      'Não. A OpsBit nunca tem acesso aos seus fundos nem pode realizar saques ou transferências de criptomoedas. A conexão com a corretora é feita via API com permissões limitadas, permitindo apenas o envio de ordens de compra e venda de opções de acordo com as estratégias e automações cadastradas na plataforma. Seus ativos permanecem sempre sob custódia da corretora.',
+  },
+  {
+    id: 'q8',
+    category: 'geral',
+    question: 'Qual o risco das operações?',
+    answer:
+      'As operações na OpsBit possuem risco máximo definido antes da execução, sempre informado pela estratégia escolhida. Se o cliente mantiver o valor equivalente a esse risco como garantia na corretora, não haverá risco de liquidação, exceto em casos extremos de desvalorização da garantia. Quando a garantia está em USDT ou outra stablecoin, a probabilidade de perda por flash crash é muito baixa, ocorrendo apenas se a stablecoin perdesse a paridade com o dólar.',
+  },
+  {
+    id: 'q9',
     category: 'geral',
     question: 'Posso usar em dispositivos móveis?',
     answer: 'Sim. A plataforma é responsiva e funciona em navegadores de dispositivos móveis.',
@@ -204,9 +225,9 @@ export default function SuportePage() {
               <CardDescription>Fale com a nossa equipe de suporte.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <a href="mailto:suporte@opsbit.app" className="block">
+              <a href="mailto:opsbitclientservices@gmail.com" className="block">
                 <Button className="w-full rounded-[0.5rem]">
-                  <Mail className="w-4 h-4 mr-2" /> suporte@opsbit.app
+                  <Mail className="w-4 h-4 mr-2" /> opsbitclientservices@gmail.com
                 </Button>
               </a>
               <Separator />

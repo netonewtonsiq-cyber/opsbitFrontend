@@ -491,6 +491,114 @@ export default function EstrategiaDetailsPage() {
           </Card>
         )}
 
+        {/* Rolling History & Profits */}
+        {strategy?.profits && strategy.profits.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Activity className="w-5 h-5" />
+                Histórico de Rolagens
+              </CardTitle>
+              <CardDescription>Detalhes de cada rolagem executada e seus respectivos lucros.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {/* Summary Stats */}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 mb-6">
+                  <div className="p-4 bg-primary/5 rounded-lg border border-primary/20">
+                    <p className="text-sm text-muted-foreground mb-1">Total de Rolagens</p>
+                    <p className="text-2xl font-bold">{strategy.profits.length}</p>
+                  </div>
+                  <div className="p-4 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-800">
+                    <p className="text-sm text-muted-foreground mb-1">Lucro Total (BTC)</p>
+                    <p className="text-2xl font-bold text-green-600">
+                      {strategy.profits.reduce((acc, p) => acc + p.profit, 0).toFixed(8)} BTC
+                    </p>
+                  </div>
+                  <div className="p-4 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-800">
+                    <p className="text-sm text-muted-foreground mb-1">Lucro Total (USD)</p>
+                    <p className="text-2xl font-bold text-green-600">
+                      {FormatBTCToUsdCurrencyString(
+                        strategy.profits.reduce((acc, p) => acc + p.profit, 0),
+                        bitcoin?.btcUsd,
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Rolling History Table */}
+                <div className="rounded-md border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Roll #</TableHead>
+                        <TableHead>Data</TableHead>
+                        <TableHead>Instrumento</TableHead>
+                        <TableHead>Quantidade</TableHead>
+                        <TableHead>Lucro (BTC)</TableHead>
+                        <TableHead>Lucro (USD)</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {[...strategy.profits]
+                        .sort((a, b) => b.rollNumber - a.rollNumber)
+                        .map((profit) => (
+                          <TableRow key={profit._id || profit.rollNumber}>
+                            <TableCell className="font-medium">#{profit.rollNumber}</TableCell>
+                            <TableCell>
+                              {new Date(profit.rollDate).toLocaleDateString('pt-BR', {
+                                day: '2-digit',
+                                month: '2-digit',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </TableCell>
+                            <TableCell className="font-mono text-sm">{profit.instrument_name}</TableCell>
+                            <TableCell>{profit.amount}</TableCell>
+                            <TableCell>
+                              <span className={`font-medium ${profit.profit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                {profit.profit >= 0 ? '+' : ''}
+                                {profit.profit.toFixed(8)} BTC
+                              </span>
+                            </TableCell>
+                            <TableCell>
+                              <span className={`font-medium ${profit.profit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                {FormatBTCToUsdCurrencyString(profit.profit, bitcoin?.btcUsd)}
+                              </span>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                    </TableBody>
+                  </Table>
+                </div>
+
+                {/* Average Profit */}
+                <div className="p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-muted-foreground mb-1">Lucro Médio por Rolagem</p>
+                      <p className="text-lg font-bold text-blue-600">
+                        {(strategy.profits.reduce((acc, p) => acc + p.profit, 0) / strategy.profits.length).toFixed(8)}{' '}
+                        BTC
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm text-muted-foreground mb-1">Em USD</p>
+                      <p className="text-lg font-bold text-blue-600">
+                        {FormatBTCToUsdCurrencyString(
+                          strategy.profits.reduce((acc, p) => acc + p.profit, 0) / strategy.profits.length,
+                          bitcoin?.btcUsd,
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Rolling Configuration */}
         <Card>
           <CardHeader>

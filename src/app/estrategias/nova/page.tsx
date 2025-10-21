@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/breadcrumb';
 import { Button } from '@/components/ui/button';
 import { parseBrazilianCurrencyToNumber } from '@/lib/formatters/currency';
+import { event, trackError } from '@/lib/google-analytics';
 import { cn } from '@/lib/utils';
 import { useBitcoinStore } from '@/store/bitcoin.store';
 import { useOptionStrategiesTypesStore } from '@/store/optionStrategiesTypes.store';
@@ -124,10 +125,20 @@ export default function NovaEstrategiaPage() {
       });
 
       if (success) {
+        // Track successful strategy creation
+        event({
+          action: 'create',
+          category: 'Strategy',
+          label: `Strategy Created - ${form?.selectedType?.name || 'Unknown'}`,
+        });
+
         toast.success('Estratégia criada com sucesso!');
         router.push('/estrategias');
       }
     } catch (error) {
+      // Track strategy creation error
+      trackError('Strategy creation failed', 'NovaEstrategiaPage');
+
       console.error('Error creating strategy:', error);
       toast.error('Erro ao criar estratégia. Tente novamente.');
     } finally {

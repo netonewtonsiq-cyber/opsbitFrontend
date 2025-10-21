@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { trackError, trackLogin } from '@/lib/google-analytics';
 import { useAuthStore } from '@/store/authStore';
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -39,9 +40,15 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
         password: data.password,
       });
 
+      // Track successful login
+      trackLogin('email');
+
       // Redirect to home page on successful login
       router.push('/home');
     } catch (error) {
+      // Track login error
+      trackError('Login failed', 'LoginForm');
+
       // Error is handled by the store
       console.error('Login failed:', error);
     }

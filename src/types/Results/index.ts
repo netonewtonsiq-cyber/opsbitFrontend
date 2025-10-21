@@ -10,6 +10,15 @@ export interface IStrategyResult {
   updatedAt: Date;
 }
 
+export interface IProfit {
+  rollNumber: number;
+  rollDate: Date;
+  instrument_name: string;
+  amount: number;
+  profit: number;
+  strategyId: string;
+}
+
 export interface IResultsData {
   totalProfit: number;
   totalRisk: number;
@@ -22,6 +31,8 @@ export interface IResultsData {
   strategies: IStrategyResult[];
   averageProfitPerRoll: number;
   totalOfRolls: number;
+  last15Profits: IProfit[];
+  highestProfit: IProfit | null;
 }
 
 export interface IResultsResponse {

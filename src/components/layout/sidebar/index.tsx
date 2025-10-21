@@ -255,7 +255,7 @@ export function AppSidebar() {
         </DropdownMenu>
 
         {/* Trial/Subscription Status */}
-        <div className="mt-1 space-y-1">
+        <div className="mt-1 space-y-1 group-data-[collapsible=icon]:hidden">
           {isInTrial && remainingTrialDays !== null && (
             <Badge
               variant="outline"
@@ -271,7 +271,7 @@ export function AppSidebar() {
               className="bg-green-50 text-green-700 border-green-200 text-xs font-medium px-2 py-0.5 flex items-center gap-1 w-fit"
             >
               <Crown className="h-3 w-3" />
-              {remainingSubscriptionDays === 0 ? 'Plano expira hoje' : `Ativo até ${remainingSubscriptionDays} dias`}
+              {remainingSubscriptionDays === 0 ? 'Plano expira hoje' : `Ativo (${remainingSubscriptionDays} dias)`}
             </Badge>
           )}
         </div>

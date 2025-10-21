@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { event, trackConversion, trackError } from '@/lib/google-analytics';
 import {
   calculateNextRenewalDate,
   calculateSubscriptionDates,
@@ -254,6 +255,12 @@ export default function AssinaturaPage() {
                   <Button
                     className="w-full"
                     onClick={() => {
+                      // Track plan selection
+                      event({
+                        action: 'click',
+                        category: 'Subscription',
+                        label: `Plan Selected - ${plan.name}`,
+                      });
                       setSelectedPlan(plan);
                       setIsConfirmOpen(true);
                     }}
@@ -282,7 +289,13 @@ export default function AssinaturaPage() {
             onClick={async () => {
               const code = coupon.trim();
               if (code) {
-                await check(code);
+                const result = await check(code);
+                // Track coupon application
+                event({
+                  action: result ? 'apply_coupon_success' : 'apply_coupon_error',
+                  category: 'Subscription',
+                  label: `Coupon Applied - ${code}`,
+                });
               }
             }}
             disabled={!coupon.trim() || couponIsLoading}
@@ -510,6 +523,12 @@ export default function AssinaturaPage() {
 
                   // Check if response contains invoice data
                   if (response.data?.status === 'INVOICE_CREATED' && response.data?.invoice) {
+                    // Track invoice created
+                    event({
+                      action: 'invoice_created',
+                      category: 'Subscription',
+                      label: `Plan - ${selectedPlan.name}`,
+                    });
                     setCurrentInvoice(response.data.invoice);
                     setIsInvoiceModalOpen(true);
                     setIsConfirmOpen(false);
@@ -520,15 +539,33 @@ export default function AssinaturaPage() {
                     setIsConfirmOpen(false);
                     toast.info('Você já possui uma invoice pendente para este plano. Complete o pagamento.');
                   } else if (response.data?.status === 'TRIAL_SUBSCRIPTION_CREATED') {
+                    // Track trial subscription
+                    trackConversion('Trial Subscription', 0);
+                    event({
+                      action: 'trial_started',
+                      category: 'Subscription',
+                      label: `Plan - ${selectedPlan.name}`,
+                    });
                     await useUserStore.getState().getMe();
                     toast.success('Período de teste ativado com sucesso!');
                     setIsConfirmOpen(false);
                   } else {
+                    // Track subscription creation
+                    trackConversion('Subscription Created', selectedPlan.price?.brl?.price);
+                    event({
+                      action: 'subscription_created',
+                      category: 'Subscription',
+                      label: `Plan - ${selectedPlan.name}`,
+                      value: selectedPlan.price?.brl?.price,
+                    });
                     await useUserStore.getState().getMe();
                     toast.success('Assinatura criada com sucesso');
                     setIsConfirmOpen(false);
                   }
                 } catch (error) {
+                  // Track subscription error
+                  trackError('Subscription creation failed', 'AssinaturaPage');
+
                   const message =
                     typeof error === 'object' &&
                     error !== null &&

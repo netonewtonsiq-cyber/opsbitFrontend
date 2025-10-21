@@ -1,7 +1,9 @@
 import { ConditionalLayout } from '@/components/layout/conditional-layout';
 import { Toaster } from '@/components/ui/sonner';
+import { GA_MEASUREMENT_ID } from '@/lib/google-analytics';
 import { Analytics } from '@vercel/analytics/react';
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -82,6 +84,23 @@ export default function RootLayout({
         <meta name="application-name" content="Opsbit" />
       </head>
       <body className="antialiased">
+        {/* Google Analytics */}
+        <Script strategy="afterInteractive" src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} />
+        <Script
+          id="google-analytics"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', '${GA_MEASUREMENT_ID}', {
+                page_path: window.location.pathname,
+              });
+            `,
+          }}
+        />
+
         <ConditionalLayout>{children}</ConditionalLayout>
         <Toaster closeButton theme="light" richColors />
         <Analytics />

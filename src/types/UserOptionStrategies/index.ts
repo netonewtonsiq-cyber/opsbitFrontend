@@ -24,6 +24,15 @@ export interface IUserOptionStrategiesBalance {
   amount: number; // Net position: positive = long, negative = short, 0 = flat
 }
 
+export interface IRollingProfit {
+  _id?: string;
+  rollNumber: number;
+  rollDate: Date;
+  instrument_name: string;
+  amount: number;
+  profit: number;
+}
+
 export interface IUserOptionStrategies {
   _id?: string;
   userId?: string;
@@ -61,6 +70,7 @@ export interface IUserOptionStrategies {
   };
   optionStrategyData?: IUserOptionStrategiesTravaHorizontalData;
   balance?: IUserOptionStrategiesBalance[];
+  profits?: IRollingProfit[];
   lastRollDate?: Date;
   status?: string;
   initialCost?: number;
