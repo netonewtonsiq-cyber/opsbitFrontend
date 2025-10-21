@@ -12,41 +12,50 @@ export default function SobrePage() {
         <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-primary/5"></div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-32">
           <div className="text-center">
-            {/* Logo */}
-            <div className="flex justify-center mb-8 animate-in fade-in duration-700">
+            {/* Bitcoin Logo */}
+            <div className="flex justify-center mb-8">
               <div className="relative">
-                <div className="absolute inset-0 bg-primary/20 rounded-2xl blur-2xl"></div>
-                <div className="relative bg-primary rounded-2xl p-6 shadow-2xl shadow-primary/30 hover:shadow-primary/50 transition-shadow">
-                  <Image
-                    src="/logo.png"
-                    alt="OpsBit Logo"
-                    width={140}
-                    height={140}
-                    className="w-32 h-32 sm:w-36 sm:h-36"
-                    priority
-                  />
+                <div className="absolute inset-0 bg-primary/20 rounded-full blur-3xl"></div>
+                <div className="relative bg-gradient-to-br from-orange-500 to-yellow-500 rounded-full p-1 shadow-2xl">
+                  <div className="bg-background rounded-full p-6">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 32 32"
+                      className="w-24 h-24 sm:w-32 sm:h-32"
+                      fill="currentColor"
+                    >
+                      <g fill="none" fillRule="evenodd">
+                        <circle cx="16" cy="16" r="16" fill="#F7931A" />
+                        <path
+                          fill="#FFF"
+                          fillRule="nonzero"
+                          d="M23.189 14.02c.314-2.096-1.283-3.223-3.465-3.975l.708-2.84-1.728-.43-.69 2.765c-.454-.114-.92-.22-1.385-.326l.695-2.783L15.596 6l-.708 2.839c-.376-.086-.746-.17-1.104-.26l.002-.009-2.384-.595-.46 1.846s1.283.294 1.256.312c.7.175.826.638.805 1.006l-.806 3.235c.048.012.11.03.18.057l-.183-.045-1.13 4.532c-.086.212-.303.531-.793.41.018.025-1.256-.313-1.256-.313l-.858 1.978 2.25.561c.418.105.828.215 1.231.318l-.715 2.872 1.727.43.708-2.84c.472.127.93.245 1.378.357l-.706 2.828 1.728.43.715-2.866c2.948.558 5.164.333 6.097-2.333.752-2.146-.037-3.385-1.588-4.192 1.13-.26 1.98-1.003 2.207-2.538zm-3.95 5.538c-.533 2.147-4.148.986-5.32.695l.95-3.805c1.172.293 4.929.872 4.37 3.11zm.535-5.569c-.487 1.953-3.495.96-4.47.717l.86-3.45c.975.243 4.118.696 3.61 2.733z"
+                        />
+                      </g>
+                    </svg>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <h1 className="text-4xl sm:text-6xl font-bold text-foreground mb-6 animate-in slide-in-from-bottom-4 duration-700 delay-100">
+            <h1 className="text-4xl sm:text-6xl font-bold text-foreground mb-6">
               OpsBit
               <span className="block text-primary mt-2">Estratégias de Opções Automatizadas</span>
             </h1>
-            <p className="text-xl sm:text-2xl text-muted-foreground mb-8 max-w-3xl mx-auto animate-in slide-in-from-bottom-4 duration-700 delay-200">
+            <p className="text-xl sm:text-2xl text-muted-foreground mb-8 max-w-3xl mx-auto">
               Automatize suas operações de opções de Bitcoin com estratégias avançadas e rolagem inteligente
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center animate-in slide-in-from-bottom-4 duration-700 delay-300">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/login"
-                className="inline-flex items-center justify-center px-8 py-4 text-lg font-medium text-primary-foreground bg-primary hover:bg-primary/90 rounded-lg transition-colors shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:scale-105 transition-all"
+                className="inline-flex items-center justify-center px-8 py-4 text-lg font-medium text-primary-foreground bg-primary hover:bg-primary/90 rounded-lg transition-colors shadow-lg shadow-primary/20"
               >
                 Começar Agora
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
               <a
                 href="#como-funciona"
-                className="inline-flex items-center justify-center px-8 py-4 text-lg font-medium text-foreground bg-card hover:bg-card/80 rounded-lg transition-colors border border-border hover:border-primary/50"
+                className="inline-flex items-center justify-center px-8 py-4 text-lg font-medium text-foreground bg-card hover:bg-card/80 rounded-lg transition-colors border border-border"
               >
                 Saiba Mais
               </a>
