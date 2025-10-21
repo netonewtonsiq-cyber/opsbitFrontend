@@ -27,7 +27,10 @@ export default function IntegrationSelect({ selectedIntegrationId, onChange }: I
     if (!integrationTypes || integrationTypes.length === 0) {
       getIntegrationTypes();
     }
-  }, [integrationTypes, getIntegrationTypes, userIntegrations, getUserIntegrations]);
+    if (userIntegrations && userIntegrations.length > 0 && selectedIntegrationId === 'ALL') {
+      handleIntegrationSelect(userIntegrations[0]._id || '');
+    }
+  }, [integrationTypes, userIntegrations]);
 
   const handleIntegrationSelect = (integrationId: string) => {
     const selectedIntegration = userIntegrations.find((ui) => ui._id === integrationId);
