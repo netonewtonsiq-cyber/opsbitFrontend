@@ -347,15 +347,18 @@ export default function EstrategiaDetailsPage() {
                   <Button variant="outline" size="sm" onClick={loadRollingEstimate} disabled={isLoadingEstimate}>
                     {isLoadingEstimate ? 'Atualizando...' : 'Atualizar'}
                   </Button>
-                  {/* <Button
+                  <Button
                     onClick={handleRollClick}
-                    disabled={isUpdating || (rollingEstimate ? !rollingEstimate.canRoll : false) || true}
+                    disabled={isUpdating || (rollingEstimate ? !rollingEstimate.canRoll : false)}
                     variant="outline"
-                    className="flex items-center gap-2 bg-red-500/30 hover:bg-red-500/50 transition-colors"
+                    className="flex items-center gap-2 bg-red-500/30 hover:bg-red-500/50 transition-colors hidden"
+                    style={{
+                      display: 'none',
+                    }}
                   >
                     <RotateCcw size={16} />
                     {isUpdating ? 'Processando...' : 'Rolar Estratégia'}
-                  </Button> */}
+                  </Button>
                 </div>
               </div>
             </CardHeader>
