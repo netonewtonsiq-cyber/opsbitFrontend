@@ -135,7 +135,7 @@ export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: S
             <div>
               <p className="text-xs text-muted-foreground">Valor atual</p>
               <p className="text-sm font-medium">
-                {strategy?.currentCost ? formatCurrency(strategy?.currentCost) : '—'}
+                {strategy?.currentCost ? formatCurrency(strategy?.currentCost * (bitcoin?.btcUsd ?? 0)) : '—'}
               </p>
             </div>
           </div>

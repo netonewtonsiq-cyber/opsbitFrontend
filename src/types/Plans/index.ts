@@ -1,3 +1,11 @@
+export interface IFeatures {
+  // Estratégias
+  optionStrategies?: boolean;
+
+  // Seguros
+  insurances?: boolean;
+}
+
 export interface IPlans {
   _id?: string;
   name?: string;
@@ -30,6 +38,7 @@ export interface IPlans {
     isPopular?: boolean;
     order?: number;
   };
+  features?: IFeatures;
   isActive?: boolean;
   createdAt?: Date;
   updatedAt?: Date;
