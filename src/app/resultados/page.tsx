@@ -182,7 +182,9 @@ export default function ResultadosPage() {
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm font-medium">Investimento Inicial</span>
-                <span className="text-sm font-bold">{FormatPriceToBrlCurrencyString(results.totalInitialCost)}</span>
+                <span className="text-sm font-bold">
+                  {FormatPriceToBrlCurrencyString(results.totalInitialCost * (bitcoin?.btcUsd ?? 0))}
+                </span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm font-medium">Risco Máximo</span>
