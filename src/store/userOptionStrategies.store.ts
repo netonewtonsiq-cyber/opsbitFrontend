@@ -205,13 +205,13 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
       await UserOptionStrategiesAPI.roll(id);
 
       setTimeout(async () => {
-        // Refresh after roll
         await get().get();
 
         set({ isLoading: false });
         toast.success('Processdo de rolagem iniciado com sucesso');
-        return true;
       }, 5000);
+
+      return true;
     } catch (error: unknown) {
       console.error('Error rolling user option strategy:', error);
       set({ isLoading: false });
