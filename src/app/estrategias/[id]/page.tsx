@@ -351,7 +351,11 @@ export default function EstrategiaDetailsPage() {
                     onClick={handleRollClick}
                     disabled={isUpdating || (rollingEstimate ? !rollingEstimate.canRoll : false)}
                     variant="outline"
-                    className="flex items-center gap-2 bg-red-500/30 hover:bg-red-500/50 transition-colors"
+                    className="flex items-center gap-2 bg-red-500/30 hover:bg-red-500/50 transition-colors hidden"
+                    title="Rolagem não disponível"
+                    style={{
+                      display: 'none',
+                    }}
                   >
                     <RotateCcw size={16} />
                     {isUpdating ? 'Processando...' : 'Rolar Estratégia'}
