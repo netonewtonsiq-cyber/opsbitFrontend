@@ -75,6 +75,7 @@ export default function EstrategiaDetailsPage() {
   const [rollingEstimate, setRollingEstimate] = useState<IRollingEstimate | null>(null);
   const [isLoadingEstimate, setIsLoadingEstimate] = useState(false);
   const [showRollConfirmModal, setShowRollConfirmModal] = useState(false);
+  const [isLoadingOrders, setIsLoadingOrders] = useState(false);
   const [rollingConfig, setRollingConfig] = useState<IUserOptionStrategiesTravaHorizontalData['rolling']>({
     mode: RollingModeEnum.MANUAL,
     frequency: RollingFrequencyEnum.WEEKLY,
@@ -206,6 +207,18 @@ export default function EstrategiaDetailsPage() {
 
   const handleRollCancel = () => {
     setShowRollConfirmModal(false);
+  };
+
+  const handleRefreshOrders = async () => {
+    setIsLoadingOrders(true);
+    const data = await getById(strategyId);
+    if (data) {
+      setOrders(data.orders);
+      toast.success('Ordens atualizadas com sucesso');
+    } else {
+      toast.error('Erro ao atualizar ordens');
+    }
+    setIsLoadingOrders(false);
   };
 
   const getStrategyTypeName = () => {
@@ -491,114 +504,6 @@ export default function EstrategiaDetailsPage() {
           </Card>
         )}
 
-        {/* Rolling History & Profits */}
-        {strategy?.profits && strategy.profits.length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Activity className="w-5 h-5" />
-                Histórico de Rolagens
-              </CardTitle>
-              <CardDescription>Detalhes de cada rolagem executada e seus respectivos lucros.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {/* Summary Stats */}
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 mb-6">
-                  <div className="p-4 bg-primary/5 rounded-lg border border-primary/20">
-                    <p className="text-sm text-muted-foreground mb-1">Total de Rolagens</p>
-                    <p className="text-2xl font-bold">{strategy.profits.length}</p>
-                  </div>
-                  <div className="p-4 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-800">
-                    <p className="text-sm text-muted-foreground mb-1">Lucro Total (BTC)</p>
-                    <p className="text-2xl font-bold text-green-600">
-                      {strategy.profits.reduce((acc, p) => acc + p.profit, 0).toFixed(8)} BTC
-                    </p>
-                  </div>
-                  <div className="p-4 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-800">
-                    <p className="text-sm text-muted-foreground mb-1">Lucro Total (USD)</p>
-                    <p className="text-2xl font-bold text-green-600">
-                      {FormatBTCToUsdCurrencyString(
-                        strategy.profits.reduce((acc, p) => acc + p.profit, 0),
-                        bitcoin?.btcUsd,
-                      )}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Rolling History Table */}
-                <div className="rounded-md border">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Roll #</TableHead>
-                        <TableHead>Data</TableHead>
-                        <TableHead>Instrumento</TableHead>
-                        <TableHead>Quantidade</TableHead>
-                        <TableHead>Lucro (BTC)</TableHead>
-                        <TableHead>Lucro (USD)</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {[...strategy.profits]
-                        .sort((a, b) => b.rollNumber - a.rollNumber)
-                        .map((profit) => (
-                          <TableRow key={profit._id || profit.rollNumber}>
-                            <TableCell className="font-medium">#{profit.rollNumber}</TableCell>
-                            <TableCell>
-                              {new Date(profit.rollDate).toLocaleDateString('pt-BR', {
-                                day: '2-digit',
-                                month: '2-digit',
-                                year: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })}
-                            </TableCell>
-                            <TableCell className="font-mono text-sm">{profit.instrument_name}</TableCell>
-                            <TableCell>{profit.amount}</TableCell>
-                            <TableCell>
-                              <span className={`font-medium ${profit.profit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                                {profit.profit >= 0 ? '+' : ''}
-                                {profit.profit.toFixed(8)} BTC
-                              </span>
-                            </TableCell>
-                            <TableCell>
-                              <span className={`font-medium ${profit.profit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                                {FormatBTCToUsdCurrencyString(profit.profit, bitcoin?.btcUsd)}
-                              </span>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                    </TableBody>
-                  </Table>
-                </div>
-
-                {/* Average Profit */}
-                <div className="p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-muted-foreground mb-1">Lucro Médio por Rolagem</p>
-                      <p className="text-lg font-bold text-blue-600">
-                        {(strategy.profits.reduce((acc, p) => acc + p.profit, 0) / strategy.profits.length).toFixed(8)}{' '}
-                        BTC
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm text-muted-foreground mb-1">Em USD</p>
-                      <p className="text-lg font-bold text-blue-600">
-                        {FormatBTCToUsdCurrencyString(
-                          strategy.profits.reduce((acc, p) => acc + p.profit, 0) / strategy.profits.length,
-                          bitcoin?.btcUsd,
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
         {/* Rolling Configuration */}
         {strategy && strategy.status !== 'INACTIVE' && (
           <Card>
@@ -801,6 +706,196 @@ export default function EstrategiaDetailsPage() {
           </Card>
         )}
 
+        {/* Rolling History & Profits */}
+        {strategy?.profits && strategy.profits.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Activity className="w-5 h-5" />
+                Histórico de Rolagens
+              </CardTitle>
+              <CardDescription>Detalhes de cada rolagem executada e seus respectivos lucros.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {/* Summary Stats */}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 mb-6">
+                  <div className="p-4 bg-primary/5 rounded-lg border border-primary/20">
+                    <p className="text-sm text-muted-foreground mb-1">Total de Rolagens</p>
+                    <p className="text-2xl font-bold">{strategy.profits.length}</p>
+                  </div>
+                  <div className="p-4 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-800">
+                    <p className="text-sm text-muted-foreground mb-1">Lucro Total (BTC)</p>
+                    <p className="text-2xl font-bold text-green-600">
+                      {strategy.profits.reduce((acc, p) => acc + p.profit, 0).toFixed(8)} BTC
+                    </p>
+                  </div>
+                  <div className="p-4 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-800">
+                    <p className="text-sm text-muted-foreground mb-1">Lucro Total (USD)</p>
+                    <p className="text-2xl font-bold text-green-600">
+                      {FormatBTCToUsdCurrencyString(
+                        strategy.profits.reduce((acc, p) => acc + p.profit, 0),
+                        bitcoin?.btcUsd,
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Rolling History Table */}
+                <div className="rounded-md border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Roll #</TableHead>
+                        <TableHead>Data</TableHead>
+                        <TableHead>Instrumento</TableHead>
+                        <TableHead>Quantidade</TableHead>
+                        <TableHead>Lucro (BTC)</TableHead>
+                        <TableHead>Lucro (USD)</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {[...strategy.profits]
+                        .sort((a, b) => b.rollNumber - a.rollNumber)
+                        .map((profit) => (
+                          <TableRow key={profit._id || profit.rollNumber}>
+                            <TableCell className="font-medium">#{profit.rollNumber}</TableCell>
+                            <TableCell>
+                              {new Date(profit.rollDate).toLocaleDateString('pt-BR', {
+                                day: '2-digit',
+                                month: '2-digit',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </TableCell>
+                            <TableCell className="font-mono text-sm">{profit.instrument_name}</TableCell>
+                            <TableCell>{profit.amount}</TableCell>
+                            <TableCell>
+                              <span className={`font-medium ${profit.profit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                {profit.profit >= 0 ? '+' : ''}
+                                {profit.profit.toFixed(8)} BTC
+                              </span>
+                            </TableCell>
+                            <TableCell>
+                              <span className={`font-medium ${profit.profit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                {FormatBTCToUsdCurrencyString(profit.profit, bitcoin?.btcUsd)}
+                              </span>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                    </TableBody>
+                  </Table>
+                </div>
+
+                {/* Average Profit */}
+                <div className="p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-muted-foreground mb-1">Lucro Médio por Rolagem</p>
+                      <p className="text-lg font-bold text-blue-600">
+                        {(strategy.profits.reduce((acc, p) => acc + p.profit, 0) / strategy.profits.length).toFixed(8)}{' '}
+                        BTC
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm text-muted-foreground mb-1">Em USD</p>
+                      <p className="text-lg font-bold text-blue-600">
+                        {FormatBTCToUsdCurrencyString(
+                          strategy.profits.reduce((acc, p) => acc + p.profit, 0) / strategy.profits.length,
+                          bitcoin?.btcUsd,
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Orders */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>Ordens da Estratégia</CardTitle>
+                <CardDescription>Histórico de ordens executadas para esta estratégia.</CardDescription>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleRefreshOrders}
+                disabled={isLoadingOrders}
+                className="flex items-center gap-2"
+              >
+                <RotateCcw className={`w-4 h-4 ${isLoadingOrders ? 'animate-spin' : ''}`} />
+                {isLoadingOrders ? 'Atualizando...' : 'Atualizar'}
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {orders.length === 0 ? (
+              <div className="text-center py-8">
+                <p className="text-muted-foreground">Nenhuma ordem encontrada para esta estratégia.</p>
+              </div>
+            ) : (
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Instrumento</TableHead>
+                      <TableHead>Lado</TableHead>
+                      <TableHead>Quantidade</TableHead>
+                      <TableHead>Preço Solicitado</TableHead>
+                      <TableHead>Preço Executado</TableHead>
+                      <TableHead>Quantidade Executada</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Roll?</TableHead>
+                      <TableHead>Data Execução</TableHead>
+                      <TableHead>Criado em</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {orders.map((order) => (
+                      <TableRow key={order._id}>
+                        <TableCell className="font-medium">{order.instrumentName || '—'}</TableCell>
+                        <TableCell>
+                          <Badge className={`${order.side === 'BUY' ? 'bg-green-500' : 'bg-red-400'} w-full`}>
+                            {getOrderSideDisplay(order.side)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>{order.amount || '—'}</TableCell>
+                        <TableCell>{order.priceRequested ? `${order.priceRequested.toFixed(4)} BTC` : '—'}</TableCell>
+                        <TableCell>{order.priceExecuted ? `${order.priceExecuted.toFixed(4)} BTC` : '—'}</TableCell>
+                        <TableCell>{order.filledAmount || '—'}</TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={
+                              getStatusBadgeVariant(order.status) as 'default' | 'secondary' | 'outline' | 'destructive'
+                            }
+                          >
+                            {getOrderStatusDisplay(order.status)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={order.isRoll ? 'default' : 'outline'}>{order.isRoll ? 'Sim' : 'Não'}</Badge>
+                        </TableCell>
+                        <TableCell>
+                          {order.filledAt ? new Date(order.filledAt).toLocaleDateString('pt-BR') : '—'}
+                        </TableCell>
+                        <TableCell>
+                          {order.createdAt ? new Date(order.createdAt).toLocaleDateString('pt-BR') : '—'}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
         {/* Strategy Parameters */}
         {strategy.optionStrategyData && (
           <Card>
@@ -884,74 +979,6 @@ export default function EstrategiaDetailsPage() {
           </Card>
         )}
 
-        {/* Orders */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Ordens da Estratégia</CardTitle>
-            <CardDescription>Histórico de ordens executadas para esta estratégia.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {orders.length === 0 ? (
-              <div className="text-center py-8">
-                <p className="text-muted-foreground">Nenhuma ordem encontrada para esta estratégia.</p>
-              </div>
-            ) : (
-              <div className="rounded-md border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Instrumento</TableHead>
-                      <TableHead>Lado</TableHead>
-                      <TableHead>Quantidade</TableHead>
-                      <TableHead>Preço Solicitado</TableHead>
-                      <TableHead>Preço Executado</TableHead>
-                      <TableHead>Quantidade Executada</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Roll?</TableHead>
-                      <TableHead>Data Execução</TableHead>
-                      <TableHead>Criado em</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {orders.map((order) => (
-                      <TableRow key={order._id}>
-                        <TableCell className="font-medium">{order.instrumentName || '—'}</TableCell>
-                        <TableCell>
-                          <Badge className={`${order.side === 'BUY' ? 'bg-green-500' : 'bg-red-400'} w-full`}>
-                            {getOrderSideDisplay(order.side)}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>{order.amount || '—'}</TableCell>
-                        <TableCell>{order.priceRequested ? `${order.priceRequested.toFixed(4)} BTC` : '—'}</TableCell>
-                        <TableCell>{order.priceExecuted ? `${order.priceExecuted.toFixed(4)} BTC` : '—'}</TableCell>
-                        <TableCell>{order.filledAmount || '—'}</TableCell>
-                        <TableCell>
-                          <Badge
-                            variant={
-                              getStatusBadgeVariant(order.status) as 'default' | 'secondary' | 'outline' | 'destructive'
-                            }
-                          >
-                            {getOrderStatusDisplay(order.status)}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={order.isRoll ? 'default' : 'outline'}>{order.isRoll ? 'Sim' : 'Não'}</Badge>
-                        </TableCell>
-                        <TableCell>
-                          {order.filledAt ? new Date(order.filledAt).toLocaleDateString('pt-BR') : '—'}
-                        </TableCell>
-                        <TableCell>
-                          {order.createdAt ? new Date(order.createdAt).toLocaleDateString('pt-BR') : '—'}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
         {/* Selected Options Cards - Temporarily commented out due to type mismatch */}
         {/*
         TODO: Fix type mismatch - selectedPair property doesn't exist in IUserOptionStrategiesTravaHorizontalData
@@ -959,7 +986,7 @@ export default function EstrategiaDetailsPage() {
         */}
 
         {/* Unmount Strategy Card */}
-        {strategy && strategy.status !== 'INACTIVE' && <UnmountStrategy strategy={strategy} />}
+        <UnmountStrategy strategy={strategy} />
       </div>
 
       {/* Roll Confirmation Modal */}

@@ -64,7 +64,7 @@ export default function UnmountStrategy({ strategy }: { strategy: IUserOptionStr
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-destructive">
             <Trash2 className="w-5 h-5" />
-            Desmontar Estratégia
+            {strategy.status !== 'INACTIVE' ? 'Desmontar Estratégia' : 'Excluir Estratégia'}
           </CardTitle>
           <CardDescription>
             Esta ação irá remover completamente a estratégia do sistema. Esta ação não pode ser desfeita.
@@ -73,40 +73,44 @@ export default function UnmountStrategy({ strategy }: { strategy: IUserOptionStr
         <CardContent>
           <div className="space-y-4">
             <div className="flex flex-col md:flex-row gap-4 justify-between">
-              <div className="text-sm bg-muted px-4 py-1 rounded-md border border-muted-foreground/10">
-                <p className="text-muted-foreground">Custo de desmontagem:</p>
-                {strategy?.optionStrategyData?.selectedPair?.longOption?.parsed?.bid_price &&
-                strategy?.optionStrategyData?.selectedPair?.shortOption?.parsed?.ask_price &&
-                strategy?.optionStrategyData?.contractQuantity ? (
-                  (() => {
-                    const cost =
-                      (strategy.optionStrategyData.selectedPair.longOption.parsed.bid_price -
-                        strategy.optionStrategyData.selectedPair.shortOption.parsed.ask_price) *
-                      strategy.optionStrategyData.contractQuantity;
-                    const isPositive = cost >= 0;
-                    return (
-                      <div className="space-y-1">
-                        <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <p
-                                className={`font-medium text-center ${isPositive ? 'text-green-600' : 'text-red-600'}`}
-                              >
-                                {FormatBTCToUsdCurrencyString(cost, bitcoin?.btcUsd)}
-                              </p>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              {isPositive ? 'Você receberá este valor' : 'Você pagará este valor'}
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
-                      </div>
-                    );
-                  })()
-                ) : (
-                  <p className="font-medium text-muted-foreground">—</p>
-                )}
-              </div>
+              {strategy.status !== 'INACTIVE' && (
+                <div className="text-sm bg-muted px-4 py-1 rounded-md border border-muted-foreground/10">
+                  <p className="text-muted-foreground">Custo de desmontagem:</p>
+                  {strategy?.optionStrategyData?.selectedPair?.longOption?.parsed?.bid_price &&
+                  strategy?.optionStrategyData?.selectedPair?.shortOption?.parsed?.ask_price &&
+                  strategy?.optionStrategyData?.contractQuantity ? (
+                    (() => {
+                      const cost =
+                        (strategy.optionStrategyData.selectedPair.longOption.parsed.bid_price -
+                          strategy.optionStrategyData.selectedPair.shortOption.parsed.ask_price) *
+                        strategy.optionStrategyData.contractQuantity;
+                      const isPositive = cost >= 0;
+                      return (
+                        <div className="space-y-1">
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <p
+                                  className={`font-medium text-center ${
+                                    isPositive ? 'text-green-600' : 'text-red-600'
+                                  }`}
+                                >
+                                  {FormatBTCToUsdCurrencyString(cost, bitcoin?.btcUsd)}
+                                </p>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                {isPositive ? 'Você receberá este valor' : 'Você pagará este valor'}
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                        </div>
+                      );
+                    })()
+                  ) : (
+                    <p className="font-medium text-muted-foreground">—</p>
+                  )}
+                </div>
+              )}
 
               <div className="flex flex-row justify-end gap-3">
                 <Button
@@ -119,16 +123,18 @@ export default function UnmountStrategy({ strategy }: { strategy: IUserOptionStr
                   <Trash2 size={16} />
                   {isUpdating ? 'Excluindo...' : 'Excluir Estratégia'}
                 </Button>
-                <Button
-                  onClick={handleUnmountClick}
-                  disabled={isUpdating}
-                  variant="destructive"
-                  size="lg"
-                  className="flex items-center gap-2"
-                >
-                  <Trash2 size={16} />
-                  {isUpdating ? 'Desmontando...' : 'Desmontar Estratégia'}
-                </Button>
+                {strategy.status !== 'INACTIVE' && (
+                  <Button
+                    onClick={handleUnmountClick}
+                    disabled={isUpdating}
+                    variant="destructive"
+                    size="lg"
+                    className="flex items-center gap-2"
+                  >
+                    <Trash2 size={16} />
+                    {isUpdating ? 'Desmontando...' : 'Desmontar Estratégia'}
+                  </Button>
+                )}
               </div>
             </div>
           </div>
