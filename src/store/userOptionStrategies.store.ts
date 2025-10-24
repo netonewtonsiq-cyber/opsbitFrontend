@@ -208,7 +208,7 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
         await get().get();
 
         set({ isLoading: false });
-        toast.success('Processdo de rolagem iniciado com sucesso');
+        toast.success('Processo de rolagem iniciado com sucesso');
       }, 5000);
 
       return true;
