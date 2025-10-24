@@ -351,11 +351,7 @@ export default function EstrategiaDetailsPage() {
                     onClick={handleRollClick}
                     disabled={isUpdating || (rollingEstimate ? !rollingEstimate.canRoll : false)}
                     variant="outline"
-                    className="flex items-center gap-2 bg-red-500/30 hover:bg-red-500/50 transition-colors hidden"
-                    title="Rolagem não disponível"
-                    style={{
-                      display: 'none',
-                    }}
+                    className="flex items-center gap-2 bg-red-500/30 hover:bg-red-500/50 transition-colors"
                   >
                     <RotateCcw size={16} />
                     {isUpdating ? 'Processando...' : 'Rolar Estratégia'}
@@ -604,43 +600,44 @@ export default function EstrategiaDetailsPage() {
         )}
 
         {/* Rolling Configuration */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle>Configuração de Rolling</CardTitle>
-                <CardDescription>Configure as regras de rolling para a estratégia.</CardDescription>
+        {strategy && strategy.status !== 'INACTIVE' && (
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle>Configuração de Rolling</CardTitle>
+                  <CardDescription>Configure as regras de rolling para a estratégia.</CardDescription>
+                </div>
+                {!isEditingRolling && (
+                  <Button variant="outline" size="sm" onClick={() => setIsEditingRolling(true)}>
+                    <Edit3 /> Editar
+                  </Button>
+                )}
               </div>
-              {!isEditingRolling && (
-                <Button variant="outline" size="sm" onClick={() => setIsEditingRolling(true)}>
-                  <Edit3 /> Editar
-                </Button>
-              )}
-            </div>
-          </CardHeader>
-          <CardContent>
-            {isEditingRolling ? (
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="grid gap-2">
-                    <Label htmlFor="rollingMode">Modo de rolling</Label>
-                    <Select
-                      value={rollingConfig?.mode}
-                      onValueChange={(value) =>
-                        setRollingConfig((prev) => ({ ...prev, mode: value as RollingModeEnum }))
-                      }
-                    >
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Selecione o modo" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value={RollingModeEnum.AUTOMATIC}>Automático</SelectItem>
-                        <SelectItem value={RollingModeEnum.MANUAL}>Manual</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+            </CardHeader>
+            <CardContent>
+              {isEditingRolling ? (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="grid gap-2">
+                      <Label htmlFor="rollingMode">Modo de rolling</Label>
+                      <Select
+                        value={rollingConfig?.mode}
+                        onValueChange={(value) =>
+                          setRollingConfig((prev) => ({ ...prev, mode: value as RollingModeEnum }))
+                        }
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Selecione o modo" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value={RollingModeEnum.AUTOMATIC}>Automático</SelectItem>
+                          <SelectItem value={RollingModeEnum.MANUAL}>Manual</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                  {/* <div className="grid gap-2">
+                    {/* <div className="grid gap-2">
                     <Label htmlFor="rollingFrequency">Frequência</Label>
                     <Select
                       value={rollingConfig?.frequency}
@@ -663,105 +660,105 @@ export default function EstrategiaDetailsPage() {
                     </Select>
                   </div> */}
 
-                  <div className="grid gap-2">
-                    <Label htmlFor="rollingValueUsd">Lucro USD</Label>
-                    <Input
-                      id="rollingValueUsd"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      placeholder="100"
-                      value={rollingConfig?.valueUsd}
-                      onChange={(e) =>
-                        setRollingConfig((prev) => ({ ...prev, valueUsd: parseFloat(e.target.value) || 0 }))
-                      }
-                    />
+                    <div className="grid gap-2">
+                      <Label htmlFor="rollingValueUsd">Lucro USD</Label>
+                      <Input
+                        id="rollingValueUsd"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        placeholder="100"
+                        value={rollingConfig?.valueUsd}
+                        onChange={(e) =>
+                          setRollingConfig((prev) => ({ ...prev, valueUsd: parseFloat(e.target.value) || 0 }))
+                        }
+                      />
+                    </div>
+
+                    <div className="grid gap-2">
+                      <Label htmlFor="minDaysBeforeExpiration">Dias mínimos antes do vencimento</Label>
+                      <Input
+                        id="minDaysBeforeExpiration"
+                        type="number"
+                        min="0"
+                        placeholder="7"
+                        value={rollingConfig?.minDaysBeforeExpiration}
+                        onChange={(e) =>
+                          setRollingConfig((prev) => ({
+                            ...prev,
+                            minDaysBeforeExpiration: parseInt(e.target.value) || 0,
+                          }))
+                        }
+                      />
+                    </div>
                   </div>
 
-                  <div className="grid gap-2">
-                    <Label htmlFor="minDaysBeforeExpiration">Dias mínimos antes do vencimento</Label>
-                    <Input
-                      id="minDaysBeforeExpiration"
-                      type="number"
-                      min="0"
-                      placeholder="7"
-                      value={rollingConfig?.minDaysBeforeExpiration}
-                      onChange={(e) =>
-                        setRollingConfig((prev) => ({
-                          ...prev,
-                          minDaysBeforeExpiration: parseInt(e.target.value) || 0,
-                        }))
-                      }
-                    />
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div className="flex items-center space-x-2">
+                      <Switch
+                        id="sendMessage"
+                        checked={rollingConfig?.sendMessage}
+                        onCheckedChange={(checked) => setRollingConfig((prev) => ({ ...prev, sendMessage: checked }))}
+                        disabled
+                      />
+                      <Label htmlFor="sendMessage">Enviar mensagem</Label>
+                    </div>
+
+                    <div className="flex items-center space-x-2">
+                      <Switch
+                        id="isPartial"
+                        checked={rollingConfig?.isPartial}
+                        onCheckedChange={(checked) => setRollingConfig((prev) => ({ ...prev, isPartial: checked }))}
+                        disabled
+                      />
+                      <Label htmlFor="isPartial">Rolling parcial</Label>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2 pt-4">
+                    <Button onClick={handleSaveRolling} disabled={isUpdating}>
+                      <Save /> {isUpdating ? 'Salvando...' : 'Salvar'}
+                    </Button>
+                    <Button variant="outline" onClick={handleCancelEdit}>
+                      <X /> Cancelar
+                    </Button>
                   </div>
                 </div>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  <div className="flex items-center space-x-2">
-                    <Switch
-                      id="sendMessage"
-                      checked={rollingConfig?.sendMessage}
-                      onCheckedChange={(checked) => setRollingConfig((prev) => ({ ...prev, sendMessage: checked }))}
-                      disabled
-                    />
-                    <Label htmlFor="sendMessage">Enviar mensagem</Label>
+              ) : (
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div>
+                      <Label className="text-sm font-medium">Modo</Label>
+                      <p className="text-sm text-muted-foreground">
+                        {getModeDisplay(rollingConfig?.mode || RollingModeEnum.AUTOMATIC)}
+                      </p>
+                    </div>
+                    <div>
+                      <Label className="text-sm font-medium">Frequência</Label>
+                      <p className="text-sm text-muted-foreground">
+                        {getFrequencyDisplay(rollingConfig?.frequency || RollingFrequencyEnum.WEEKLY)}
+                      </p>
+                    </div>
+                    <div>
+                      <Label className="text-sm font-medium">Valor USD</Label>
+                      <p className="text-sm text-muted-foreground">${rollingConfig?.valueUsd}</p>
+                    </div>
+                    <div>
+                      <Label className="text-sm font-medium">Dias Mínimos Antes do Vencimento</Label>
+                      <p className="text-sm text-muted-foreground">{rollingConfig?.minDaysBeforeExpiration} dias</p>
+                    </div>
+                    <div>
+                      <Label className="text-sm font-medium">Enviar Mensagem</Label>
+                      <p className="text-sm text-muted-foreground">{rollingConfig?.sendMessage ? 'Sim' : 'Não'}</p>
+                    </div>
+                    <div>
+                      <Label className="text-sm font-medium">Rolling Parcial</Label>
+                      <p className="text-sm text-muted-foreground">{rollingConfig?.isPartial ? 'Sim' : 'Não'}</p>
+                    </div>
                   </div>
 
-                  <div className="flex items-center space-x-2">
-                    <Switch
-                      id="isPartial"
-                      checked={rollingConfig?.isPartial}
-                      onCheckedChange={(checked) => setRollingConfig((prev) => ({ ...prev, isPartial: checked }))}
-                      disabled
-                    />
-                    <Label htmlFor="isPartial">Rolling parcial</Label>
-                  </div>
-                </div>
-
-                <div className="flex gap-2 pt-4">
-                  <Button onClick={handleSaveRolling} disabled={isUpdating}>
-                    <Save /> {isUpdating ? 'Salvando...' : 'Salvar'}
-                  </Button>
-                  <Button variant="outline" onClick={handleCancelEdit}>
-                    <X /> Cancelar
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-6">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  <div>
-                    <Label className="text-sm font-medium">Modo</Label>
-                    <p className="text-sm text-muted-foreground">
-                      {getModeDisplay(rollingConfig?.mode || RollingModeEnum.AUTOMATIC)}
-                    </p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Frequência</Label>
-                    <p className="text-sm text-muted-foreground">
-                      {getFrequencyDisplay(rollingConfig?.frequency || RollingFrequencyEnum.WEEKLY)}
-                    </p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Valor USD</Label>
-                    <p className="text-sm text-muted-foreground">${rollingConfig?.valueUsd}</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Dias Mínimos Antes do Vencimento</Label>
-                    <p className="text-sm text-muted-foreground">{rollingConfig?.minDaysBeforeExpiration} dias</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Enviar Mensagem</Label>
-                    <p className="text-sm text-muted-foreground">{rollingConfig?.sendMessage ? 'Sim' : 'Não'}</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Rolling Parcial</Label>
-                    <p className="text-sm text-muted-foreground">{rollingConfig?.isPartial ? 'Sim' : 'Não'}</p>
-                  </div>
-                </div>
-
-                {/* Apregoamento Configuration Display */}
-                {/* {rollingConfig?.apregoamento && (
+                  {/* Apregoamento Configuration Display */}
+                  {/* {rollingConfig?.apregoamento && (
                   <div className="p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-200 dark:border-blue-800">
                     <h4 className="text-sm font-medium mb-3 text-blue-900 dark:text-blue-100">
                       Configuração de Apregoamento
@@ -798,51 +795,11 @@ export default function EstrategiaDetailsPage() {
                     </div>
                   </div>
                 )} */}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Integration Information */}
-        {/* {strategy.userIntegrationId && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Informações da Integração</CardTitle>
-              <CardDescription>Detalhes da corretora conectada.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {(() => {
-                const integration = userIntegrations.find((int) => int._id === strategy.userIntegrationId);
-                return integration ? (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <div>
-                      <Label className="text-sm font-medium">Nome da Integração</Label>
-                      <p className="text-sm text-muted-foreground">{integration.integrationData?.name || '—'}</p>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium">Status</Label>
-                      <Badge
-                        className={integration.isActive ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}
-                      >
-                        {integration.isActive ? 'Ativa' : 'Inativa'}
-                      </Badge>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium">Conectada em</Label>
-                      <p className="text-sm text-muted-foreground">
-                        {integration.createdAt ? new Date(integration.createdAt).toLocaleDateString('pt-BR') : '—'}
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="text-center py-6">
-                    <p className="text-sm text-muted-foreground">Integração não encontrada</p>
-                  </div>
-                );
-              })()}
+                </div>
+              )}
             </CardContent>
           </Card>
-        )} */}
+        )}
 
         {/* Strategy Parameters */}
         {strategy.optionStrategyData && (
@@ -1002,7 +959,7 @@ export default function EstrategiaDetailsPage() {
         */}
 
         {/* Unmount Strategy Card */}
-        <UnmountStrategy strategy={strategy} />
+        {strategy && strategy.status !== 'INACTIVE' && <UnmountStrategy strategy={strategy} />}
       </div>
 
       {/* Roll Confirmation Modal */}

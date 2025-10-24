@@ -341,6 +341,8 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
         return false;
       }
 
+      set({ isLoading: true });
+
       const response = await UserOptionStrategiesAPI.updateRollingConfig(strategyId, {
         ...rollingConfig,
         frequency: rollingConfig.frequency || 'WEEKLY',
@@ -351,6 +353,8 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
       console.error('Error updating rolling config:', error);
       toast.error(extractErrorMessage(error, 'Erro ao atualizar configuração de rolling'));
       return false;
+    } finally {
+      set({ isLoading: false });
     }
   },
 
