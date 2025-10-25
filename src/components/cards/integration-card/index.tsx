@@ -113,7 +113,17 @@ export default function IntegrationCard({
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => onDelete?.(id)}>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-8 w-8 hidden"
+                  onClick={() => onDelete?.(id)}
+                  disabled
+                  style={{
+                    opacity: 0,
+                    display: 'none',
+                  }}
+                >
                   <Trash2 className="w-4 h-4" />
                 </Button>
               </TooltipTrigger>
