@@ -58,6 +58,8 @@ export default function UnmountStrategy({ strategy }: { strategy: IUserOptionStr
     setShowDeleteDialog(false);
   };
 
+  return null;
+
   return (
     <>
       <Card>
@@ -81,9 +83,9 @@ export default function UnmountStrategy({ strategy }: { strategy: IUserOptionStr
                   strategy?.optionStrategyData?.contractQuantity ? (
                     (() => {
                       const cost =
-                        (strategy.optionStrategyData.selectedPair.longOption.parsed.bid_price -
-                          strategy.optionStrategyData.selectedPair.shortOption.parsed.ask_price) *
-                        strategy.optionStrategyData.contractQuantity;
+                        (strategy?.optionStrategyData?.selectedPair?.longOption?.parsed?.bid_price ??
+                          0 - (strategy?.optionStrategyData?.selectedPair?.shortOption?.parsed?.ask_price ?? 0)) *
+                        (strategy?.optionStrategyData?.contractQuantity ?? 0);
                       const isPositive = cost >= 0;
                       return (
                         <div className="space-y-1">
