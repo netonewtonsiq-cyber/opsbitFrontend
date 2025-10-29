@@ -9,12 +9,6 @@ import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-interface ResetPasswordPageProps {
-  params: Promise<{
-    token: string;
-  }>;
-}
-
 interface FormData {
   password: string;
   confirmPassword: string;
