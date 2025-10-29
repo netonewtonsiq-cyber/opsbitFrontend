@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AlertCircle, Check, Eye, EyeOff } from 'lucide-react';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -20,14 +20,9 @@ interface FormData {
   confirmPassword: string;
 }
 
-export default function ResetPasswordPage({ params }: ResetPasswordPageProps) {
-  let token: string;
-  useEffect(() => {
-    params.then((p) => {
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      token = p.token || '';
-    });
-  }, [params]);
+export default function ResetPasswordPage() {
+  const params = useParams();
+  const token = params.token as string;
   const router = useRouter();
   const [isPasswordFocused, setIsPasswordFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -87,7 +82,6 @@ export default function ResetPasswordPage({ params }: ResetPasswordPageProps) {
       // Note: We need the email for the reset password API, but it's typically stored in the token
       // For now, we'll pass an empty email and let the backend handle it with the token
       await AuthAPI.resetPassword({
-        email: '',
         password: data.password,
         token: token,
       });
