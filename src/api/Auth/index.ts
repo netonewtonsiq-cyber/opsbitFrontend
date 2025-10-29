@@ -16,6 +16,7 @@ interface ForgotPasswordProps {
 const forgotPassword = (body: ForgotPasswordProps) => API.post('/auth/forgot-password', body);
 
 interface ResetPasswordProps {
+  email: string;
   password: string;
   token: string;
 }
