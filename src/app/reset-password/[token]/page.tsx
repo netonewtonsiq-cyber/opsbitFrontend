@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { AlertCircle, Check, Eye, EyeOff } from 'lucide-react';
 import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 interface ResetPasswordPageProps {
