@@ -170,8 +170,8 @@ export default function MyInsuranceTab() {
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">Preço do seguro ($)</div>
-                    <div className="font-medium">
+                    <div className="text-xs text-blue-400">Preço do seguro ($)</div>
+                    <div className="font-medium text-blue-600">
                       {formatNumber(Number(u.buyPrice ?? 0) * Number(bitcoin?.btcUsd ?? 0))} USD
                     </div>
                   </div>
@@ -182,9 +182,9 @@ export default function MyInsuranceTab() {
                   </div>
                   <div>
                     <div className="text-xs text-muted-foreground">Preço do contrato ($)</div>
-                    <div className="font-medium">{`${formatNumber(
-                      (u.buyPricePerContact ?? 0) * (bitcoin?.btcUsd ?? 0),
-                    )} USD`}</div>
+                    <div className="font-medium">
+                      {`${formatNumber((u.buyPricePerContact ?? 0) * (bitcoin?.btcUsd ?? 0))} USD`}
+                    </div>
                   </div>
 
                   <div>
@@ -194,6 +194,32 @@ export default function MyInsuranceTab() {
                   <div>
                     <div className="text-xs text-muted-foreground">Fonte</div>
                     <div className="font-medium">{u.source || '-'}</div>
+                  </div>
+
+                  <div>
+                    <div className="text-xs text-muted-foreground">Valor pago</div>
+                    <div className="font-medium">
+                      {u.buyPrice === null ? '-' : `${u.buyPrice} BTC`}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">Valor atual</div>
+                    <div className="font-medium">
+                      {(u.insuranceData as any).ask_price ? `${(u.insuranceData as any).ask_price} BTC` : '-'}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-xs text-muted-foreground">Valor pago</div>
+                    <div className="font-medium">
+                      {buyPriceUsd === null ? '-' : `${formatNumber(buyPriceUsd)} USD`}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">Valor atual</div>
+                    <div className="font-medium">
+                      {((u.insuranceData as any).ask_price && bitcoin?.btcUsd) ? `${formatNumber((u.insuranceData as any).ask_price * bitcoin.btcUsd)} USD` : '-'}
+                    </div>
                   </div>
 
                   {u.sellPrice != null || u.sellDate ? (
@@ -269,18 +295,19 @@ export default function MyInsuranceTab() {
                 : null;
             const pricePerDay =
               buyPriceUsd != null && remainingDays != null ? (buyPriceUsd / remainingDays) * 0.9 : null;
-            const perContractPriceUsd = buyPriceUsd != null && data?.volume ? buyPriceUsd / data.volume : null;
+            const contracts = selectedInsurance?.contractsBought || 0;
+            const perContractPriceUsd = (buyPriceUsd != null && contracts) ? buyPriceUsd / contracts : null;
 
             return (
               <div className="space-y-3 text-sm">
-                <div className="flex items-center justify-between">
+                {/* <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Índice</span>
                   <span className="font-medium">{data?.underlying_index || '-'}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Vencimento</span>
                   <span className="font-medium">{expiryCode || '-'}</span>
-                </div>
+                </div> */}
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Strike ($)</span>
                   <span className="font-medium">
@@ -294,15 +321,15 @@ export default function MyInsuranceTab() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Preço do seguro ($)</span>
-                  <span className="font-medium">
-                    {buyPriceUsd === null ? '-' : `${formatNumber(buyPriceUsd * (bitcoin?.btcUsd ?? 0))} USD`}
+                  <span className="text-blue-400">Preço do seguro ($)</span>
+                  <span className="font-medium text-blue-600">
+                    {buyPriceUsd === null ? '-' : `${formatNumber(buyPriceUsd)} USD`}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Preço do contrato ($)</span>
                   <span className="font-medium">
-                    {perContractPriceUsd == null ? '-' : `${formatNumber(perContractPriceUsd)} USD`}
+                    {selectedInsurance === null ? '-' : `${formatNumber((selectedInsurance.buyPricePerContact ?? 0) * (bitcoin?.btcUsd ?? 0))} USD`}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
