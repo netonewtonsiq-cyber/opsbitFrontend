@@ -354,6 +354,7 @@ export default function SeguroTab() {
             protectionPercent={configurations.protectionPercent}
             settlementPriceUsd={settlementPriceDetails?.settlementPriceUsd ?? 0}
             userIntegrationId={selectedUserIntegrationId || undefined}
+            balance={configurations.totalGuarantees}
           />
         </>
       )}

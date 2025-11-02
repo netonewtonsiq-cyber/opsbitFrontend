@@ -133,8 +133,8 @@ export default function InsuranceCard({
           <div className="font-medium">{formatNumber(pricePerDay)} USD / dia</div>
         </div>
         <div>
-          <div className="text-xs text-muted-foreground">Preço do seguro ($)</div>
-          <div className="font-medium">{formatNumber(ask_price ? ask_price * contracts : 0)} USD</div>
+          <div className="text-xs text-blue-400">Preço do seguro ($)</div>
+          <div className="font-medium text-blue-600">{formatNumber(ask_price ? ask_price * contracts : 0)} USD</div>
         </div>
 
         {/* slider * garantia / (strike - valor de liquidacao) */}

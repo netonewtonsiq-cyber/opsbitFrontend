@@ -23,6 +23,7 @@ interface InsuranceConfirmDialogProps {
   protectionPercent: number;
   settlementPriceUsd: number;
   userIntegrationId?: string;
+  balance?: number;
 }
 
 export default function InsuranceConfirmDialog({
@@ -32,6 +33,7 @@ export default function InsuranceConfirmDialog({
   protectionPercent,
   settlementPriceUsd,
   userIntegrationId,
+  balance,
 }: InsuranceConfirmDialogProps) {
   const { buy } = useUserInsurancesStore();
   const [isSubmitting, setIsSubmitting] = React.useState<boolean>(false);
@@ -87,6 +89,14 @@ export default function InsuranceConfirmDialog({
   const pricePerDay = askPriceTotal !== null && remainingDays !== null ? askPriceTotal / remainingDays : null;
   const targetStr = insurance?.parsed?.instrument_name?.split('-')[2];
   const targetUsd = targetStr !== undefined ? Number(targetStr) : NaN;
+  const contracts =
+    protectionPercent && balance && settlementPriceUsd
+      ? Math.ceil(
+          (((protectionPercent / 100) * (balance / 100_000_000) * settlementPriceUsd) /
+            (targetUsd - settlementPriceUsd)) *
+            10,
+        ) / 10
+      : 0;
 
   function getAdditionalNumber(data: unknown, key: 'pricePerDay' | 'ask_price'): number | null {
     if (!data || typeof data !== 'object') return null;
@@ -149,7 +159,7 @@ export default function InsuranceConfirmDialog({
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Preço total do seguro</span>
               <span className="font-medium">
-                {askPriceTotalDisplay === null ? '-' : `${formatNumber(askPriceTotalDisplay)} USD`}
+                {askPriceTotalDisplay === null ? '-' : `${formatNumber(askPriceTotalDisplay * contracts)} USD`}
               </span>
             </div>
             <div className="flex items-center justify-between">
@@ -187,7 +197,7 @@ export default function InsuranceConfirmDialog({
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Preço do seguro</span>
               <span className="font-medium">
-                {askPriceTotalDisplay === null ? '-' : `${formatNumber(askPriceTotalDisplay)} USD`}
+                {askPriceTotalDisplay === null ? '-' : `${formatNumber(askPriceTotalDisplay * contracts)} USD`}
               </span>
             </div>
           </div>
