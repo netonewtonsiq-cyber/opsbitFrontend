@@ -205,7 +205,7 @@ export default function MyInsuranceTab() {
                   <div>
                     <div className="text-xs text-muted-foreground">Valor atual</div>
                     <div className="font-medium">
-                      {(u.insuranceData as any).ask_price ? `${(u.insuranceData as any).ask_price} BTC` : '-'}
+                      {(u.insuranceData as unknown as Record<string, number>).ask_price ? `${(u.insuranceData as unknown as Record<string, number>).ask_price} BTC` : '-'}
                     </div>
                   </div>
 
@@ -218,7 +218,7 @@ export default function MyInsuranceTab() {
                   <div>
                     <div className="text-xs text-muted-foreground">Valor atual</div>
                     <div className="font-medium">
-                      {((u.insuranceData as any).ask_price && bitcoin?.btcUsd) ? `${formatNumber((u.insuranceData as any).ask_price * bitcoin.btcUsd)} USD` : '-'}
+                      {((u.insuranceData as unknown as Record<string, number>).ask_price && bitcoin?.btcUsd) ? `${formatNumber((u.insuranceData as unknown as Record<string, number>).ask_price * bitcoin.btcUsd)} USD` : '-'}
                     </div>
                   </div>
 
