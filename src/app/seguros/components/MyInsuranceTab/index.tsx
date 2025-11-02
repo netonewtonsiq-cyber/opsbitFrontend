@@ -296,7 +296,7 @@ export default function MyInsuranceTab() {
             const pricePerDay =
               buyPriceUsd != null && remainingDays != null ? (buyPriceUsd / remainingDays) * 0.9 : null;
             const contracts = selectedInsurance?.contractsBought || 0;
-            const perContractPriceUsd = (buyPriceUsd != null && contracts) ? buyPriceUsd / contracts : null;
+            // const perContractPriceUsd = (buyPriceUsd != null && contracts) ? buyPriceUsd / contracts : null;
 
             return (
               <div className="space-y-3 text-sm">
