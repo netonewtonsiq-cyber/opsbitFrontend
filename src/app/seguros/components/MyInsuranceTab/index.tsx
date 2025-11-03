@@ -347,12 +347,14 @@ export default function MyInsuranceTab() {
                             <td className={`py-2 px-3 align-top ${lucro != null ? (lucro >= 0 ? 'text-green-600' : 'text-red-600') : ''}`}>
                               {lucro == null ? '-' : `${formatNumber(lucro)} USD`}
                             </td>
-                            {/* <td className="py-2 px-3 align-top">
-                              {Number.isNaN(targetUsd) ? '-' : `${formatNumber(targetUsd)} USD`}
+                            <td className="py-2 px-3 align-top">
+                              -
+                              {/* {Number.isNaN(targetUsd) ? '-' : `${formatNumber(targetUsd)} USD`} */}
                             </td>
                             <td className="py-2 px-3 align-top">
-                              {valorProtegido == null ? '-' : `${formatNumber(valorProtegido)} USD`}
-                            </td> */}
+                              -
+                              {/* {valorProtegido == null ? '-' : `${formatNumber(valorProtegido)} USD`} */}
+                            </td>
                           </tr>
                         );
                       })}
