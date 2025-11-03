@@ -326,6 +326,7 @@ export default function SeguroTab() {
                           settlementPriceUsd={settlementPriceDetails?.settlementPriceUsd ?? 0}
                           btcUsd={bitcoin?.btcUsd}
                           balance={configurations.totalGuarantees}
+                          mode={configurations.mode}
                         />
                       ))}
                   </div>
