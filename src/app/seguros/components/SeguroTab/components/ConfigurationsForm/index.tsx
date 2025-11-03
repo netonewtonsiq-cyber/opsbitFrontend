@@ -7,8 +7,16 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { formatToIntegerCurrency, parseIntegerCurrencyToNumber } from '@/lib/formatters/currency';
+import { useUserStore } from '@/store';
 import { PlusIcon, SparklesIcon, TrashIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
+
+export enum ModeEnum {
+  COIN_M_ALAVANCAGEM = 'coin-m-alavancagem',
+  COIN_M_ORDENS = 'coin-m-ordens',
+  USD_M_ORDENS = 'usd-m-ordens',
+  LIQUIDACAO_GARANTIA = 'liquidacao-garantia',
+}
 
 export default function ConfigurationsForm({
   values,
@@ -25,12 +33,13 @@ export default function ConfigurationsForm({
     priceIntervalUsd: number;
     initialPriceUsd: number;
     orderPrice: number;
-    mode: 'alavancagem' | 'ordens';
+    mode: ModeEnum;
     protectionPercent: number;
     orders: Array<{
       amountUsd: number;
       priceUsd: number;
     }>;
+    liquidationPrice?: number;
   };
   onChange: (values: {
     totalGuarantees: number;
@@ -38,12 +47,13 @@ export default function ConfigurationsForm({
     priceIntervalUsd: number;
     initialPriceUsd: number;
     orderPrice: number;
-    mode: 'alavancagem' | 'ordens';
+    mode: ModeEnum;
     protectionPercent: number;
     orders: Array<{
       amountUsd: number;
       priceUsd: number;
     }>;
+    liquidationPrice?: number;
   }) => void;
   handleRefreshBestInsurances: () => void;
   isRefreshingBest: boolean;
@@ -60,7 +70,13 @@ export default function ConfigurationsForm({
     mode,
     protectionPercent,
     orders,
+    liquidationPrice,
   } = values;
+
+  const userStore = useUserStore();
+  const currentUserId = userStore?.user?._id ?? userStore?.user?._id ?? null;
+  const isPrivilegedUser = String(currentUserId) === '68bf7ecfb5af2eae18ebed68';
+
 
   // Formatted display values state
   const [formattedTotalGuarantees, setFormattedTotalGuarantees] = useState('');
@@ -70,6 +86,7 @@ export default function ConfigurationsForm({
   const [formattedOrdersCount, setFormattedOrdersCount] = useState('');
   const [formattedOrdersAmounts, setFormattedOrdersAmounts] = useState<string[]>([]);
   const [formattedOrdersPrices, setFormattedOrdersPrices] = useState<string[]>([]);
+  const [formattedLiquidationPriceUsd, setFormattedLiquidationPriceUsd] = useState('');
 
   // Update formatted values when props change
   useEffect(() => {
@@ -83,6 +100,9 @@ export default function ConfigurationsForm({
     );
     setFormattedOrdersPrices(
       orders.map((order) => (order.priceUsd > 0 ? formatToIntegerCurrency(order.priceUsd.toString()) : '')),
+    );
+    setFormattedLiquidationPriceUsd(
+      liquidationPrice && liquidationPrice > 0 ? formatToIntegerCurrency(liquidationPrice.toString()) : '',
     );
   }, [totalGuarantees, orderPrice, initialPriceUsd, priceIntervalUsd, ordersCount, orders]);
 
@@ -129,14 +149,16 @@ export default function ConfigurationsForm({
                 </div>
                 <Select
                   value={mode}
-                  onValueChange={(value: 'alavancagem' | 'ordens') => onChange({ ...values, mode: value })}
+                  onValueChange={(value: ModeEnum) => onChange({ ...values, mode: value })}
                 >
                   <SelectTrigger className="w-[150px]">
                     <SelectValue placeholder="Selecione o modo" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="alavancagem">Alavancagem</SelectItem>
-                    <SelectItem value="ordens">Ordens</SelectItem>
+                    <SelectItem value={ModeEnum.COIN_M_ALAVANCAGEM}>Coin-M (Alavancagem)</SelectItem>
+                    <SelectItem value={ModeEnum.COIN_M_ORDENS}>Coin-M (Ordens)</SelectItem>
+                    {isPrivilegedUser && <SelectItem value={ModeEnum.USD_M_ORDENS}>USD-M (Ordens)</SelectItem>}
+                    {isPrivilegedUser && <SelectItem value={ModeEnum.LIQUIDACAO_GARANTIA}>Liquidação / Garantia</SelectItem>}
                   </SelectContent>
                 </Select>
               </div>
@@ -145,7 +167,7 @@ export default function ConfigurationsForm({
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Alavancagem Mode Fields */}
-          {mode === 'alavancagem' && (
+          {mode === ModeEnum.COIN_M_ALAVANCAGEM && (
             <>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -271,7 +293,7 @@ export default function ConfigurationsForm({
           )}
 
           {/* Ordens Mode Fields */}
-          {mode === 'ordens' && (
+          {mode === ModeEnum.COIN_M_ORDENS && (
             <>
               <div className="space-y-2">
                 <Label htmlFor="total-sats-ordens">
@@ -380,6 +402,173 @@ export default function ConfigurationsForm({
               </div>
             </>
           )}
+
+          {/* Ordens Mode Fields */}
+          {mode === ModeEnum.USD_M_ORDENS && (
+            <>
+              <div className="space-y-2">
+                <Label htmlFor="total-sats-ordens">
+                  Valor total de garantias
+                  <span className="text-xs text-muted-foreground"> (usd)</span>
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="total-sats-ordens"
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="Ex: 1.000"
+                    value={formattedTotalGuarantees}
+                    onChange={(e) =>
+                      handleCurrencyChange(e.target.value, setFormattedTotalGuarantees, (numericValue) =>
+                        onChange({ ...values, totalGuarantees: numericValue }),
+                      )
+                    }
+                    className="bg-muted/20 pr-12"
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                    usd
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium">Ordens</Label>
+                  <Button type="button" variant="outline" size="sm" onClick={addOrder} className="h-8">
+                    <PlusIcon className="w-4 h-4 mr-1" />
+                    Adicionar Ordem
+                  </Button>
+                </div>
+
+                {orders.length === 0 ? (
+                  <div className="text-center text-muted-foreground py-4 border border-dashed rounded-md">
+                    Nenhuma ordem adicionada. Clique em &quot;Adicionar Ordem&quot; para começar.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {orders.map((order, index) => (
+                      <div key={index} className="grid grid-cols-12 gap-3 items-end p-3 border rounded-md bg-muted/20">
+                        <div className="col-span-1 flex items-end pb-2">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-md border border-primary/10 text-md text-white font-bold">
+                            #{index + 1}
+                          </div>
+                        </div>
+                        <div className="col-span-5 space-y-2">
+                          <Label htmlFor={`amount-${index}`}>
+                            Quantidade em USD
+                            <span className="text-xs text-muted-foreground"> ($)</span>
+                          </Label>
+                          <div className="relative">
+                            <Input
+                              id={`amount-${index}`}
+                              type="text"
+                              inputMode="numeric"
+                              placeholder="Ex: 1.000"
+                              value={formattedOrdersAmounts[index] || ''}
+                              onChange={(e) => handleOrderCurrencyChange(index, 'amountUsd', e.target.value)}
+                              className="pr-12"
+                            />
+                            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                              USD
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="col-span-4 space-y-2">
+                          <Label htmlFor={`price-${index}`}>
+                            Preço da ordem
+                            <span className="text-xs text-muted-foreground"> ($)</span>
+                          </Label>
+                          <div className="relative">
+                            <Input
+                              id={`price-${index}`}
+                              type="text"
+                              inputMode="numeric"
+                              placeholder="Ex: 85.000"
+                              value={formattedOrdersPrices[index] || ''}
+                              onChange={(e) => handleOrderCurrencyChange(index, 'priceUsd', e.target.value)}
+                              className="pr-12"
+                            />
+                            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                              USD
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="col-span-2 flex justify-end">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => removeOrder(index)}
+                            className="h-9 text-destructive hover:text-destructive"
+                          >
+                            <TrashIcon className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+
+          {/* Ordens Mode Fields */}
+          {mode === ModeEnum.LIQUIDACAO_GARANTIA && (
+            <>
+              <div className="space-y-2">
+                <Label htmlFor="total-sats-ordens">
+                  Valor total de garantias
+                  <span className="text-xs text-muted-foreground"> (sats)</span>
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="total-sats-ordens"
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="Ex: 1.000"
+                    value={formattedTotalGuarantees}
+                    onChange={(e) =>
+                      handleCurrencyChange(e.target.value, setFormattedTotalGuarantees, (numericValue) =>
+                        onChange({ ...values, totalGuarantees: numericValue }),
+                      )
+                    }
+                    className="bg-muted/20 pr-12"
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                    sats
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="liquidation-price">
+                  Preço de liquidação
+                  <span className="text-xs text-muted-foreground"> (usd)</span>
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="liquidation-price"
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="Ex: 1.000"
+                    value={formattedLiquidationPriceUsd}
+                    onChange={(e) =>
+                      handleCurrencyChange(e.target.value, setFormattedLiquidationPriceUsd, (numericValue) =>
+                        onChange({ ...values, liquidationPrice: numericValue }),
+                      )
+                    }
+                    className="bg-muted/20 pr-12"
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                    usd
+                  </span>
+                </div>
+              </div>
+            </>
+          )}
+
           <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
             <div className="w-full">
               <div className="text-xs text-muted-foreground">Percentual de proteção (%)</div>

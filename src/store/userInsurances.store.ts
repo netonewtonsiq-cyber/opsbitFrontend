@@ -21,6 +21,10 @@ interface UserInsurancesActions {
       userIntegrationId?: string;
       contractsToBuy?: number;
       selectedInsuranceId?: string;
+      analysisInfos: {
+        totalGuarantees: number;
+        settlementPriceUsd: number;
+      }
     },
   ) => Promise<boolean>;
   sell: (payload: Partial<IUserInsurances>) => Promise<boolean>;
@@ -72,6 +76,10 @@ export const useUserInsurancesStore = create<UserInsurancesStore>((set, get) => 
       userIntegrationId?: string;
       contractsToBuy?: number;
       selectedInsuranceId?: string;
+      analysisInfos: {
+        totalGuarantees: number;
+        settlementPriceUsd: number;
+      }
     },
   ) => {
     set({ isLoading: true });

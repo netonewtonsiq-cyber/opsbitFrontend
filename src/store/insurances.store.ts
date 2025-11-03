@@ -1,4 +1,5 @@
 import InsurancesAPI from '@/api/Insurances';
+import { ModeEnum } from '@/app/seguros/components/SeguroTab/components/ConfigurationsForm';
 import { IBestInsurancesGroup, IInsurance } from '@/types/Insurances';
 import { toast } from 'sonner';
 import { create } from 'zustand';
@@ -43,7 +44,7 @@ interface InsurancesActions {
     priceIntervalUsd?: number;
     initialPriceUsd?: number;
     orderPrice?: number;
-    mode?: 'alavancagem' | 'ordens';
+    mode?: ModeEnum;
     orders?: Array<{
       amountUsd: number;
       priceUsd: number;

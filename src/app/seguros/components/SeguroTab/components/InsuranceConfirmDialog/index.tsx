@@ -118,6 +118,10 @@ export default function InsuranceConfirmDialog({
         contractsToBuy: insurance.additionalData?.contractsToBuy as number | undefined,
         protectionPercent,
         userIntegrationId,
+        analysisInfos: {
+          totalGuarantees: balance || 0,
+          settlementPriceUsd
+        }
       });
       if (success) {
         onOpenChange(false);

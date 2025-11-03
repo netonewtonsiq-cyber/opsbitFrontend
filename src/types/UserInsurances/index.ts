@@ -15,6 +15,10 @@ export interface IUserInsurances {
   isActive?: boolean;
   createdAt?: Date;
   updatedAt?: Date;
+  analysisInfo?: {
+    totalGuarantees: number;
+    settlementPriceUsd: number;
+  };
 }
 
 export const UserInsurancesStatusEnum = {

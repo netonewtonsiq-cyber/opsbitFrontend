@@ -12,6 +12,10 @@ const buy = async (
     userIntegrationId?: string;
     contractsToBuy?: number;
     selectedInsuranceId?: string;
+    analysisInfos: {
+      totalGuarantees: number;
+      settlementPriceUsd: number;
+    }
   },
 ) => API.post('/user-insurances/buy', payload);
 

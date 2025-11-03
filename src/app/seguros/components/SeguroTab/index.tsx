@@ -13,7 +13,7 @@ import { useBitcoinStore } from '@/store/bitcoin.store';
 import { useInsurancesStore } from '@/store/insurances.store';
 import { IBestInsurancesGroup, IInsurance } from '@/types/Insurances';
 import { IIntegrationTypes } from '@/types/IntegrationTypes';
-import ConfigurationsForm from './components/ConfigurationsForm';
+import ConfigurationsForm, { ModeEnum } from './components/ConfigurationsForm';
 import InsuranceCard from './components/InsuranceCard';
 import InsuranceConfirmDialog from './components/InsuranceConfirmDialog';
 
@@ -49,21 +49,23 @@ export default function SeguroTab() {
     priceIntervalUsd: number;
     orderPrice: number;
     initialPriceUsd: number;
-    mode: 'alavancagem' | 'ordens';
+    mode: ModeEnum;
     protectionPercent: number;
     orders: Array<{
       amountUsd: number;
       priceUsd: number;
     }>;
+    liquidationPrice?: number;
   }>({
     totalGuarantees: 0,
     ordersCount: 0,
     priceIntervalUsd: 0,
     orderPrice: 0,
     initialPriceUsd: 0,
-    mode: 'alavancagem',
+    mode: ModeEnum.COIN_M_ALAVANCAGEM,
     protectionPercent: 100,
     orders: [],
+  liquidationPrice: 0,
   });
 
   const protectedUsd = React.useMemo(() => {

@@ -1,4 +1,5 @@
 import { API } from '@/api/index';
+import { ModeEnum } from '@/app/seguros/components/SeguroTab/components/ConfigurationsForm';
 import { IBestInsurancesGroup } from '@/types/Insurances';
 
 const get = async (query: {
@@ -29,12 +30,13 @@ const getBestInsurances = async (query?: {
   priceIntervalUsd?: number;
   initialPriceUsd?: number;
   orderPrice?: number;
-  mode?: 'alavancagem' | 'ordens';
+  mode?: ModeEnum;
   orders?: Array<{
     amountUsd: number;
     priceUsd: number;
   }>;
   userIntegrationId?: string;
+  liquidationPrice?: number;
 }) =>
   API.post<{ data: IBestInsurancesGroup[]; settlementPriceUsd?: number; medianPrice?: number; totalAmount?: number }>(
     '/insurances/best-insurances',

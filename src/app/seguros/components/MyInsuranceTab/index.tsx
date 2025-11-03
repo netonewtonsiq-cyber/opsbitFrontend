@@ -232,6 +232,18 @@ export default function MyInsuranceTab() {
                     </div>
                   </div>
 
+                  <div>
+                    <div className="text-xs text-muted-foreground">Data de Compra</div>
+                    <div className="font-medium">
+                      {u.buyDate ? formatDate(u.buyDate).split(',')[0] : '-'}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground"></div>
+                    <div className="font-medium">
+                    </div>
+                  </div>
+
                   {u.sellPrice != null || u.sellDate ? (
                     <div className="col-span-2 grid grid-cols-2 gap-3">
                       <div>
@@ -300,8 +312,9 @@ export default function MyInsuranceTab() {
                         <th className="py-2 px-3">Valor de Venda</th>
                         <th className="py-2 px-3">Data da Venda</th>
                         <th className="py-2 px-3">Lucro/Prejuízo</th>
-                        {/* <th className="py-2 px-3">Alvo (Valor de Liquidação)</th> */}
-                        {/* <th className="py-2 px-3">Valor Protegido</th> */}
+                        <th className="py-2 px-3">Alvo (Valor de Liquidação)</th>
+                        <th className="py-2 px-3">Valor Protegido</th>
+                        <th className="py-2 px-3">Total de Garantias</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y">
@@ -319,7 +332,9 @@ export default function MyInsuranceTab() {
                         const valorVenda = wasSold ? sellPriceUsd : null;
                         // Profit/loss only meaningful when sold (uses sellPrice)
                         const lucro = wasSold && valorVenda != null && buyPriceUsd != null ? valorVenda - buyPriceUsd : null;
-                        // const valorProtegido = !Number.isNaN(targetUsd) ? targetUsd * contracts : null;
+                        const settlementPriceUsd = u?.analysisInfo?.settlementPriceUsd ? u.analysisInfo.settlementPriceUsd : null;
+                        const protectedValue = (settlementPriceUsd && targetUsd) ? ((targetUsd * settlementPriceUsd)/settlementPriceUsd) : null;
+                        const totalGuarantees = u?.analysisInfo?.totalGuarantees ? u.analysisInfo.totalGuarantees : null;
 
                         return (
                           <tr key={u._id} className="hover:bg-muted/50">
@@ -348,12 +363,13 @@ export default function MyInsuranceTab() {
                               {lucro == null ? '-' : `${formatNumber(lucro)} USD`}
                             </td>
                             <td className="py-2 px-3 align-top">
-                              -
-                              {/* {Number.isNaN(targetUsd) ? '-' : `${formatNumber(targetUsd)} USD`} */}
+                              {settlementPriceUsd ? `${formatNumber(settlementPriceUsd)} USD` : '-'}
                             </td>
                             <td className="py-2 px-3 align-top">
-                              -
-                              {/* {valorProtegido == null ? '-' : `${formatNumber(valorProtegido)} USD`} */}
+                              {protectedValue ? `${formatNumber(protectedValue)} USD` : '-'}
+                            </td>
+                            <td className="py-2 px-3 align-top">
+                              {totalGuarantees ? `${formatNumber(totalGuarantees)} USD` : '-'}
                             </td>
                           </tr>
                         );
