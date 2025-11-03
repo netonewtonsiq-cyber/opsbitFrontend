@@ -248,6 +248,7 @@ export default function SeguroTab() {
                     protectionPercent={configurations.protectionPercent}
                     settlementPriceUsd={settlementPriceDetails?.settlementPriceUsd ?? 0}
                     balance={configurations.totalGuarantees}
+                    mode={configurations.mode}
                   />
                 ))}
             </div>

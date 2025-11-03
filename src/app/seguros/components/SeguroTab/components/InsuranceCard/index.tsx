@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { IInsurance } from '@/types/Insurances';
 import { Check, Crown, ShieldCheck } from 'lucide-react';
+import { ModeEnum } from '../ConfigurationsForm';
 
 function formatNumber(value?: number | null) {
   if (value === undefined || value === null) return '-';
@@ -69,6 +70,7 @@ export default function InsuranceCard({
   protectionPercent,
   settlementPriceUsd,
   balance,
+  mode,
 }: {
   insurance: IInsurance;
   setSelectedInsurance: (insurance: IInsurance & { additionalData?: Record<string, unknown> }) => void;
@@ -78,13 +80,14 @@ export default function InsuranceCard({
   protectionPercent?: number;
   settlementPriceUsd?: number;
   balance?: number;
+  mode: ModeEnum;
 }) {
   const ask_price = insurance.parsed?.ask_price ? insurance.parsed.ask_price * (btcUsd ?? 0) : null;
   const targetStr = insurance.parsed?.instrument_name?.split('-')[2];
   const targetUsd = targetStr !== undefined ? Number(targetStr) : NaN;
   const expiryCode = insurance.parsed?.instrument_name?.split('-')[1];
   const expiryDate = parseDeribitExpiry(expiryCode);
-  const contracts =
+  let contracts =
     protectionPercent && balance && settlementPriceUsd
       ? Math.ceil(
           (((protectionPercent / 100) * (balance / 100_000_000) * settlementPriceUsd) /
@@ -92,6 +95,15 @@ export default function InsuranceCard({
             10,
         ) / 10
       : 0;
+
+  if (mode === ModeEnum.USD_M_ORDENS) {
+    contracts =
+    protectionPercent && balance && settlementPriceUsd
+      ? Math.ceil(
+          ((balance) / (targetUsd - settlementPriceUsd)) *10,
+        ) / 10
+      : 0;
+  }
 
   const remainingDays = getRemainingDaysUntil(expiryDate);
 
