@@ -135,7 +135,7 @@ export default function MyInsuranceTab() {
       
       {(!isLoading && userInsurances.filter(item => item.isActive).length > 0) && (
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          {userInsurances.map((u: ICustomUserInsurances) => {
+          {userInsurances.filter(item => item.isActive).map((u: ICustomUserInsurances) => {
             const data = (u.insuranceData || {}) as {
               instrument_name?: string;
               underlying_index?: string;
@@ -283,7 +283,7 @@ export default function MyInsuranceTab() {
         (!isLoading && userInsurances.length > 0) && (
           <>
             <div className="mb-4 mt-8">
-              <h3 className="text-md font-semibold">Historico</h3>
+              <h3 className="text-md font-semibold">Histórico</h3>
               <p className="text-sm text-muted-foreground">Resumo das operações de seguro</p>
             </div>
             <Card className="w-full">
