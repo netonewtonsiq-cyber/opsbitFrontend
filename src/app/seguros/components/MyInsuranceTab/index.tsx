@@ -319,7 +319,7 @@ export default function MyInsuranceTab() {
                         const valorVenda = wasSold ? sellPriceUsd : null;
                         // Profit/loss only meaningful when sold (uses sellPrice)
                         const lucro = wasSold && valorVenda != null && buyPriceUsd != null ? valorVenda - buyPriceUsd : null;
-                        const valorProtegido = !Number.isNaN(targetUsd) ? targetUsd * contracts : null;
+                        // const valorProtegido = !Number.isNaN(targetUsd) ? targetUsd * contracts : null;
 
                         return (
                           <tr key={u._id} className="hover:bg-muted/50">
