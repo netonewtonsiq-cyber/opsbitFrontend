@@ -308,13 +308,11 @@ export default function MyInsuranceTab() {
                         const data = (u.insuranceData || {}) as { instrument_name?: string; volume?: number };
                         const parts = (data.instrument_name || '').split('-');
                         const expiryCode = parts[1] || '-';
-                        const expiryDate = parseDeribitExpiry(parts[1]);
                         const targetStr = parts[2];
                         const targetUsd = targetStr ? Number(targetStr) : NaN;
-                        const contracts = (u as any).contracts ?? (u as any).contractsBought ?? data.volume ?? 0;
+                        const contracts = (u as unknown as Record<string, number>).contracts ?? (u as unknown as Record<string, number>).contractsBought ?? data.volume ?? 0;
                         const buyPriceUsd = u.buyPrice != null && bitcoin?.btcUsd != null ? u.buyPrice * bitcoin.btcUsd : null;
                         const sellPriceUsd = u.sellPrice != null && bitcoin?.btcUsd != null ? u.sellPrice * bitcoin.btcUsd : null;
-                        const currentUsd = (u.currentInsuranceData as any)?.bid_price && bitcoin?.btcUsd ? (u.currentInsuranceData as any).bid_price * bitcoin.btcUsd : null;
                         // Show valorVenda only when the insurance was sold (sellDate or explicit sellPrice)
                         const wasSold = !!u.sellDate || u.sellPrice != null;
                         const valorVenda = wasSold ? sellPriceUsd : null;
@@ -334,7 +332,7 @@ export default function MyInsuranceTab() {
                               {contracts ? formatNumber(contracts) : '-'}
                             </td>
                             <td className="py-2 px-3 align-top">
-                              {formatDate((u as any).buyDate)}
+                              {formatDate((u as Record<string, string>).buyDate)}
                             </td>
                             <td className="py-2 px-3 align-top">
                               {buyPriceUsd == null ? '-' : `${formatNumber(buyPriceUsd)} USD`}
