@@ -31,6 +31,10 @@ function formatDate(value?: Date | string) {
   return d.toLocaleString('pt-BR');
 }
 
+interface ICustomUserInsurances extends IUserInsurances {
+  currentInsuranceData?: Record<string, unknown>;
+}
+
 export default function MyInsuranceTab() {
   const { userInsurances, isLoading, get, sell } = useUserInsurancesStore();
   const [openSellId, setOpenSellId] = React.useState<string | null>(null);
@@ -110,7 +114,7 @@ export default function MyInsuranceTab() {
         <p className="text-sm text-muted-foreground">Acompanhe os seguros comprados.</p>
       </div>
 
-      {isLoading ? (
+      {isLoading && (
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <Card key={`skeleton-${i}`}>
@@ -123,11 +127,15 @@ export default function MyInsuranceTab() {
             </Card>
           ))}
         </div>
-      ) : userInsurances.length === 0 ? (
+      )}
+      
+      {(!isLoading && userInsurances.filter(item => item.isActive).length === 0) && (
         <div className="rounded-md border p-6 text-center text-muted-foreground">Nenhum seguro encontrado</div>
-      ) : (
+      )}
+      
+      {(!isLoading && userInsurances.filter(item => item.isActive).length > 0) && (
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          {userInsurances.map((u: IUserInsurances) => {
+          {userInsurances.map((u: ICustomUserInsurances) => {
             const data = (u.insuranceData || {}) as {
               instrument_name?: string;
               underlying_index?: string;
@@ -144,6 +152,7 @@ export default function MyInsuranceTab() {
             const pricePerDay = buyPriceUsd != null && remainingDays != null ? buyPriceUsd / remainingDays : null;
             const sellPriceUsd = u.sellPrice != null && bitcoin?.btcUsd != null ? u.sellPrice * bitcoin.btcUsd : null;
             const isActive = true; //|| (u.status === UserInsurancesStatusEnum.ACTIVE && !u.sellDate);
+
             return (
               <Card key={u._id} className="h-full relative">
                 {u.status ? (
@@ -172,7 +181,8 @@ export default function MyInsuranceTab() {
                   <div>
                     <div className="text-xs text-blue-400">Preço do seguro ($)</div>
                     <div className="font-medium text-blue-600">
-                      {formatNumber(Number(u.buyPrice ?? 0) * Number(bitcoin?.btcUsd ?? 0))} USD
+                      {/* {formatNumber(Number(u.buyPrice ?? 0) * Number(bitcoin?.btcUsd ?? 0))} USD */}
+                      {((u.currentInsuranceData as unknown as Record<string, number>).bid_price && bitcoin?.btcUsd) ? `${formatNumber((u.insuranceData as unknown as Record<string, number>).bid_price * bitcoin.btcUsd)} USD` : '-'}
                     </div>
                   </div>
 
@@ -199,13 +209,13 @@ export default function MyInsuranceTab() {
                   <div>
                     <div className="text-xs text-muted-foreground">Valor pago</div>
                     <div className="font-medium">
-                      {u.buyPrice === null ? '-' : `${u.buyPrice} BTC`}
+                      {u.buyPrice === null ? '-' : `${u.buyPrice?.toFixed(4)} BTC`}
                     </div>
                   </div>
                   <div>
                     <div className="text-xs text-muted-foreground">Valor atual</div>
                     <div className="font-medium">
-                      {(u.insuranceData as unknown as Record<string, number>).ask_price ? `${(u.insuranceData as unknown as Record<string, number>).ask_price} BTC` : '-'}
+                      {(u.currentInsuranceData as unknown as Record<string, number>).bid_price ? `${(u.currentInsuranceData as unknown as Record<string, number>).bid_price.toFixed(4)} BTC` : '-'}
                     </div>
                   </div>
 
@@ -218,7 +228,7 @@ export default function MyInsuranceTab() {
                   <div>
                     <div className="text-xs text-muted-foreground">Valor atual</div>
                     <div className="font-medium">
-                      {((u.insuranceData as unknown as Record<string, number>).ask_price && bitcoin?.btcUsd) ? `${formatNumber((u.insuranceData as unknown as Record<string, number>).ask_price * bitcoin.btcUsd)} USD` : '-'}
+                      {((u.currentInsuranceData as unknown as Record<string, number>).bid_price && bitcoin?.btcUsd) ? `${formatNumber((u.insuranceData as unknown as Record<string, number>).bid_price * bitcoin.btcUsd)} USD` : '-'}
                     </div>
                   </div>
 
@@ -268,6 +278,90 @@ export default function MyInsuranceTab() {
           })}
         </div>
       )}
+
+      {
+        (!isLoading && userInsurances.length > 0) && (
+          <>
+            <div className="mb-4 mt-8">
+              <h3 className="text-md font-semibold">Historico</h3>
+              <p className="text-sm text-muted-foreground">Resumo das operações de seguro</p>
+            </div>
+            <Card className="w-full">
+              <CardContent className="p-4">
+                <div className="overflow-x-auto">
+                  <table className="min-w-full text-sm">
+                    <thead>
+                      <tr className="text-xs text-muted-foreground text-left">
+                        <th className="py-2 px-3">Vencimento</th>
+                        <th className="py-2 px-3">Strike</th>
+                        <th className="py-2 px-3">Contratos</th>
+                        <th className="py-2 px-3">Data da Compra</th>
+                        <th className="py-2 px-3">Valor Pago</th>
+                        <th className="py-2 px-3">Valor de Venda</th>
+                        <th className="py-2 px-3">Lucro/Prejuízo</th>
+                        <th className="py-2 px-3">Alvo (Valor de Liquidação)</th>
+                        <th className="py-2 px-3">Valor Protegido</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y">
+                      {userInsurances.map((u: ICustomUserInsurances) => {
+                        const data = (u.insuranceData || {}) as { instrument_name?: string; volume?: number };
+                        const parts = (data.instrument_name || '').split('-');
+                        const expiryCode = parts[1] || '-';
+                        const expiryDate = parseDeribitExpiry(parts[1]);
+                        const targetStr = parts[2];
+                        const targetUsd = targetStr ? Number(targetStr) : NaN;
+                        const contracts = (u as any).contracts ?? (u as any).contractsBought ?? data.volume ?? 0;
+                        const buyPriceUsd = u.buyPrice != null && bitcoin?.btcUsd != null ? u.buyPrice * bitcoin.btcUsd : null;
+                        const sellPriceUsd = u.sellPrice != null && bitcoin?.btcUsd != null ? u.sellPrice * bitcoin.btcUsd : null;
+                        const currentUsd = (u.currentInsuranceData as any)?.bid_price && bitcoin?.btcUsd ? (u.currentInsuranceData as any).bid_price * bitcoin.btcUsd : null;
+                        // Show valorVenda only when the insurance was sold (sellDate or explicit sellPrice)
+                        const wasSold = !!u.sellDate || u.sellPrice != null;
+                        const valorVenda = wasSold ? sellPriceUsd : null;
+                        // Profit/loss only meaningful when sold (uses sellPrice)
+                        const lucro = wasSold && valorVenda != null && buyPriceUsd != null ? valorVenda - buyPriceUsd : null;
+                        const valorProtegido = !Number.isNaN(targetUsd) ? targetUsd * contracts : null;
+
+                        return (
+                          <tr key={u._id} className="hover:bg-muted/50">
+                            <td className="py-2 px-3 align-top">
+                              {expiryCode || '-'}
+                            </td>
+                            <td className="py-2 px-3 align-top">
+                              {Number.isNaN(targetUsd) ? '-' : `${formatNumber(targetUsd)} USD`}
+                            </td>
+                            <td className="py-2 px-3 align-top">
+                              {contracts ? formatNumber(contracts) : '-'}
+                            </td>
+                            <td className="py-2 px-3 align-top">
+                              {formatDate((u as any).buyDate)}
+                            </td>
+                            <td className="py-2 px-3 align-top">
+                              {buyPriceUsd == null ? '-' : `${formatNumber(buyPriceUsd)} USD`}
+                            </td>
+                            <td className="py-2 px-3 align-top">
+                              {valorVenda == null ? '-' : `${formatNumber(valorVenda)} USD`}
+                            </td>
+                            <td className={`py-2 px-3 align-top ${lucro != null ? (lucro >= 0 ? 'text-green-600' : 'text-red-600') : ''}`}>
+                              {lucro == null ? '-' : `${formatNumber(lucro)} USD`}
+                            </td>
+                            <td className="py-2 px-3 align-top">
+                              {Number.isNaN(targetUsd) ? '-' : `${formatNumber(targetUsd)} USD`}
+                            </td>
+                            <td className="py-2 px-3 align-top">
+                              {valorProtegido == null ? '-' : `${formatNumber(valorProtegido)} USD`}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          </>
+        )
+      }
 
       <Dialog open={!!openSellId} onOpenChange={(o) => !isSubmitting && setOpenSellId(o ? openSellId : null)}>
         <DialogContent>
