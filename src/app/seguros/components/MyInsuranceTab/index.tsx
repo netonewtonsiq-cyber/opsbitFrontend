@@ -182,7 +182,7 @@ export default function MyInsuranceTab() {
                     <div className="text-xs text-blue-400">Preço do seguro ($)</div>
                     <div className="font-medium text-blue-600">
                       {/* {formatNumber(Number(u.buyPrice ?? 0) * Number(bitcoin?.btcUsd ?? 0))} USD */}
-                      {((u.currentInsuranceData as unknown as Record<string, number>).bid_price && bitcoin?.btcUsd) ? `${formatNumber((u.insuranceData as unknown as Record<string, number>).bid_price * bitcoin.btcUsd)} USD` : '-'}
+                      {((u.currentInsuranceData as unknown as Record<string, number>).bid_price && bitcoin?.btcUsd && u?.contractsBought) ? `${formatNumber((u.insuranceData as unknown as Record<string, number>).bid_price * bitcoin.btcUsd * u.contractsBought)} USD` : '-'}
                     </div>
                   </div>
 
@@ -215,7 +215,7 @@ export default function MyInsuranceTab() {
                   <div>
                     <div className="text-xs text-muted-foreground">Valor atual</div>
                     <div className="font-medium">
-                      {(u.currentInsuranceData as unknown as Record<string, number>).bid_price ? `${(u.currentInsuranceData as unknown as Record<string, number>).bid_price.toFixed(4)} BTC` : '-'}
+                      {((u.currentInsuranceData as unknown as Record<string, number>).bid_price && u?.contractsBought) ? `${((u.currentInsuranceData as unknown as Record<string, number>).bid_price * u.contractsBought).toFixed(4)} BTC` : '-'}
                     </div>
                   </div>
 
@@ -228,7 +228,7 @@ export default function MyInsuranceTab() {
                   <div>
                     <div className="text-xs text-muted-foreground">Valor atual</div>
                     <div className="font-medium">
-                      {((u.currentInsuranceData as unknown as Record<string, number>).bid_price && bitcoin?.btcUsd) ? `${formatNumber((u.insuranceData as unknown as Record<string, number>).bid_price * bitcoin.btcUsd)} USD` : '-'}
+                      {((u.currentInsuranceData as unknown as Record<string, number>).bid_price && bitcoin?.btcUsd && u?.contractsBought) ? `${formatNumber((u.insuranceData as unknown as Record<string, number>).bid_price * bitcoin.btcUsd * u.contractsBought)} USD` : '-'}
                     </div>
                   </div>
 
@@ -298,13 +298,14 @@ export default function MyInsuranceTab() {
                         <th className="py-2 px-3">Data da Compra</th>
                         <th className="py-2 px-3">Valor Pago</th>
                         <th className="py-2 px-3">Valor de Venda</th>
+                        <th className="py-2 px-3">Data da Venda</th>
                         <th className="py-2 px-3">Lucro/Prejuízo</th>
-                        <th className="py-2 px-3">Alvo (Valor de Liquidação)</th>
-                        <th className="py-2 px-3">Valor Protegido</th>
+                        {/* <th className="py-2 px-3">Alvo (Valor de Liquidação)</th> */}
+                        {/* <th className="py-2 px-3">Valor Protegido</th> */}
                       </tr>
                     </thead>
                     <tbody className="divide-y">
-                      {userInsurances.map((u: ICustomUserInsurances) => {
+                      {userInsurances.sort((a, b) => new Date(a.createdAt || '').getTime() - new Date(b.createdAt || '').getTime()).map((u: ICustomUserInsurances) => {
                         const data = (u.insuranceData || {}) as { instrument_name?: string; volume?: number };
                         const parts = (data.instrument_name || '').split('-');
                         const expiryCode = parts[1] || '-';
@@ -340,15 +341,18 @@ export default function MyInsuranceTab() {
                             <td className="py-2 px-3 align-top">
                               {valorVenda == null ? '-' : `${formatNumber(valorVenda)} USD`}
                             </td>
+                            <td className="py-2 px-3 align-top">
+                              {wasSold ? formatDate((u as unknown as Record<string, string>).sellDate) : '-'}
+                            </td>
                             <td className={`py-2 px-3 align-top ${lucro != null ? (lucro >= 0 ? 'text-green-600' : 'text-red-600') : ''}`}>
                               {lucro == null ? '-' : `${formatNumber(lucro)} USD`}
                             </td>
-                            <td className="py-2 px-3 align-top">
+                            {/* <td className="py-2 px-3 align-top">
                               {Number.isNaN(targetUsd) ? '-' : `${formatNumber(targetUsd)} USD`}
                             </td>
                             <td className="py-2 px-3 align-top">
                               {valorProtegido == null ? '-' : `${formatNumber(valorProtegido)} USD`}
-                            </td>
+                            </td> */}
                           </tr>
                         );
                       })}
