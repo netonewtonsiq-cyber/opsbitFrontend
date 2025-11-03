@@ -185,33 +185,35 @@ export default function SeguroTab() {
                 <p className="text-sm text-muted-foreground">Sugestões de seguros com melhor custo-benefício.</p>
               </div>
               {/* Expiry filter tabs (multi-select, all active by default) */}
-              <div className="mb-3 flex flex-wrap gap-2 items-center">
-                <div>
-                  <h3 className="text-sm font-bold text-muted-foreground">Filtre por vencimento:</h3>
-                </div>
+              {!isLoadingInsurances && (
+                <div className="mb-3 flex flex-wrap gap-2 items-center">
+                  <div>
+                    <h3 className="text-sm font-bold text-muted-foreground">Filtre por vencimento:</h3>
+                  </div>
 
-                {((bestInsurances as IBestInsurancesGroup[]) || []).map((g) => {
-                  const active = activeExpiryFilters.includes(g.expiryRaw);
-                  return (
-                    <Button
-                      key={g.expiryRaw}
-                      variant="outline"
-                      size="sm"
-                      className={`${active ? 'border-primary text-primary' : 'text-muted-foreground'} cursor-pointer`}
-                      onClick={() =>
-                        setActiveExpiryFilters((prev) =>
-                          prev.includes(g.expiryRaw) ? prev.filter((v) => v !== g.expiryRaw) : [...prev, g.expiryRaw],
-                        )
-                      }
-                      title={g.expiryRaw}
-                    >
-                      {g.expiryDate}
-                    </Button>
-                  );
-                })}
-              </div>
+                  {((bestInsurances as IBestInsurancesGroup[]) || []).map((g) => {
+                    const active = activeExpiryFilters.includes(g.expiryRaw);
+                    return (
+                      <Button
+                        key={g.expiryRaw}
+                        variant="outline"
+                        size="sm"
+                        className={`${active ? 'border-primary text-primary' : 'text-muted-foreground'} cursor-pointer`}
+                        onClick={() =>
+                          setActiveExpiryFilters((prev) =>
+                            prev.includes(g.expiryRaw) ? prev.filter((v) => v !== g.expiryRaw) : [...prev, g.expiryRaw],
+                          )
+                        }
+                        title={g.expiryRaw}
+                      >
+                        {g.expiryDate}
+                      </Button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-            {settlementPriceDetails?.settlementPriceUsd && (
+            {(!isLoadingInsurances && settlementPriceDetails?.settlementPriceUsd) && (
               <div className="text-lg font-bold text-primary mb-1">
                 Preço de liquidação:{' '}
                 {FormatPriceToUsdCurrencyString(Math.round(settlementPriceDetails?.settlementPriceUsd))} USD
@@ -229,7 +231,7 @@ export default function SeguroTab() {
               </div>
             )} */}
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-              {bestInsuranceCards
+              {!isLoadingInsurances && bestInsuranceCards
                 ?.sort((a, b) => {
                   const priceA = a.parsed?.ask_price ?? Infinity;
                   const priceB = b.parsed?.ask_price ?? Infinity;
@@ -253,85 +255,97 @@ export default function SeguroTab() {
         )}
       </div>
 
-      <div>
-        {!showAllOptions && (bestInsurances?.length ?? 0) > 0 ? (
-          <div className="flex justify-center">
-            <Button
-              variant="outline"
-              className="text-muted-foreground"
-              type="button"
-              onClick={() => setShowAllOptions(true)}
-              aria-label="Mostrar todas as opções"
-              title="Mostrar todas as opções"
-            >
-              Ver todas as opções <ChevronDown className="w-4 h-4" />
-            </Button>
-          </div>
-        ) : (
-          <>
-            <div>
-              <div className="mb-2">
-                <h3 className="text-lg font-bold">Todas as opções</h3>
-                <p className="text-sm text-muted-foreground">
-                  Gerencie seus seguros e proteções. Selecione o vencimento e o percentual de proteção.
-                </p>
-              </div>
+      {!isLoadingInsurances && (
+        <div>
+          {!showAllOptions && (bestInsurances?.length ?? 0) > 0 ? (
+            <div className="flex justify-center">
+              <Button
+                variant="outline"
+                className="text-muted-foreground"
+                type="button"
+                onClick={() => setShowAllOptions(true)}
+                aria-label="Mostrar todas as opções"
+                title="Mostrar todas as opções"
+              >
+                Ver todas as opções <ChevronDown className="w-4 h-4" />
+              </Button>
+            </div>
+          ) : (
+            <>
               <div>
-                <h3 className="text-sm font-bold">Selecione o vencimento:</h3>
-              </div>
-              <div className="flex flex-row overflow-x-auto gap-2 mt-1">
-                {instrumentDates.map((d) => (
-                  <Button
-                    key={d.raw}
-                    className={`flex-shrink-0 cursor-pointer ${
-                      instrumentDate === d.raw
-                        ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground'
-                        : 'bg-muted hover:bg-white/10'
-                    }`}
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setInstrumentDate(d.raw)}
-                    title={d.raw}
-                  >
-                    {d.date}
-                  </Button>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-4">
-              {insurances.length === 0 ? (
-                <div className="rounded-md border p-6 text-center text-muted-foreground">
-                  {isLoadingInsurances ? 'Carregando...' : 'Nenhum registro encontrado'}
+                <div className="mb-2">
+                  <h3 className="text-lg font-bold">Todas as opções</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Gerencie seus seguros e proteções. Selecione o vencimento e o percentual de proteção.
+                  </p>
                 </div>
-              ) : (
-                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-                  {[...insurances]
-                    .sort((a, b) => {
-                      const priceA = a.parsed?.ask_price ?? Infinity;
-                      const priceB = b.parsed?.ask_price ?? Infinity;
-                      return priceA - priceB;
-                    })
-                    .map((it: IInsurance) => (
-                      <InsuranceCard
-                        key={it._id || `${it.source}-${it.data?.instrument_name}`}
-                        insurance={it}
-                        setSelectedInsurance={setSelectedInsurance}
-                        selectedInsurance={selectedInsurance}
-                        protectionPercent={configurations.protectionPercent}
-                        settlementPriceUsd={settlementPriceDetails?.settlementPriceUsd ?? 0}
-                        btcUsd={bitcoin?.btcUsd}
-                        balance={configurations.totalGuarantees}
-                      />
-                    ))}
+                <div>
+                  <h3 className="text-sm font-bold">Selecione o vencimento:</h3>
                 </div>
-              )}
-            </div>
+                <div className="flex flex-row overflow-x-auto gap-2 mt-1">
+                  {instrumentDates.map((d) => (
+                    <Button
+                      key={d.raw}
+                      className={`flex-shrink-0 cursor-pointer ${
+                        instrumentDate === d.raw
+                          ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground'
+                          : 'bg-muted hover:bg-white/10'
+                      }`}
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setInstrumentDate(d.raw)}
+                      title={d.raw}
+                    >
+                      {d.date}
+                    </Button>
+                  ))}
+                </div>
+              </div>
 
-            <Pagination total={count} page={page} setPage={setPage} itemName="seguro" itemNamePlural="seguros" />
-          </>
-        )}
-      </div>
+              <div className="mt-4">
+                {insurances.length === 0 ? (
+                  <div className="rounded-md border p-6 text-center text-muted-foreground">
+                    {isLoadingInsurances ? 'Carregando...' : 'Nenhum registro encontrado'}
+                  </div>
+                ) : (
+                  <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+                    {[...insurances]
+                      .sort((a, b) => {
+                        const priceA = a.parsed?.ask_price ?? Infinity;
+                        const priceB = b.parsed?.ask_price ?? Infinity;
+                        return priceA - priceB;
+                      })
+                      .map((it: IInsurance) => (
+                        <InsuranceCard
+                          key={it._id || `${it.source}-${it.data?.instrument_name}`}
+                          insurance={it}
+                          setSelectedInsurance={setSelectedInsurance}
+                          selectedInsurance={selectedInsurance}
+                          protectionPercent={configurations.protectionPercent}
+                          settlementPriceUsd={settlementPriceDetails?.settlementPriceUsd ?? 0}
+                          btcUsd={bitcoin?.btcUsd}
+                          balance={configurations.totalGuarantees}
+                        />
+                      ))}
+                  </div>
+                )}
+              </div>
+
+              <Pagination total={count} page={page} setPage={setPage} itemName="seguro" itemNamePlural="seguros" />
+            </>
+          )}
+        </div>
+      )}
+
+      {isLoadingInsurances && (
+        <div className="rounded-md border p-6 text-center text-muted-foreground">Carregando seguros...</div>
+      )}
+
+      {(!isLoadingInsurances && bestInsuranceCards.length === 0) && (
+        <div className="rounded-md border p-6 text-center text-muted-foreground">
+          Nenhum seguro encontrado. Ajuste as configurações acima e pesquise novamente.
+        </div>
+      )}
 
       {selectedInsurance && (
         <>

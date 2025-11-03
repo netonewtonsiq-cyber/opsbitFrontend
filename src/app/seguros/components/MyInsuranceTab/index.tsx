@@ -318,7 +318,7 @@ export default function MyInsuranceTab() {
                       </tr>
                     </thead>
                     <tbody className="divide-y">
-                      {userInsurances.sort((a, b) => new Date(a.createdAt || '').getTime() - new Date(b.createdAt || '').getTime()).map((u: ICustomUserInsurances) => {
+                      {userInsurances.sort((a, b) => new Date(b.createdAt || '').getTime() - new Date(a.createdAt || '').getTime()).map((u: ICustomUserInsurances) => {
                         const data = (u.insuranceData || {}) as { instrument_name?: string; volume?: number };
                         const parts = (data.instrument_name || '').split('-');
                         const expiryCode = parts[1] || '-';
