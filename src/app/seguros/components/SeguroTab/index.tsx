@@ -2,12 +2,11 @@
 
 import * as React from 'react';
 
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 import IntegrationSelect from '@/app/estrategias/nova/components/StepOptions/components/IntegrationSelect';
 import { Button } from '@/components/ui/button';
 import { FloatButton } from '@/components/ui/float-button';
-import Pagination from '@/components/ui/pagination';
 import { FormatPriceToUsdCurrencyString } from '@/lib/formatters/currency';
 import { useBitcoinStore } from '@/store/bitcoin.store';
 import { useInsurancesStore } from '@/store/insurances.store';
@@ -19,27 +18,20 @@ import InsuranceConfirmDialog from './components/InsuranceConfirmDialog';
 
 export default function SeguroTab() {
   const {
-    insurances,
     settlementPriceDetails,
     bestInsurances,
-    count,
     isLoading: isLoadingInsurances,
     get,
-    getInstrumentDates,
     getBestInsurances,
   } = useInsurancesStore();
   const { bitcoin, get: getBitcoin } = useBitcoinStore();
 
-  const [page, setPage] = React.useState<number>(1);
-  const [instrumentDate, setInstrumentDate] = React.useState<string>('');
-  const [instrumentDates, setInstrumentDates] = React.useState<{ raw: string; date: string }[]>([]);
   const [selectedInsurance, setSelectedInsurance] = React.useState<
     (IInsurance & { additionalData?: Record<string, unknown> }) | null
   >(null);
   const [isConfirmOpen, setIsConfirmOpen] = React.useState<boolean>(false);
   const [activeExpiryFilters, setActiveExpiryFilters] = React.useState<string[]>([]);
   const [isRefreshingBest, setIsRefreshingBest] = React.useState<boolean>(false);
-  const [showAllOptions, setShowAllOptions] = React.useState<boolean>(false);
 
   const [selectedUserIntegrationId, setSelectedUserIntegrationId] = React.useState<string | null>(null);
 
@@ -77,15 +69,7 @@ export default function SeguroTab() {
   }, [settlementPriceDetails, configurations.totalGuarantees, configurations.protectionPercent]);
 
   React.useEffect(() => {
-    get({ page, instrumentDate: instrumentDate || undefined });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, instrumentDate]);
-
-  React.useEffect(() => {
-    (async () => {
-      const dates = await getInstrumentDates({});
-      setInstrumentDates((dates as unknown as { raw: string; date: string }[]) || []);
-    })();
+    get({ page: 1 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
