@@ -100,7 +100,7 @@ export default function InsuranceCard({
     contracts =
     protectionPercent && balance && settlementPriceUsd
       ? Math.ceil(
-          ((balance) / (targetUsd - settlementPriceUsd)) *10,
+          ((protectionPercent / 100) * (balance) / (targetUsd - settlementPriceUsd)) *10,
         ) / 10
       : 0;
   }
