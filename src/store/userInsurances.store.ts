@@ -1,4 +1,5 @@
 import UserInsurancesAPI from '@/api/UserInsurances';
+import { ModeEnum } from '@/app/seguros/components/SeguroTab/components/ConfigurationsForm';
 import { IInsurance } from '@/types/Insurances';
 import { IUserInsurances } from '@/types/UserInsurances';
 import { toast } from 'sonner';
@@ -24,6 +25,7 @@ interface UserInsurancesActions {
       analysisInfos: {
         totalGuarantees: number;
         settlementPriceUsd: number;
+        mode: ModeEnum;
       }
     },
   ) => Promise<boolean>;
@@ -79,6 +81,7 @@ export const useUserInsurancesStore = create<UserInsurancesStore>((set, get) => 
       analysisInfos: {
         totalGuarantees: number;
         settlementPriceUsd: number;
+        mode: ModeEnum;
       }
     },
   ) => {

@@ -7,7 +7,6 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { formatToIntegerCurrency, parseIntegerCurrencyToNumber } from '@/lib/formatters/currency';
-import { useUserStore } from '@/store';
 import { PlusIcon, SparklesIcon, TrashIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -72,11 +71,6 @@ export default function ConfigurationsForm({
     orders,
     liquidationPrice,
   } = values;
-
-  const userStore = useUserStore();
-  const currentUserId = userStore?.user?._id ?? userStore?.user?._id ?? null;
-  const isPrivilegedUser = String(currentUserId) === '68bf7ecfb5af2eae18ebed68';
-
 
   // Formatted display values state
   const [formattedTotalGuarantees, setFormattedTotalGuarantees] = useState('');
@@ -157,8 +151,8 @@ export default function ConfigurationsForm({
                   <SelectContent>
                     <SelectItem value={ModeEnum.COIN_M_ALAVANCAGEM}>Coin-M (Alavancagem)</SelectItem>
                     <SelectItem value={ModeEnum.COIN_M_ORDENS}>Coin-M (Ordens)</SelectItem>
-                    {isPrivilegedUser && <SelectItem value={ModeEnum.USD_M_ORDENS}>USD-M (Ordens)</SelectItem>}
-                    {isPrivilegedUser && <SelectItem value={ModeEnum.LIQUIDACAO_GARANTIA}>Liquidação / Garantia</SelectItem>}
+                    <SelectItem value={ModeEnum.USD_M_ORDENS}>USD-M (Ordens)</SelectItem>
+                    <SelectItem value={ModeEnum.LIQUIDACAO_GARANTIA}>Liquidação / Garantia</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -190,7 +184,7 @@ export default function ConfigurationsForm({
                 <div className="space-y-2">
                   <Label htmlFor="total-sats-alav">
                     Valor total de garantias
-                    <span className="text-xs text-muted-foreground"> (sats)</span>
+                    <span className="text-xs text-blue-600"> (sats)</span>
                   </Label>
                   <div className="relative">
                     <Input
@@ -298,7 +292,7 @@ export default function ConfigurationsForm({
               <div className="space-y-2">
                 <Label htmlFor="total-sats-ordens">
                   Valor total de garantias
-                  <span className="text-xs text-muted-foreground"> (sats)</span>
+                  <span className="text-xs text-blue-600"> (sats)</span>
                 </Label>
                 <div className="relative">
                   <Input
@@ -409,7 +403,7 @@ export default function ConfigurationsForm({
               <div className="space-y-2">
                 <Label htmlFor="total-sats-ordens">
                   Valor total de garantias
-                  <span className="text-xs text-muted-foreground"> (usd)</span>
+                  <span className="text-xs text-blue-600"> (usd)</span>
                 </Label>
                 <div className="relative">
                   <Input
@@ -520,7 +514,7 @@ export default function ConfigurationsForm({
               <div className="space-y-2">
                 <Label htmlFor="total-sats-ordens">
                   Valor total de garantias
-                  <span className="text-xs text-muted-foreground"> (sats)</span>
+                  <span className="text-xs text-blue-600"> (sats)</span>
                 </Label>
                 <div className="relative">
                   <Input

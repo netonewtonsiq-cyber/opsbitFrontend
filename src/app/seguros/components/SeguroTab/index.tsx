@@ -256,7 +256,7 @@ export default function SeguroTab() {
         )}
       </div>
 
-      {!isLoadingInsurances && (
+      {/* {!isLoadingInsurances && (
         <div>
           {!showAllOptions && (bestInsurances?.length ?? 0) > 0 ? (
             <div className="flex justify-center">
@@ -337,7 +337,7 @@ export default function SeguroTab() {
             </>
           )}
         </div>
-      )}
+      )} */}
 
       {isLoadingInsurances && (
         <div className="rounded-md border p-6 text-center text-muted-foreground">Carregando seguros...</div>
@@ -373,6 +373,7 @@ export default function SeguroTab() {
             settlementPriceUsd={settlementPriceDetails?.settlementPriceUsd ?? 0}
             userIntegrationId={selectedUserIntegrationId || undefined}
             balance={configurations.totalGuarantees}
+            mode={configurations.mode}
           />
         </>
       )}

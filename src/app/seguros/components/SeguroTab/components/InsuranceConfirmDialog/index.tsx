@@ -14,6 +14,7 @@ import {
 import { useUserInsurancesStore } from '@/store/userInsurances.store';
 import { IInsurance } from '@/types/Insurances';
 import { Check } from 'lucide-react';
+import { ModeEnum } from '../ConfigurationsForm';
 
 interface InsuranceConfirmDialogProps {
   open: boolean;
@@ -24,6 +25,7 @@ interface InsuranceConfirmDialogProps {
   settlementPriceUsd: number;
   userIntegrationId?: string;
   balance?: number;
+  mode: ModeEnum;
 }
 
 export default function InsuranceConfirmDialog({
@@ -34,6 +36,7 @@ export default function InsuranceConfirmDialog({
   settlementPriceUsd,
   userIntegrationId,
   balance,
+  mode
 }: InsuranceConfirmDialogProps) {
   const { buy } = useUserInsurancesStore();
   const [isSubmitting, setIsSubmitting] = React.useState<boolean>(false);
@@ -89,7 +92,7 @@ export default function InsuranceConfirmDialog({
   const pricePerDay = askPriceTotal !== null && remainingDays !== null ? askPriceTotal / remainingDays : null;
   const targetStr = insurance?.parsed?.instrument_name?.split('-')[2];
   const targetUsd = targetStr !== undefined ? Number(targetStr) : NaN;
-  const contracts =
+  let contracts =
     protectionPercent && balance && settlementPriceUsd
       ? Math.ceil(
           (((protectionPercent / 100) * (balance / 100_000_000) * settlementPriceUsd) /
@@ -97,6 +100,15 @@ export default function InsuranceConfirmDialog({
             10,
         ) / 10
       : 0;
+
+  if (mode === ModeEnum.USD_M_ORDENS) {
+    contracts =
+    protectionPercent && balance && settlementPriceUsd
+      ? Math.ceil(
+          ((protectionPercent / 100) * (balance) / (targetUsd - settlementPriceUsd)) *10,
+        ) / 10
+      : 0;
+  }
 
   function getAdditionalNumber(data: unknown, key: 'pricePerDay' | 'ask_price'): number | null {
     if (!data || typeof data !== 'object') return null;
@@ -120,7 +132,8 @@ export default function InsuranceConfirmDialog({
         userIntegrationId,
         analysisInfos: {
           totalGuarantees: balance || 0,
-          settlementPriceUsd
+          settlementPriceUsd,
+          mode
         }
       });
       if (success) {

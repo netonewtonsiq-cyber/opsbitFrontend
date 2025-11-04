@@ -18,10 +18,12 @@ import { useBitcoinStore } from '@/store/bitcoin.store';
 import { useUserInsurancesStore } from '@/store/userInsurances.store';
 import { IUserInsurances, UserInsurancesStatusEnum } from '@/types/UserInsurances';
 import { Check, DollarSign } from 'lucide-react';
+import { ModeEnum } from '../SeguroTab/components/ConfigurationsForm';
 
-function formatNumber(value?: number | null) {
+function formatNumber(value?: number | null, digits?: number) {
   if (value === undefined || value === null) return '-';
-  return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(value);
+  const maximumFractionDigits = (typeof digits === 'number' && digits >= 0) ? digits : 2;
+  return new Intl.NumberFormat('pt-BR', { maximumFractionDigits }).format(value);
 }
 
 function formatDate(value?: Date | string) {
@@ -333,6 +335,7 @@ export default function MyInsuranceTab() {
                         const lucro = wasSold && valorVenda != null && buyPriceUsd != null ? valorVenda - buyPriceUsd : null;
                         const settlementPriceUsd = u?.analysisInfos?.settlementPriceUsd ? u.analysisInfos.settlementPriceUsd : null;
                         const totalGuarantees = u?.analysisInfos?.totalGuarantees ? u.analysisInfos.totalGuarantees : null;
+                        const mode = u?.analysisInfos?.mode ? u.analysisInfos.mode : null;
 
                         return (
                           <tr key={u._id} className="hover:bg-muted/50">
@@ -361,10 +364,10 @@ export default function MyInsuranceTab() {
                               {lucro == null ? '-' : `${formatNumber(lucro)} USD`}
                             </td>
                             <td className="py-2 px-3 align-top">
-                              {settlementPriceUsd ? `${formatNumber(settlementPriceUsd)} USD` : '-'}
+                              {settlementPriceUsd ? `${formatNumber(settlementPriceUsd, 0)} USD` : '-'}
                             </td>
                             <td className="py-2 px-3 align-top">
-                              {totalGuarantees ? `${formatNumber(totalGuarantees)} USD` : '-'}
+                              {(mode && totalGuarantees) ? `${formatNumber(totalGuarantees)} ${mode === ModeEnum.USD_M_ORDENS ? 'usd' : 'sats'}` : '-'}
                             </td>
                           </tr>
                         );

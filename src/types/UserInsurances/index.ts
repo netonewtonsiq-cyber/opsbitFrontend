@@ -1,3 +1,5 @@
+import { ModeEnum } from "@/app/seguros/components/SeguroTab/components/ConfigurationsForm";
+
 export interface IUserInsurances {
   _id?: string;
   userId?: string;
@@ -18,6 +20,7 @@ export interface IUserInsurances {
   analysisInfos?: {
     totalGuarantees: number;
     settlementPriceUsd: number;
+    mode: ModeEnum;
   };
 }
 
