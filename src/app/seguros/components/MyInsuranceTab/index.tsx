@@ -332,7 +332,6 @@ export default function MyInsuranceTab() {
                         // Profit/loss only meaningful when sold (uses sellPrice)
                         const lucro = wasSold && valorVenda != null && buyPriceUsd != null ? valorVenda - buyPriceUsd : null;
                         const settlementPriceUsd = u?.analysisInfos?.settlementPriceUsd ? u.analysisInfos.settlementPriceUsd : null;
-                        const protectedValue = (settlementPriceUsd && targetUsd) ? ((targetUsd * settlementPriceUsd)/settlementPriceUsd) : null;
                         const totalGuarantees = u?.analysisInfos?.totalGuarantees ? u.analysisInfos.totalGuarantees : null;
 
                         return (
