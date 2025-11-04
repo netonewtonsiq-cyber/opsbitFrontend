@@ -313,7 +313,6 @@ export default function MyInsuranceTab() {
                         <th className="py-2 px-3">Data da Venda</th>
                         <th className="py-2 px-3">Lucro/Prejuízo</th>
                         <th className="py-2 px-3">Alvo (Valor de Liquidação)</th>
-                        <th className="py-2 px-3">Valor Protegido</th>
                         <th className="py-2 px-3">Total de Garantias</th>
                       </tr>
                     </thead>
@@ -332,9 +331,9 @@ export default function MyInsuranceTab() {
                         const valorVenda = wasSold ? sellPriceUsd : null;
                         // Profit/loss only meaningful when sold (uses sellPrice)
                         const lucro = wasSold && valorVenda != null && buyPriceUsd != null ? valorVenda - buyPriceUsd : null;
-                        const settlementPriceUsd = u?.analysisInfo?.settlementPriceUsd ? u.analysisInfo.settlementPriceUsd : null;
+                        const settlementPriceUsd = u?.analysisInfos?.settlementPriceUsd ? u.analysisInfos.settlementPriceUsd : null;
                         const protectedValue = (settlementPriceUsd && targetUsd) ? ((targetUsd * settlementPriceUsd)/settlementPriceUsd) : null;
-                        const totalGuarantees = u?.analysisInfo?.totalGuarantees ? u.analysisInfo.totalGuarantees : null;
+                        const totalGuarantees = u?.analysisInfos?.totalGuarantees ? u.analysisInfos.totalGuarantees : null;
 
                         return (
                           <tr key={u._id} className="hover:bg-muted/50">
@@ -364,9 +363,6 @@ export default function MyInsuranceTab() {
                             </td>
                             <td className="py-2 px-3 align-top">
                               {settlementPriceUsd ? `${formatNumber(settlementPriceUsd)} USD` : '-'}
-                            </td>
-                            <td className="py-2 px-3 align-top">
-                              {protectedValue ? `${formatNumber(protectedValue)} USD` : '-'}
                             </td>
                             <td className="py-2 px-3 align-top">
                               {totalGuarantees ? `${formatNumber(totalGuarantees)} USD` : '-'}

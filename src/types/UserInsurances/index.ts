@@ -15,7 +15,7 @@ export interface IUserInsurances {
   isActive?: boolean;
   createdAt?: Date;
   updatedAt?: Date;
-  analysisInfo?: {
+  analysisInfos?: {
     totalGuarantees: number;
     settlementPriceUsd: number;
   };
