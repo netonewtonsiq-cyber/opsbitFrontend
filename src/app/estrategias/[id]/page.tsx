@@ -7,6 +7,7 @@ import {
   Calendar,
   DollarSign,
   Edit3,
+  InfoIcon,
   RotateCcw,
   Save,
   TrendingDown,
@@ -46,6 +47,7 @@ import IUserOptionStrategiesTravaHorizontalData from '@/types/UserOptionStrategi
 import { toast } from 'sonner';
 import GeneralData from './components/GeneralData';
 import UnmountStrategy from './components/UnmountStrategy';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 export default function EstrategiaDetailsPage() {
   const params = useParams();
@@ -645,7 +647,19 @@ export default function EstrategiaDetailsPage() {
                       </p>
                     </div>
                     <div>
-                      <Label className="text-sm font-medium">Valor USD</Label>
+                      <div className='flex items-center gap-2'>
+                        <Label className="text-sm font-medium">Valor USD</Label>
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <InfoIcon className='w-4 h-4 text-blue-500' />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              Caso o valor da ordem seja menor ou igual a 5 usd, a OpsBit tentará rolar imediatamente por este valor!
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </div>
                       <p className="text-sm text-muted-foreground">${rollingConfig?.valueUsd}</p>
                     </div>
                     <div>
