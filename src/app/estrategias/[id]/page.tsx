@@ -655,7 +655,7 @@ export default function EstrategiaDetailsPage() {
                               <InfoIcon className='w-4 h-4 text-blue-500' />
                             </TooltipTrigger>
                             <TooltipContent>
-                              Caso o valor da ordem seja menor ou igual a 5 usd, a OpsBit tentará rolar imediatamente por este valor!
+                              Caso o valor da ordem seja menor ou igual a 5 usd para cada 0,1 contratos, a OpsBit tentará rolar imediatamente por este valor!
                             </TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
