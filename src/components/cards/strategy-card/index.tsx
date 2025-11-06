@@ -40,6 +40,14 @@ interface StrategyCardProps {
 export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: StrategyCardProps) {
   const { bitcoin } = useBitcoinStore();
 
+  const [shortOption, longOption] = (strategy.balance && strategy.balance.length === 2) ? strategy.balance.sort((a, b) => {
+    const optionAExpiration = a.instrument_name.split('-')[1];
+    const optionBExpiration = b.instrument_name.split('-')[1];
+
+    return new Date(optionAExpiration).getTime() - new Date(optionBExpiration).getTime();
+  }) : [null, null];
+  
+
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('pt-BR', {
       style: 'currency',
@@ -248,10 +256,10 @@ export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: S
               <div className="flex justify-between items-center bg-muted/50 rounded-lg p-2">
                 <div>
                   <p className="text-xs text-muted-foreground">Short Option</p>
-                  <p className="text-sm font-medium">{strategy?.balance?.[0]?.instrument_name}</p>
+                  <p className="text-sm font-medium">{shortOption ? shortOption.instrument_name : '-'}</p>
                 </div>
                 <Badge variant="outline" className="text-xs">
-                  {strategy?.balance?.[0]?.instrument_name?.split('-')[1]}
+                  {shortOption ? shortOption.instrument_name?.split('-')[1] : '-'}
                 </Badge>
               </div>
             )}
@@ -260,10 +268,10 @@ export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: S
               <div className="flex justify-between items-center bg-muted/50 rounded-lg p-2">
                 <div>
                   <p className="text-xs text-muted-foreground">Long Option</p>
-                  <p className="text-sm font-medium">{strategy?.balance?.[1]?.instrument_name}</p>
+                  <p className="text-sm font-medium">{longOption ? longOption.instrument_name : '-'}</p>
                 </div>
                 <Badge variant="outline" className="text-xs">
-                  {strategy?.balance?.[1]?.instrument_name?.split('-')[1]}
+                  {longOption ? longOption.instrument_name?.split('-')[1] : '-'}
                 </Badge>
               </div>
             )}
