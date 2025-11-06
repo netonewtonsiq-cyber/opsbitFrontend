@@ -13,6 +13,7 @@ import { FormatBTCToUsdCurrencyString } from '@/lib/formatters/currency';
 import { useBitcoinStore } from '@/store/bitcoin.store';
 import { useUserOptionStrategiesStore } from '@/store/userOptionStrategies.store';
 import { IUserOptionStrategies } from '@/types/UserOptionStrategies';
+import { useUserStore } from '@/store';
 
 export default function UnmountStrategy({ strategy }: { strategy: IUserOptionStrategies }) {
   const params = useParams();
@@ -21,6 +22,7 @@ export default function UnmountStrategy({ strategy }: { strategy: IUserOptionStr
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
+  const { user } = useUserStore();
   const { unmount, remove, isLoading: isUpdating } = useUserOptionStrategiesStore();
   const { bitcoin } = useBitcoinStore();
 
@@ -58,7 +60,9 @@ export default function UnmountStrategy({ strategy }: { strategy: IUserOptionStr
     setShowDeleteDialog(false);
   };
 
-  return null;
+  if (user?._id !== "68bf7ecfb5af2eae18ebed68") {
+    return null;
+  }
 
   return (
     <>
