@@ -148,7 +148,6 @@ export default function EstrategiaDetailsPage() {
     const loadStrategy = async () => {
       setIsLoading(true);
       const data = await getById(strategyId);
-      console.log(data);
       if (data) {
         setStrategy(data.strategy);
         setOrders(data.orders);
@@ -157,7 +156,7 @@ export default function EstrategiaDetailsPage() {
         }
         if (data.strategy.differentStrikeConfiguration) {
           const { isActive = false, instrumentName = '' } = data.strategy.differentStrikeConfiguration;
-          const parts = instrumentName.length > 0 ? instrumentName.split('-') : ['', '', '', ''];
+          const parts = (instrumentName && instrumentName.length > 0) ? instrumentName.split('-') : ['', '', '', ''];
           const date = parts[1];
           const strike = parts[2];
           setDifferentStrikeConfiguration({ isActive, date, strike });
