@@ -240,8 +240,6 @@ export default function EstrategiaDetailsPage() {
     }
 
     if (success && successUpdatingDifferentStrike) {
-        if (success && successUpdatingDifferentStrike) {
-
       toast.success('Configuração de rolling atualizada com sucesso');
       setIsEditingRolling(false);
       // Reload strategy data
