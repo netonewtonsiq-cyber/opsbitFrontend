@@ -83,6 +83,10 @@ interface UserOptionStrategiesActions {
     strategyId: string,
     rollingConfig: IUserOptionStrategiesTravaHorizontalData['rolling'],
   ) => Promise<boolean>;
+  updateDifferentStrikeConfig: (
+    strategyId: string,
+    differentStrikeConfiguration: IUserOptionStrategies['differentStrikeConfiguration'],
+  ) => Promise<boolean>;
   validateTravaHorizontalData: (data: IUserOptionStrategiesTravaHorizontalData) => {
     isValid: boolean;
     errors: string[];
@@ -352,6 +356,33 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
     } catch (error: unknown) {
       console.error('Error updating rolling config:', error);
       toast.error(extractErrorMessage(error, 'Erro ao atualizar configuração de rolling'));
+      return false;
+    } finally {
+      set({ isLoading: false });
+    }
+  },
+
+  updateDifferentStrikeConfig: async (strategyId, differentStrikeConfiguration) => {
+    try {
+      if (!strategyId) {
+        toast.error('Estratégia não encontrada');
+        return false;
+      }
+
+      // Validate rolling config
+      if (!differentStrikeConfiguration) {
+        toast.error('Configuração de strike inválida');
+        return false;
+      }
+
+      set({ isLoading: true });
+
+      const response = await UserOptionStrategiesAPI.updateDifferentStrikeConfig(strategyId, differentStrikeConfiguration);
+
+      return response.data.data;
+    } catch (error: unknown) {
+      console.error('Error updating different strike config:', error);
+      toast.error(extractErrorMessage(error, 'Erro ao atualizar configuração de rolagem para strike diferente'));
       return false;
     } finally {
       set({ isLoading: false });

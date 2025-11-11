@@ -10,6 +10,7 @@ import {
   InfoIcon,
   RotateCcw,
   Save,
+  Trash2,
   TrendingDown,
   TrendingUp,
   X,
@@ -48,6 +49,7 @@ import { toast } from 'sonner';
 import GeneralData from './components/GeneralData';
 import UnmountStrategy from './components/UnmountStrategy';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { useInsurancesStore, useUserStore } from '@/store';
 
 export default function EstrategiaDetailsPage() {
   const params = useParams();
@@ -57,12 +59,21 @@ export default function EstrategiaDetailsPage() {
   const {
     getById,
     updateRollingConfig,
+    updateDifferentStrikeConfig,
     roll,
     getRollingEstimate,
     isLoading: isUpdating,
   } = useUserOptionStrategiesStore();
   const { get: getTypes, optionStrategiesTypes } = useOptionStrategiesTypesStore();
   const { bitcoin } = useBitcoinStore();
+  const {
+    get: getInsurances,
+    insurances,
+    isLoading: isLoadingInsurances,
+  } = useInsurancesStore();
+  const { user } = useUserStore();
+
+  const userAllowedToSeeDifferentStrikeConfig = user?.email === 'netonewtonsiq+1@gmail.com';
 
   // WebSocket connection for real-time price updates
   const webSocket = useAuthenticatedWebSocket({
@@ -92,6 +103,8 @@ export default function EstrategiaDetailsPage() {
       fallbackToMarket: true,
     },
   });
+  const [differentStrikeConfiguration, setDifferentStrikeConfiguration] = useState<{ isActive: boolean; date: string; strike: string; }>();
+  const [insurancesOptionsByDate, setInsurancesOptionsByDate] = useState<{ date: string; strikes: string[] }[]>([]);
 
   // Get instrument names from both rolling estimate positions and strategy balance for real-time price updates
   const instrumentNames = useMemo(() => {
@@ -143,6 +156,11 @@ export default function EstrategiaDetailsPage() {
         if (data.strategy.optionStrategyData?.rolling) {
           setRollingConfig(data.strategy.optionStrategyData.rolling);
         }
+        if (data.strategy.differentStrikeConfiguration) {
+          const { isActive = false, instrumentName = '' } = data.strategy.differentStrikeConfiguration;
+          const [_, date, strike] = instrumentName.length > 0 ? instrumentName.split('-') : ['', '', '', ''];
+          setDifferentStrikeConfiguration({ isActive, date, strike });
+        }
       } else {
         toast.error('Estratégia não encontrada');
         router.push('/estrategias');
@@ -169,9 +187,59 @@ export default function EstrategiaDetailsPage() {
     }
   }, [optionStrategiesTypes.length, getTypes]);
 
+  useEffect(() => {
+    if (isEditingRolling && userAllowedToSeeDifferentStrikeConfig) {
+      const instrumentsExpiration = instrumentNames.map(name => new Date(name.split('-')[1]).getTime());
+      const nearestExpiration = instrumentsExpiration.sort((a, b) => a - b)[0];
+
+      getInsurances({
+        limit: 100,
+        source: 'DERIBIT',
+        dateField: 'parsed.expiryTimestamp',
+        dateFrom: new Date(nearestExpiration).toISOString(),
+        search: '0-P',
+        sortField: 'parsed.expiryTimestamp',
+        sortOrder: 'asc',
+      });
+    }
+  }, [isEditingRolling, instrumentNames]);
+
+  useEffect(() => {
+    if (!userAllowedToSeeDifferentStrikeConfig) return;
+
+    const strikesByDate: Record<string, string[]> = {};
+
+    insurances.forEach(insurance => {
+      const instrumentName = insurance.data?.instrument_name || insurance.parsed?.instrument_name;
+      if (!instrumentName) return null;
+      const parts = instrumentName.split('-');
+      const date = parts[1];
+      const strike = parts[2];
+      if (!strikesByDate[date]) strikesByDate[date] = [];
+      strikesByDate[date].push(strike);
+      strikesByDate[date].sort((a, b) => parseInt(a) - parseInt(b));
+    });
+
+    setInsurancesOptionsByDate(Object.keys(strikesByDate).map(date => ({ date, strikes: strikesByDate[date] })));    
+  }, [insurances])
+
   const handleSaveRolling = async () => {
     const success = await updateRollingConfig(strategyId, rollingConfig);
-    if (success) {
+
+    let successUpdatingDifferentStrike = true;
+
+    if (userAllowedToSeeDifferentStrikeConfig) {
+      const instrumentDate = differentStrikeConfiguration?.date;
+      const instrumentStrike = differentStrikeConfiguration?.strike;
+    
+      const differentStrikeConfigurationPayload = {
+        isActive: differentStrikeConfiguration?.isActive || false,
+        instrumentName: (instrumentDate && instrumentStrike) ? `BTC-${instrumentDate}-${instrumentStrike}-P` : ''
+      }
+      successUpdatingDifferentStrike = await updateDifferentStrikeConfig(strategyId, differentStrikeConfigurationPayload);
+    }
+
+    if (success && successUpdatingDifferentStrike) {
       toast.success('Configuração de rolling atualizada com sucesso');
       setIsEditingRolling(false);
       // Reload strategy data
@@ -186,6 +254,19 @@ export default function EstrategiaDetailsPage() {
   const handleCancelEdit = () => {
     if (strategy?.optionStrategyData?.rolling) {
       setRollingConfig(strategy.optionStrategyData.rolling);
+    }
+
+    if (!userAllowedToSeeDifferentStrikeConfig) {
+      setIsEditingRolling(false);
+      return;
+    }
+  
+    if (strategy?.differentStrikeConfiguration) {
+      const { isActive = false, instrumentName = '' } = strategy.differentStrikeConfiguration;
+      const [_, date, strike] = instrumentName.length > 0 ? instrumentName.split('-') : ['', '', '', ''];
+      setDifferentStrikeConfiguration({ isActive, date, strike });
+    } else {
+      setDifferentStrikeConfiguration({ isActive: false, date: '', strike: '' });
     }
     setIsEditingRolling(false);
   };
@@ -598,6 +679,56 @@ export default function EstrategiaDetailsPage() {
                         }
                       />
                     </div>
+
+                    {userAllowedToSeeDifferentStrikeConfig && (
+                    <div className="grid gap-2">
+                      <Label htmlFor="rollingMode">Rolling para Strike Diferente</Label>
+                      <div className='flex items-center gap-2'>
+                        <Select
+                          value={differentStrikeConfiguration?.date}
+                          onValueChange={(value) => {
+                            setDifferentStrikeConfiguration({ isActive: true, date: value, strike: '' });
+                          }}
+                        >
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Selecione uma data" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {insurancesOptionsByDate.map((obj, index) => (
+                              <SelectItem key={index} value={obj.date}>
+                                {obj.date}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <Select
+                          value={differentStrikeConfiguration?.strike}
+                          onValueChange={(value) => {
+                            setDifferentStrikeConfiguration(prev => prev ? ({ ...prev, strike: value }) : undefined);
+                          }}
+                          disabled={!differentStrikeConfiguration?.date}
+                        >
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Selecione um strike" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {differentStrikeConfiguration?.date && insurancesOptionsByDate.find(obj => obj.date === differentStrikeConfiguration.date)?.strikes.map((strike, index) => (
+                              <SelectItem key={index} value={strike}>
+                                {strike}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setDifferentStrikeConfiguration({ isActive: false, date: '', strike: '' })}
+                        >
+                          <Trash2 className="w-5 h-5" />
+                        </Button>
+                      </div>
+                    </div>
+                    )}
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -674,6 +805,12 @@ export default function EstrategiaDetailsPage() {
                       <Label className="text-sm font-medium">Rolling Parcial</Label>
                       <p className="text-sm text-muted-foreground">{rollingConfig?.isPartial ? 'Sim' : 'Não'}</p>
                     </div>
+                    {userAllowedToSeeDifferentStrikeConfig && (
+                    <div>
+                      <Label className="text-sm font-medium">Rolling para Strike Diferente</Label>
+                      <p className="text-sm text-muted-foreground">{strategy?.differentStrikeConfiguration?.isActive ? `Sim | ${strategy?.differentStrikeConfiguration?.instrumentName}` : 'Não'}</p>
+                    </div>
+                    )}
                   </div>
 
                   {/* Apregoamento Configuration Display */}

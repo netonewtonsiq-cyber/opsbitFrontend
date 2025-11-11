@@ -5,6 +5,7 @@ import { IBestInsurancesGroup } from '@/types/Insurances';
 const get = async (query: {
   search?: string;
   page?: number;
+  limit?: number;
   source?: string;
   instrumentDate?: string;
   dateFrom?: string;
