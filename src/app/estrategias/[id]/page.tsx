@@ -69,7 +69,6 @@ export default function EstrategiaDetailsPage() {
   const {
     get: getInsurances,
     insurances,
-    isLoading: isLoadingInsurances,
   } = useInsurancesStore();
   const { user } = useUserStore();
 
@@ -158,7 +157,9 @@ export default function EstrategiaDetailsPage() {
         }
         if (data.strategy.differentStrikeConfiguration) {
           const { isActive = false, instrumentName = '' } = data.strategy.differentStrikeConfiguration;
-          const [_, date, strike] = instrumentName.length > 0 ? instrumentName.split('-') : ['', '', '', ''];
+          const parts = instrumentName.length > 0 ? instrumentName.split('-') : ['', '', '', ''];
+          const date = parts[1];
+          const strike = parts[2];
           setDifferentStrikeConfiguration({ isActive, date, strike });
         }
       } else {
