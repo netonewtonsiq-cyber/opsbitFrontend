@@ -82,6 +82,10 @@ export interface IUserOptionStrategies {
   currentRolls?: number;
   isEnabled?: boolean;
   isActive?: boolean;
+  differentStrikeConfiguration?: {
+      instrumentName: string;
+      isActive: boolean;
+  }
   createdAt?: Date;
   updatedAt?: Date;
 }

@@ -28,6 +28,9 @@ const unmount = async (id: string) => API.post(`/user-option-strategies/${id}/un
 const updateRollingConfig = async (id: string, rollingConfig: object) =>
   API.put(`/user-option-strategies/${id}/rolling-config`, rollingConfig);
 
+const updateDifferentStrikeConfig = async (id: string, differentStrikeConfig: object) =>
+  API.put(`/user-option-strategies/${id}/different-strike-config`, differentStrikeConfig);
+
 const getResults = async (): Promise<IResultsResponse> => API.get('/user-option-strategies/results');
 
 const UserOptionStrategiesAPI = {
@@ -41,6 +44,7 @@ const UserOptionStrategiesAPI = {
   getRollingEstimate,
   unmount,
   updateRollingConfig,
+  updateDifferentStrikeConfig,
   getResults,
 };
 

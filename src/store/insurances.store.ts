@@ -23,11 +23,14 @@ interface InsurancesActions {
   get: (params?: {
     search?: string;
     page?: number;
+    limit?: number;
     source?: string;
     instrumentDate?: string;
     dateFrom?: string;
     dateTo?: string;
     dateField?: string;
+    sortOrder?: 'asc' | 'desc';
+    sortField?: string;
   }) => Promise<void>;
   getInstrumentDates: (params?: {
     instrument?: string;
