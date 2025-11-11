@@ -264,7 +264,9 @@ export default function EstrategiaDetailsPage() {
   
     if (strategy?.differentStrikeConfiguration) {
       const { isActive = false, instrumentName = '' } = strategy.differentStrikeConfiguration;
-      const [_, date, strike] = instrumentName.length > 0 ? instrumentName.split('-') : ['', '', '', ''];
+      const parts = instrumentName.length > 0 ? instrumentName.split('-') : ['', '', '', ''];
+      const date = parts[1];
+      const strike = parts[2];
       setDifferentStrikeConfiguration({ isActive, date, strike });
     } else {
       setDifferentStrikeConfiguration({ isActive: false, date: '', strike: '' });
