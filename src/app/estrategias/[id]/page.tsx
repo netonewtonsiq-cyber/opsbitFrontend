@@ -193,7 +193,7 @@ export default function EstrategiaDetailsPage() {
       const nearestExpiration = instrumentsExpiration.sort((a, b) => a - b)[0];
 
       getInsurances({
-        limit: 100,
+        limit: 1000,
         source: 'DERIBIT',
         dateField: 'parsed.expiryTimestamp',
         dateFrom: new Date(nearestExpiration).toISOString(),
@@ -263,7 +263,7 @@ export default function EstrategiaDetailsPage() {
   
     if (strategy?.differentStrikeConfiguration) {
       const { isActive = false, instrumentName = '' } = strategy.differentStrikeConfiguration;
-      const parts = instrumentName.length > 0 ? instrumentName.split('-') : ['', '', '', ''];
+      const parts = (instrumentName && instrumentName.length > 0) ? instrumentName.split('-') : ['', '', '', ''];
       const date = parts[1];
       const strike = parts[2];
       setDifferentStrikeConfiguration({ isActive, date, strike });
