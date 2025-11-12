@@ -215,6 +215,9 @@ export default function EstrategiaDetailsPage() {
       const parts = instrumentName.split('-');
       const date = parts[1];
       const strike = parts[2];
+
+      if (new Date(date).getDay() !== 5) return;
+
       if (!strikesByDate[date]) strikesByDate[date] = [];
       strikesByDate[date].push(strike);
       strikesByDate[date].sort((a, b) => parseInt(a) - parseInt(b));
