@@ -187,7 +187,9 @@ export default function EstrategiaDetailsPage() {
   useEffect(() => {
     if (isEditingRolling) {
       const instrumentsExpiration = instrumentNames.map(name => new Date(name.split('-')[1]).getTime());
-      const nearestExpiration = instrumentsExpiration.sort((a, b) => a - b)[0];
+      const nearestExpiration = (!!instrumentsExpiration && instrumentsExpiration.length > 0)
+        ? instrumentsExpiration.sort((a, b) => a - b)[0]
+        : new Date().getTime();
 
       getInsurances({
         limit: 1000,
