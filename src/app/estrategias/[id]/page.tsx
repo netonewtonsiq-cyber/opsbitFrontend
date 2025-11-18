@@ -50,7 +50,6 @@ import GeneralData from './components/GeneralData';
 import UnmountStrategy from './components/UnmountStrategy';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useInsurancesStore, useUserStore } from '@/store';
-import { useUser } from '@/hooks/useUser';
 
 export default function EstrategiaDetailsPage() {
   const params = useParams();
