@@ -49,12 +49,15 @@ import { toast } from 'sonner';
 import GeneralData from './components/GeneralData';
 import UnmountStrategy from './components/UnmountStrategy';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { useInsurancesStore } from '@/store';
+import { useInsurancesStore, useUserStore } from '@/store';
+import { useUser } from '@/hooks/useUser';
 
 export default function EstrategiaDetailsPage() {
   const params = useParams();
   const router = useRouter();
   const strategyId = params.id as string;
+
+  const { user } = useUserStore();
 
   const {
     getById,
@@ -648,7 +651,7 @@ export default function EstrategiaDetailsPage() {
                         id="rollingValueUsd"
                         type="number"
                         step="0.01"
-                        min="0"
+                        min={user?._id === '68bf7ecfb5af2eae18ebed68' ? undefined : 0}
                         placeholder="100"
                         value={rollingConfig?.valueUsd}
                         onChange={(e) =>
