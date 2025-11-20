@@ -648,10 +648,10 @@ export default function EstrategiaDetailsPage() {
                         id="rollingValueUsd"
                         type="number"
                         step="0.01"
-                        placeholder="100"
+                        placeholder="Insira o valor do lucro almejado"
                         value={rollingConfig?.valueUsd}
                         onChange={(e) =>
-                          setRollingConfig((prev) => ({ ...prev, valueUsd: parseFloat(e.target.value) || 0 }))
+                          setRollingConfig((prev) => ({ ...prev, valueUsd: parseFloat(e.target.value) }))
                         }
                       />
                     </div>
@@ -662,12 +662,12 @@ export default function EstrategiaDetailsPage() {
                         id="minDaysBeforeExpiration"
                         type="number"
                         min="0"
-                        placeholder="7"
+                        placeholder="Insira o número de dias"
                         value={rollingConfig?.minDaysBeforeExpiration}
                         onChange={(e) =>
                           setRollingConfig((prev) => ({
                             ...prev,
-                            minDaysBeforeExpiration: parseInt(e.target.value) || 0,
+                            minDaysBeforeExpiration: parseInt(e.target.value),
                           }))
                         }
                       />
