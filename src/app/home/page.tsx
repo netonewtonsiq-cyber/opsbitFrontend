@@ -27,12 +27,6 @@ export default function Home() {
   const btcUsd = bitcoin?.btcUsd ?? null;
   const satUsd = bitcoin?.satUsd ?? (btcUsd ? btcUsd / 100_000_000 : null);
 
-  // const lnMarketsBalance = React.useMemo(() => {
-  //   const balance = (userIntegrations?.[0]?.integrationData?.user as { balance?: number } | undefined)?.balance ?? 0;
-  //   const first = (balance as number) / 100_000_000;
-  //   return typeof first === 'number' ? first : null;
-  // }, [userIntegrations]);
-
   // const automationsEnabled = automationSettings?.isEnabled ?? false;
   // const automationsActive = automationSettings?.isActive ?? false;
 
@@ -55,14 +49,6 @@ export default function Home() {
       color: 'text-blue-600',
       icon: Activity,
     },
-    // {
-    //   title: 'Saldo (LN Markets)',
-    //   value: formatCurrencyUSD((lnMarketsBalance ?? 0) * (btcUsd ?? 0), 4),
-    //   description: 'Saldo sintético em USD',
-    //   bgColor: 'bg-emerald-100',
-    //   color: 'text-emerald-600',
-    //   icon: Wallet,
-    // },
     {
       title: 'Integrações',
       value: String(userIntegrations?.length || 0),
