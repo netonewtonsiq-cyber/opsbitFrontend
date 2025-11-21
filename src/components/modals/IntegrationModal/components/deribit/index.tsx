@@ -4,13 +4,13 @@ import ApiTokenInput from '@/components/forms/ApiTokenInput';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { IUserIntegrationsDeribit } from '@/types/UserIntegrations';
+import { IUserIntegrations } from '@/types/UserIntegrations';
 import { useEffect, useMemo, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 
 interface DeribitFormProps {
-  defaultValues?: Partial<IUserIntegrationsDeribit>;
-  onSubmit?: (data: IUserIntegrationsDeribit, isValid: boolean) => void;
+  defaultValues?: Partial<IUserIntegrations['integrationData']>;
+  onSubmit?: (data: IUserIntegrations['integrationData'], isValid: boolean) => void;
 }
 
 export default function DeribitForm({ defaultValues, onSubmit }: DeribitFormProps) {
@@ -18,7 +18,7 @@ export default function DeribitForm({ defaultValues, onSubmit }: DeribitFormProp
     register,
     watch,
     formState: { errors, isValid },
-  } = useForm<IUserIntegrationsDeribit>({
+  } = useForm<IUserIntegrations['integrationData']>({
     mode: 'onChange',
     defaultValues: {
       name: defaultValues?.name ?? '',
@@ -30,10 +30,10 @@ export default function DeribitForm({ defaultValues, onSubmit }: DeribitFormProp
 
   const watched = watch(['name', 'clientId', 'clientSecret', 'useTestnet']);
 
-  const payload = useMemo<IUserIntegrationsDeribit>(() => {
+  const payload = useMemo<IUserIntegrations['integrationData']>(() => {
     const [name, clientId, clientSecret, useTestnet] = watched as [string, string, string, boolean];
     return {
-      name: name || undefined,
+      name: name || '',
       clientId,
       clientSecret,
       useTestnet,
