@@ -16,6 +16,7 @@ interface ConditionalLayoutProps {
   children: React.ReactNode;
 }
 
+
 // Pages that should not have the sidebar
 const excludedPaths = ['login', 'register', '/', 'reset-password', 'sobre'];
 
