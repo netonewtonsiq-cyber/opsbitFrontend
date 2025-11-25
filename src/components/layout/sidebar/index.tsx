@@ -256,7 +256,7 @@ export function AppSidebar() {
 
         {/* Trial/Subscription Status */}
         <div className="mt-1 space-y-1 group-data-[collapsible=icon]:hidden">
-          {isInTrial && remainingTrialDays !== null && (
+          {/* {isInTrial && remainingTrialDays !== null && (
             <Badge
               variant="outline"
               className="bg-orange-50 text-orange-700 border-orange-200 text-xs font-medium px-2 py-0.5 flex items-center gap-1 w-fit"
@@ -264,14 +264,23 @@ export function AppSidebar() {
               <Clock className="h-3 w-3" />
               {remainingTrialDays === 0 ? 'Trial expira hoje' : `${remainingTrialDays} dias restantes`}
             </Badge>
-          )}
-          {isSubscriptionActive && remainingSubscriptionDays !== null && (
+          )} */}
+          {!isInTrial && isSubscriptionActive && remainingSubscriptionDays !== null && (
             <Badge
               variant="outline"
-              className="bg-green-50 text-green-700 border-green-200 text-xs font-medium px-2 py-0.5 flex items-center gap-1 w-fit"
+              className={`${remainingSubscriptionDays === 0 ? 'bg-orange-50 text-orange-700 border-orange-200' : 'bg-green-50 text-green-700 border-green-200'} text-xs font-medium px-2 py-0.5 flex items-center gap-1 w-fit`}
             >
-              <Crown className="h-3 w-3" />
-              {remainingSubscriptionDays === 0 ? 'Plano expira hoje' : `Ativo (${remainingSubscriptionDays} dias)`}
+              {remainingSubscriptionDays === 0 ? <Clock className="h-3 w-3" /> : <Crown className="h-3 w-3" />}
+              {remainingSubscriptionDays === 0 ? 'Plano expira hoje' : `Ativo - ${remainingSubscriptionDays} dias restantes`}
+            </Badge>
+          )}
+          {isInTrial && remainingTrialDays !== null && (
+            <Badge
+              variant="outline"
+              className={`${remainingTrialDays === 0 ? 'bg-orange-50 text-orange-700 border-orange-200' : 'bg-green-50 text-green-700 border-green-200'} text-xs font-medium px-2 py-0.5 flex items-center gap-1 w-fit`}
+            >
+              {remainingTrialDays === 0 ? <Clock className="h-3 w-3" /> : <Crown className="h-3 w-3" />}
+              {remainingTrialDays === 0 ? 'Período de teste expira hoje' : `Ativo (Trial) - ${remainingTrialDays} dias restantes`}
             </Badge>
           )}
         </div>
@@ -353,7 +362,7 @@ export function AppSidebar() {
             {/* Logo Section */}
             <div className="flex items-center gap-2 justify-center">
               {/* Show logo only in expanded state */}
-              <div className="group-data-[collapsible=icon]:hidden">
+              <div className="group-data-[collapsible=icon]:hidden w-full">
                 <div
                   className="flex flex-col gap-0 items-center rounded-lg p-2 rounded-2xl bg-primary flex items-center justify-center shadow-lg"
                   style={{ borderRadius: '0.75rem' }}
@@ -369,7 +378,7 @@ export function AppSidebar() {
             </div>
 
             {/* Bitcoin Price Section */}
-            <div className="px-2">
+            <div>
               {/* Expanded view */}
               <div className="group-data-[collapsible=icon]:hidden">
                 <BtcPriceDisplay isCollapsed={false} className="w-full" />

@@ -105,7 +105,7 @@ export function ConditionalLayout({ children }: ConditionalLayoutProps) {
                 </div>
               </div>
 
-              {isInTrial && remainingTrialDays !== null && (
+              {/* {isInTrial && remainingTrialDays !== null && (
                 <Badge
                   variant="outline"
                   className="bg-orange-50 text-orange-700 border-orange-200 text-xs font-medium px-2 py-0.5 flex items-center gap-1"
@@ -113,7 +113,7 @@ export function ConditionalLayout({ children }: ConditionalLayoutProps) {
                   <Clock className="h-3 w-3" />
                   {remainingTrialDays === 0 ? 'Trial expira hoje' : `${remainingTrialDays} dias restantes`}
                 </Badge>
-              )}
+              )} */}
             </div>
 
             {/* Right side - Subscribe CTA */}

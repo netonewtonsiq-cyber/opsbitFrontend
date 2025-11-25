@@ -65,7 +65,7 @@ export default function EstrategiasPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
-      <header className="mb-6 flex items-start justify-between gap-4">
+      <header className="mb-6 flex flex-col md:flex-row items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold leading-none tracking-tight">Estratégias</h1>
           <p className="text-muted-foreground mt-1 text-sm">Gerencie e acompanhe suas estratégias.</p>

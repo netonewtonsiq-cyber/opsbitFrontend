@@ -72,7 +72,7 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
         {/* Email field */}
         <div className="space-y-1">
           <div>
-            <label htmlFor="email" className="text-sm font-medium text-gray-700">
+            <label htmlFor="email" className="text-sm font-medium text-white">
               Email
             </label>
           </div>
@@ -100,7 +100,7 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
         {/* Password field */}
         <div className="space-y-1">
           <div className="flex justify-between">
-            <label htmlFor="password" className="text-sm font-medium text-gray-700">
+            <label htmlFor="password" className="text-sm font-medium text-white">
               Senha
             </label>
           </div>
@@ -135,8 +135,8 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
 
         {/* Remember + Forgot */}
         <div className="flex items-center justify-between py-1">
-          <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Checkbox className="size-4" />
+          <label className="flex items-center gap-2 text-sm text-white">
+            <Checkbox className="size-4 border-white" />
             <span>Manter conectado</span>
           </label>
           <ForgotPasswordModal>
@@ -158,7 +158,7 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
 
       {/* Switch to Register */}
       <div className="text-center mt-4">
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-white">
           Não tem uma conta?{' '}
           <button onClick={onSwitchToRegister} className="text-primary hover:underline font-medium cursor-pointer">
             Criar conta
