@@ -111,6 +111,8 @@ export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: S
           <div className="flex items-center gap-3">
             {strategy.optionStrategyType?.icon && (
               <Image
+                width={10}
+                height={10}
                 src={strategy.optionStrategyType.icon}
                 alt={strategy.optionStrategyType.name}
                 className="w-8 h-8 object-contain"

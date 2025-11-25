@@ -2,7 +2,7 @@ import { API } from '@/api/index';
 import { IResultsResponse } from '@/types/Results';
 import { IUserOptionStrategies } from '@/types/UserOptionStrategies';
 
-const get = async () => API.get('/user-option-strategies');
+const get = async (queryParams: string = '') => API.get(`/user-option-strategies${queryParams}`);
 
 const getById = async (id: string) => API.get(`/user-option-strategies/${id}/details`);
 
