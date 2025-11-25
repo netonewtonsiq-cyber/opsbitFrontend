@@ -18,6 +18,7 @@ import { getOptionPrice, hasRealTimePrice } from '@/lib/utils/priceHelpers';
 import { useBitcoinStore } from '@/store/bitcoin.store';
 import { useUserOptionStrategiesStore } from '@/store/userOptionStrategies.store';
 import { IInsurance } from '@/types/Insurances';
+import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
 import { ArrowRight, Calendar, Check, DollarSign, Shield } from 'lucide-react';
 import React from 'react';
 
@@ -38,6 +39,19 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
   const [selectedOptionPair, setSelectedOptionPair] = React.useState<StrategyPair | null>(null);
   const [selectedIntegrationId] = React.useState<string>(values?.selectedIntegrationId || 'ALL');
   const [optionsData, setOptionsData] = React.useState<StrategyPair[]>([]);
+
+  const optionPairs = React.useMemo(() => {
+    if (!optionsData || optionsData.length === 0) return [] as (StrategyPair & { pairId: string })[];
+    return optionsData.slice(0, 10).map((p) => ({ ...p, pairId: `${p.shortOption._id}-${p.longOption._id}` }));
+  }, [optionsData]);
+
+  const source = optionPairs.length > 0
+    ? (optionPairs[0].shortOption?.source || optionPairs[0].longOption?.source || UserIntegrationTypeEnum.deribit)
+    : UserIntegrationTypeEnum.deribit;
+
+  const btcPriceMultiplier = source === UserIntegrationTypeEnum.deribit
+    ? (bitcoin?.btcUsd ?? 0)
+    : 1;
 
   // WebSocket connection for real-time price updates
   const webSocket = useAuthenticatedWebSocket({
@@ -114,9 +128,10 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
   // Helper functions to get real-time prices using the helper utilities
   const getInstrumentPrice = React.useCallback(
     (option: OptionData, priceType: 'market' | 'bid' | 'ask' | 'current' = 'market'): number => {
-      return getOptionPrice(option, instrumentPrices, bitcoin?.btcUsd ?? 0, priceType);
+      const btcPrice = source === UserIntegrationTypeEnum.bybit ? 1 : bitcoin?.btcUsd ?? 0;
+      return getOptionPrice(option, instrumentPrices, btcPrice, priceType);
     },
-    [instrumentPrices, bitcoin?.btcUsd],
+    [instrumentPrices, bitcoin?.btcUsd, source],
   );
 
   const isRealTimePrice = React.useCallback(
@@ -189,11 +204,6 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
       selectedPair: pair,
     });
   };
-
-  const optionPairs = React.useMemo(() => {
-    if (!optionsData || optionsData.length === 0) return [] as (StrategyPair & { pairId: string })[];
-    return optionsData.slice(0, 10).map((p) => ({ ...p, pairId: `${p.shortOption._id}-${p.longOption._id}` }));
-  }, [optionsData]);
 
   return (
     <div className="space-y-6">
@@ -275,7 +285,7 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                           </span>
                           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground justify-center">
                             <AnimatedCost
-                              cost={(pair.cost ?? 0) * (bitcoin?.btcUsd ?? 0) * (Number(values?.contractQuantity) || 0)}
+                              cost={(pair.cost ?? 0) * btcPriceMultiplier * (Number(values?.contractQuantity) || 0)}
                               isPositive={pair.cost != null && pair.cost > 0}
                             />
                           </span>
@@ -305,7 +315,7 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                                 : 'text-red-500 bg-red-500/10'
                             }`}
                           >
-                            {FormatPriceToUsdCurrencyString(Math.abs(pair.cost ?? 0) * (bitcoin?.btcUsd ?? 0))}
+                            {FormatPriceToUsdCurrencyString(Math.abs(pair.cost ?? 0) * btcPriceMultiplier)}
                           </span>
                         </span>
                       </div> */}
@@ -612,7 +622,7 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
                       <AnimatedCost
                         cost={
                           (selectedOptionPair.cost ?? 0) *
-                          (bitcoin?.btcUsd ?? 0) *
+                          btcPriceMultiplier *
                           (Number(values?.contractQuantity) || 0)
                         }
                         isPositive={selectedOptionPair.cost != null && selectedOptionPair.cost > 0}
