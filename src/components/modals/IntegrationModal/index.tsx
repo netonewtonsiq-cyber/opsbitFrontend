@@ -206,7 +206,7 @@ export default function IntegrationModal({ open, onOpenChange }: IntegrationModa
 
         {step === 2 && selectedIntegrationType && (
           <React.Suspense fallback={<div className="text-sm text-muted-foreground">Carregando...</div>}>
-            {selectedIntegrationType.slug === UserIntegrationTypeEnum.deribit && (
+            {[UserIntegrationTypeEnum.deribit, UserIntegrationTypeEnum.bybit].includes(selectedIntegrationType.slug as unknown as UserIntegrationTypeEnum) && (
               <DeribitForm
                 defaultValues={integrationData || {}}
                 onSubmit={(data, valid) => handleFormChange(data, valid)}
@@ -218,7 +218,7 @@ export default function IntegrationModal({ open, onOpenChange }: IntegrationModa
                 onSubmit={(data, valid) => handleFormChange(data, valid)}
               />
             )} */}
-            {![IntegrationTypesEnum.DERIBIT].includes(
+            {![IntegrationTypesEnum.DERIBIT, IntegrationTypesEnum.BYBIT].includes(
               selectedIntegrationType.slug || '',
             ) && <div className="text-sm text-muted-foreground">Formulário não disponível para esta integração.</div>}
           </React.Suspense>
