@@ -32,7 +32,7 @@ const getAskPriceUsd = (opt: IInsurance, btcUsd: number): number => {
 };
 
 const getInstrumentName = (opt: IInsurance): string => {
-  return opt?.data?.instrument_name || 'N/A';
+  return opt?.parsed?.instrument_name || 'N/A';
 };
 
 const OptionsHelpers = {

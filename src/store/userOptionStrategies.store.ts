@@ -1,5 +1,6 @@
 import UserOptionStrategiesAPI from '@/api/UserOptionStrategies';
 import { IOptionOrders } from '@/types/OptionOrders';
+import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
 import { IUserOptionStrategies } from '@/types/UserOptionStrategies';
 import { IUserOptionStrategiesTravaHorizontalData } from '@/types/UserOptionStrategies/strategies/TravaHorizontal';
 import { toast } from 'sonner';
@@ -53,8 +54,8 @@ interface UserOptionStrategiesActions {
   setUserOptionStrategies: (userOptionStrategies: IUserOptionStrategies[]) => void;
   setLoading: (loading: boolean) => void;
   setCount: (count: number) => void;
-  get: (params?: Record<string, unknown>) => Promise<void>;
-  getById: (id: string) => Promise<{ strategy: IUserOptionStrategies; orders: IOptionOrders[] } | null>;
+  get: (params?: { integrationTypes?: string[] }) => Promise<void>;
+  getById: (id: string) => Promise<{ strategy: IUserOptionStrategies; orders: IOptionOrders[], source: UserIntegrationTypeEnum } | null>;
   create: (payload: IUserOptionStrategies) => Promise<boolean>;
   update: (payload: IUserOptionStrategies) => Promise<boolean>;
   remove: (id: string) => Promise<boolean>;
@@ -118,10 +119,18 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
   setCount: (count) => set({ count }),
 
   // API Actions
-  get: async () => {
+  get: async (params) => {
     set({ isLoading: true });
     try {
-      const response = await UserOptionStrategiesAPI.get();
+      let queryParams = '';
+
+      if (!!params?.integrationTypes?.length) {
+        queryParams = 'integrationTypes=' + params.integrationTypes.join(',');
+      }
+
+      queryParams = queryParams !== '' ? `?${queryParams}` : queryParams;
+
+      const response = await UserOptionStrategiesAPI.get(queryParams);
       const { data, count } = response.data as { data?: IUserOptionStrategies[]; count?: number };
 
       set({
@@ -141,7 +150,8 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
       const response = await UserOptionStrategiesAPI.getById(id);
       const strategy = response.data.userOptionStrategy as IUserOptionStrategies;
       const orders = response.data.orders as IOptionOrders[];
-      return { strategy, orders };
+      const source = response.data.source as UserIntegrationTypeEnum;
+      return { strategy, orders, source };
     } catch (error: unknown) {
       console.error('Error fetching user option strategy by ID:', error);
       toast.error(extractErrorMessage(error, 'Erro ao buscar estratégia'));

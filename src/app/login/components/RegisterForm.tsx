@@ -127,11 +127,11 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         {/* Name Field */}
         <div className="space-y-1">
-          <label htmlFor="name" className="text-sm text-muted-foreground">
+          <label htmlFor="name" className="text-sm text-white">
             Nome
           </label>
           <div className="relative mt-1">
-            <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white" />
             <Input
               id="name"
               type="text"
@@ -139,7 +139,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
               {...register('name', {
                 validate: validateName,
               })}
-              className={`pl-9 bg-card border-border placeholder:text-muted-foreground text-foreground rounded-[0.5rem] py-3 ${
+              className={`pl-9 bg-card border-border placeholder:text-white text-foreground rounded-[0.5rem] py-3 ${
                 errors.name ? 'border-red-500 focus-visible:ring-red-500' : ''
               }`}
             />
@@ -149,11 +149,11 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
 
         {/* Email Field */}
         <div className="space-y-1">
-          <label htmlFor="email" className="text-sm text-muted-foreground">
+          <label htmlFor="email" className="text-sm text-white">
             Email
           </label>
           <div className="relative mt-1">
-            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white" />
             <Input
               id="email"
               type="email"
@@ -161,7 +161,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
               {...register('email', {
                 validate: validateEmail,
               })}
-              className={`pl-9 bg-card border-border placeholder:text-muted-foreground text-foreground rounded-[0.5rem] py-3 ${
+              className={`pl-9 bg-card border-border placeholder:text-white text-foreground rounded-[0.5rem] py-3 ${
                 errors.email ? 'border-red-500 focus-visible:ring-red-500' : ''
               }`}
             />
@@ -171,11 +171,11 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
 
         {/* Password field */}
         <div className="space-y-1">
-          <label htmlFor="password" className="text-sm text-muted-foreground">
+          <label htmlFor="password" className="text-sm text-white">
             Senha
           </label>
           <div className="relative mt-1">
-            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white" />
             <Input
               id="password"
               type={showPassword ? 'text' : 'password'}
@@ -185,14 +185,14 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
               })}
               onFocus={() => setIsPasswordFocused(true)}
               onBlur={() => setIsPasswordFocused(false)}
-              className={`pl-9 pr-10 bg-card border-border placeholder:text-muted-foreground text-foreground rounded-[0.5rem] py-3 ${
+              className={`pl-9 pr-10 bg-card border-border placeholder:text-white text-foreground rounded-[0.5rem] py-3 ${
                 errors.password ? 'border-red-500 focus-visible:ring-red-500' : ''
               }`}
             />
             <button
               type="button"
               onClick={togglePasswordVisibility}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-white hover:text-foreground"
             >
               {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
             </button>
@@ -208,7 +208,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
             <div className="space-y-2">
               <div
                 className={`flex items-center gap-2 text-sm ${
-                  hasMinLength ? 'text-green-500' : 'text-muted-foreground'
+                  hasMinLength ? 'text-green-500' : 'text-white'
                 }`}
               >
                 {hasMinLength ? (
@@ -220,7 +220,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
               </div>
 
               <div
-                className={`flex items-center gap-2 text-sm ${hasNumbers ? 'text-green-500' : 'text-muted-foreground'}`}
+                className={`flex items-center gap-2 text-sm ${hasNumbers ? 'text-green-500' : 'text-white'}`}
               >
                 {hasNumbers ? (
                   <Check className="w-4 h-4" />
@@ -232,7 +232,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
 
               <div
                 className={`flex items-center gap-2 text-sm ${
-                  hasSpecialChar ? 'text-green-500' : 'text-muted-foreground'
+                  hasSpecialChar ? 'text-green-500' : 'text-white'
                 }`}
               >
                 {hasSpecialChar ? (
@@ -245,7 +245,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
 
               <div
                 className={`flex items-center gap-2 text-sm ${
-                  hasUppercase ? 'text-green-500' : 'text-muted-foreground'
+                  hasUppercase ? 'text-green-500' : 'text-white'
                 }`}
               >
                 {hasUppercase ? (
@@ -258,7 +258,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
 
               <div
                 className={`flex items-center gap-2 text-sm ${
-                  hasLowercase ? 'text-green-500' : 'text-muted-foreground'
+                  hasLowercase ? 'text-green-500' : 'text-white'
                 }`}
               >
                 {hasLowercase ? (
@@ -284,7 +284,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
 
       {/* Switch to Login */}
       <div className="text-center mt-4">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-white">
           Já tem uma conta?{' '}
           <button onClick={onSwitchToLogin} className="text-primary hover:underline font-medium">
             Fazer login
@@ -293,7 +293,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
       </div>
 
       {/* Terms */}
-      <p className="text-xs text-muted-foreground text-center leading-relaxed px-4 lg:px-0 mt-4">
+      <p className="text-xs text-white text-center leading-relaxed px-4 lg:px-0 mt-4">
         Ao me cadastrar estou concordando com os{' '}
         <button onClick={() => setIsTermsOpen(true)} className="text-primary hover:underline">
           termos e condições

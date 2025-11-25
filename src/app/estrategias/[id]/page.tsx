@@ -50,6 +50,7 @@ import GeneralData from './components/GeneralData';
 import UnmountStrategy from './components/UnmountStrategy';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useInsurancesStore } from '@/store';
+import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
 
 export default function EstrategiaDetailsPage() {
   const params = useParams();
@@ -79,6 +80,7 @@ export default function EstrategiaDetailsPage() {
 
   const [strategy, setStrategy] = useState<IUserOptionStrategies | null>(null);
   const [orders, setOrders] = useState<IOptionOrders[]>([]);
+  const [source, setSource] = useState<UserIntegrationTypeEnum>();
   const [isLoading, setIsLoading] = useState(true);
   const [isEditingRolling, setIsEditingRolling] = useState(false);
   const [rollingEstimate, setRollingEstimate] = useState<IRollingEstimate | null>(null);
@@ -148,6 +150,7 @@ export default function EstrategiaDetailsPage() {
       if (data) {
         setStrategy(data.strategy);
         setOrders(data.orders);
+        setSource(data.source);
         if (data.strategy.optionStrategyData?.rolling) {
           setRollingConfig(data.strategy.optionStrategyData.rolling);
         }
@@ -193,7 +196,7 @@ export default function EstrategiaDetailsPage() {
 
       getInsurances({
         limit: 1000,
-        source: 'DERIBIT',
+        source,
         dateField: 'parsed.expiryTimestamp',
         dateFrom: new Date(nearestExpiration).toISOString(),
         search: '0-P',
@@ -472,16 +475,18 @@ export default function EstrategiaDetailsPage() {
                           {FormatBTCToUsdCurrencyString(rollingEstimate.estimates.legsProfit, bitcoin?.btcUsd)}
                         </p>
                       </div>
-                      <div className="flex items-center justify-between p-2 border border-primary/10 rounded-md">
-                        <p className="text-sm text-muted-foreground">Lucro Combo</p>
-                        <p
-                          className={`text-lg font-bold ${
-                            rollingEstimate.estimates.comboProfit >= 0 ? 'text-green-600' : 'text-red-600'
-                          }`}
-                        >
-                          {FormatBTCToUsdCurrencyString(rollingEstimate.estimates.comboProfit, bitcoin?.btcUsd)}
-                        </p>
-                      </div>
+                      {(source === UserIntegrationTypeEnum.deribit || source === UserIntegrationTypeEnum.deribitTestnet) && (
+                        <div className="flex items-center justify-between p-2 border border-primary/10 rounded-md">
+                          <p className="text-sm text-muted-foreground">Lucro Combo</p>
+                          <p
+                            className={`text-lg font-bold ${
+                              rollingEstimate.estimates.comboProfit >= 0 ? 'text-green-600' : 'text-red-600'
+                            }`}
+                          >
+                            {FormatBTCToUsdCurrencyString(rollingEstimate.estimates.comboProfit, bitcoin?.btcUsd)}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -1173,16 +1178,18 @@ export default function EstrategiaDetailsPage() {
                       {FormatBTCToUsdCurrencyString(rollingEstimate.estimates.legsProfit, bitcoin?.btcUsd)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Lucro Combo:</span>
-                    <span
-                      className={`font-medium ${
-                        rollingEstimate.estimates.comboProfit >= 0 ? 'text-green-600' : 'text-red-600'
-                      }`}
-                    >
-                      {FormatBTCToUsdCurrencyString(rollingEstimate.estimates.comboProfit, bitcoin?.btcUsd)}
-                    </span>
-                  </div>
+                  {(source === UserIntegrationTypeEnum.deribit || source === UserIntegrationTypeEnum.deribitTestnet) && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Lucro Combo:</span>
+                      <span
+                        className={`font-medium ${
+                          rollingEstimate.estimates.comboProfit >= 0 ? 'text-green-600' : 'text-red-600'
+                        }`}
+                      >
+                        {FormatBTCToUsdCurrencyString(rollingEstimate.estimates.comboProfit, bitcoin?.btcUsd)}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
