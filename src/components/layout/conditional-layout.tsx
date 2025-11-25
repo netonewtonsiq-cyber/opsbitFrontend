@@ -5,10 +5,9 @@ import { WebSocketProvider } from '@/components/providers/WebSocketProvider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
-import { getRemainingTrialDays, isUserInTrial } from '@/lib/utils/trial';
 import { useBitcoinStore } from '@/store/bitcoin.store';
 import { useUserStore } from '@/store/userStore';
-import { Clock, MenuIcon } from 'lucide-react';
+import { MenuIcon } from 'lucide-react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
@@ -27,8 +26,8 @@ export function ConditionalLayout({ children }: ConditionalLayoutProps) {
   const { get: getBitcoin, bitcoin } = useBitcoinStore();
 
   // Calculate remaining trial days
-  const remainingTrialDays = getRemainingTrialDays(user);
-  const isInTrial = isUserInTrial(user);
+  // const remainingTrialDays = getRemainingTrialDays(user);
+  // const isInTrial = isUserInTrial(user);
 
   useEffect(() => {
     // Only fetch Bitcoin data when user is authenticated and sidebar is shown

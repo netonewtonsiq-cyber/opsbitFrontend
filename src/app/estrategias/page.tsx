@@ -13,6 +13,7 @@ import { useUserOptionStrategiesStore } from '@/store/userOptionStrategies.store
 import * as React from 'react';
 import { integrationTypeOptions } from '@/constants/integrationTypes';
 import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
+import { useUserStore } from '@/store';
 
 export default function EstrategiasPage() {
   const router = useRouter();
@@ -62,6 +63,11 @@ export default function EstrategiasPage() {
     });
     router.push(`/estrategias/${strategyId}`);
   };
+  const { user } = useUserStore();
+
+  const filteredOptions = user?._id?.toString() === '68bf7ecfb5af2eae18ebed68'
+    ? integrationTypeOptions
+    : integrationTypeOptions.filter(obj => obj.value !== UserIntegrationTypeEnum.bybit && obj.value !== UserIntegrationTypeEnum.bybitTestnet)
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
@@ -73,7 +79,7 @@ export default function EstrategiasPage() {
 
         <div className="flex items-center gap-2">
           <DropdownMultiSelect
-            options={integrationTypeOptions.filter(obj => obj.enabled).map(obj => ({ label: obj.label, value: obj.value }))}
+            options={filteredOptions.filter(obj => obj.enabled).map(obj => ({ label: obj.label, value: obj.value }))}
             value={selectedIntegrationTypes}
             onChange={(values) => setSelectedIntegrationTypes(values as unknown as UserIntegrationTypeEnum[])}
           />
