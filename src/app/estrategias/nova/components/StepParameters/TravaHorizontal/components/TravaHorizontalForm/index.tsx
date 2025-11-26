@@ -51,7 +51,8 @@ export default function TravaHorizontalForm({ values, onChange }: TravaHorizonta
               <Input
                 id="contractQuantity"
                 inputMode="decimal"
-                placeholder="0.1"
+                placeholder="Insira a quantidade de contratos"
+                step={0.01}
                 value={values.contractQuantity.toString()}
                 onChange={(e) => {
                   onChange({ contractQuantity: e.target.value });
