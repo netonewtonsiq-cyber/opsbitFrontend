@@ -405,6 +405,10 @@ export default function EstrategiaDetailsPage() {
     );
   }
 
+  const btcPriceMultiplier = source === UserIntegrationTypeEnum.deribit
+    ? bitcoin?.btcUsd
+    : 1;
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
       <header className="mb-6 flex items-center gap-4">
@@ -472,7 +476,7 @@ export default function EstrategiaDetailsPage() {
                             rollingEstimate.estimates.legsProfit >= 0 ? 'text-green-600' : 'text-red-600'
                           }`}
                         >
-                          {FormatBTCToUsdCurrencyString(rollingEstimate.estimates.legsProfit, bitcoin?.btcUsd)}
+                          {FormatBTCToUsdCurrencyString(rollingEstimate.estimates.legsProfit, btcPriceMultiplier)}
                         </p>
                       </div>
                       {(source === UserIntegrationTypeEnum.deribit || source === UserIntegrationTypeEnum.deribitTestnet) && (
@@ -1185,7 +1189,7 @@ export default function EstrategiaDetailsPage() {
                         rollingEstimate.estimates.legsProfit >= 0 ? 'text-green-600' : 'text-red-600'
                       }`}
                     >
-                      {FormatBTCToUsdCurrencyString(rollingEstimate.estimates.legsProfit, bitcoin?.btcUsd)}
+                      {FormatBTCToUsdCurrencyString(rollingEstimate.estimates.legsProfit, btcPriceMultiplier)}
                     </span>
                   </div>
                   {(source === UserIntegrationTypeEnum.deribit || source === UserIntegrationTypeEnum.deribitTestnet) && (
