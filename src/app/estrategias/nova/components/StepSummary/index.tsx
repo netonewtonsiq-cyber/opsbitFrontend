@@ -358,11 +358,13 @@ export default function StepSummary({ values }: StepSummaryProps) {
                                   cost={getCurrentCost() * btcPriceMultiplier}
                                   isPositive={selectedPair.cost != null && selectedPair.cost > 0}
                                 />
-                                <span className="text-xs text-muted-foreground">{getCurrentCost().toFixed(6)} BTC</span>
+                                {source === UserIntegrationTypeEnum.deribit && (
+                                  <span className="text-xs text-muted-foreground">{getCurrentCost().toFixed(6)} BTC</span>
+                                )}
                                 {isCustomPricing && (
                                   <span className="text-xs text-muted-foreground italic">
-                                    Original: {FormatPriceToUsdCurrencyString(originalCost * btcPriceMultiplier)} (
-                                    {originalCost.toFixed(6)} BTC)
+                                    Original: {FormatPriceToUsdCurrencyString(originalCost * btcPriceMultiplier)} {source === UserIntegrationTypeEnum.deribit ? `(
+                                    ${originalCost.toFixed(6)} BTC)` : ''}
                                   </span>
                                 )}
                               </div>
@@ -418,9 +420,11 @@ export default function StepSummary({ values }: StepSummaryProps) {
                                       }
                                       isPositive={selectedPair.cost != null && selectedPair.cost > 0}
                                     />
-                                    <span className="text-xs text-muted-foreground">
-                                      {getCurrentCost().toFixed(6)} BTC
-                                    </span>
+                                    {source === UserIntegrationTypeEnum.deribit && (
+                                      <span className="text-xs text-muted-foreground">
+                                        {getCurrentCost().toFixed(6)} BTC
+                                      </span>
+                                    )}
                                     {isCustomPricing && (
                                       <span className="text-xs text-muted-foreground italic">
                                         Original:{' '}
@@ -429,7 +433,7 @@ export default function StepSummary({ values }: StepSummaryProps) {
                                             btcPriceMultiplier *
                                             (Number(values?.contractQuantity) || 0),
                                         )}{' '}
-                                        ({originalCost.toFixed(6)} BTC)
+                                        {source === UserIntegrationTypeEnum.deribit && `(${originalCost.toFixed(6)} BTC)`}
                                       </span>
                                     )}
                                   </div>
@@ -521,9 +525,11 @@ export default function StepSummary({ values }: StepSummaryProps) {
                             <dd className="font-medium">
                               <div className="flex items-center gap-2">
                                 <AnimatedPrice option={selectedPair.shortOption} priceType="market" />
-                                <span className="text-xs text-muted-foreground">
-                                  {(selectedPair.shortOption.parsed?.mark_price ?? 0).toFixed(6)} BTC
-                                </span>
+                                {source === UserIntegrationTypeEnum.deribit && (
+                                  <span className="text-xs text-muted-foreground">
+                                    {(selectedPair.shortOption.parsed?.mark_price ?? 0).toFixed(6)} BTC
+                                  </span>
+                                )}
                               </div>
                             </dd>
                           </div>
@@ -532,9 +538,11 @@ export default function StepSummary({ values }: StepSummaryProps) {
                             <dd className="font-medium">
                               <div className="flex items-center gap-2">
                                 <AnimatedPrice option={selectedPair.shortOption} priceType="ask" />
-                                <span className="text-xs text-muted-foreground">
-                                  {(selectedPair.shortOption.parsed?.ask_price ?? 0).toFixed(6)} BTC
-                                </span>
+                                {source === UserIntegrationTypeEnum.deribit && (
+                                  <span className="text-xs text-muted-foreground">
+                                    {(selectedPair.shortOption.parsed?.ask_price ?? 0).toFixed(6)} BTC
+                                  </span>
+                                )}
                               </div>
                             </dd>
                           </div>
@@ -543,9 +551,11 @@ export default function StepSummary({ values }: StepSummaryProps) {
                             <dd className="font-medium">
                               <div className="flex items-center gap-2">
                                 <AnimatedPrice option={selectedPair.shortOption} priceType="bid" />
-                                <span className="text-xs text-muted-foreground">
-                                  {(selectedPair.shortOption.parsed?.bid_price ?? 0).toFixed(6)} BTC
-                                </span>
+                                {source === UserIntegrationTypeEnum.deribit && (
+                                  <span className="text-xs text-muted-foreground">
+                                    {(selectedPair.shortOption.parsed?.bid_price ?? 0).toFixed(6)} BTC
+                                  </span>
+                                )}
                               </div>
                             </dd>
                           </div>
@@ -618,9 +628,11 @@ export default function StepSummary({ values }: StepSummaryProps) {
                             <dd className="font-medium">
                               <div className="flex items-center gap-2">
                                 <AnimatedPrice option={selectedPair.longOption} priceType="market" />
-                                <span className="text-xs text-muted-foreground">
-                                  {(selectedPair.longOption.parsed?.mark_price ?? 0).toFixed(6)} BTC
-                                </span>
+                                {source === UserIntegrationTypeEnum.deribit && (
+                                  <span className="text-xs text-muted-foreground">
+                                    {(selectedPair.longOption.parsed?.mark_price ?? 0).toFixed(6)} BTC
+                                  </span>
+                                )}
                               </div>
                             </dd>
                           </div>
@@ -629,9 +641,11 @@ export default function StepSummary({ values }: StepSummaryProps) {
                             <dd className="font-medium">
                               <div className="flex items-center gap-2">
                                 <AnimatedPrice option={selectedPair.longOption} priceType="ask" />
-                                <span className="text-xs text-muted-foreground">
-                                  {(selectedPair.longOption.parsed?.ask_price ?? 0).toFixed(6)} BTC
-                                </span>
+                                {source === UserIntegrationTypeEnum.deribit && (
+                                  <span className="text-xs text-muted-foreground">
+                                    {(selectedPair.longOption.parsed?.ask_price ?? 0).toFixed(6)} BTC
+                                  </span>
+                                )}
                               </div>
                             </dd>
                           </div>
@@ -648,9 +662,11 @@ export default function StepSummary({ values }: StepSummaryProps) {
                             <dd className="font-medium">
                               <div className="flex items-center gap-2">
                                 <AnimatedPrice option={selectedPair.longOption} priceType="bid" />
-                                <span className="text-xs text-muted-foreground">
-                                  {(selectedPair.longOption.parsed?.bid_price ?? 0).toFixed(6)} BTC
-                                </span>
+                                {source === UserIntegrationTypeEnum.deribit && (
+                                  <span className="text-xs text-muted-foreground">
+                                    {(selectedPair.longOption.parsed?.bid_price ?? 0).toFixed(6)} BTC
+                                  </span>
+                                )}
                               </div>
                             </dd>
                           </div>
