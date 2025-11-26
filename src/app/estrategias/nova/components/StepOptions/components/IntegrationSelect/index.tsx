@@ -27,7 +27,7 @@ export default function IntegrationSelect({ selectedIntegrationId, onChange }: I
     if (!integrationTypes || integrationTypes.length === 0) {
       getIntegrationTypes();
     }
-    if (userIntegrations && userIntegrations.length > 0 && selectedIntegrationId === 'ALL') {
+    if (userIntegrations && userIntegrations.length > 0) {
       handleIntegrationSelect(userIntegrations[0]._id || '');
     }
   }, [integrationTypes, userIntegrations]);
@@ -90,7 +90,7 @@ export default function IntegrationSelect({ selectedIntegrationId, onChange }: I
               <SelectValue placeholder="Selecione uma integração..." />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="ALL">Todas as Integrações</SelectItem>
+              {/* <SelectItem value="ALL">Todas as Integrações</SelectItem> */}
               {filteredUserIntegrations.map((integration: IUserIntegrations) => {
                 const integrationType = integrationTypes.find(
                   (it: IIntegrationTypes) => it._id === integration.integrationId,
