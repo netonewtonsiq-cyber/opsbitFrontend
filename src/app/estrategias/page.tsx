@@ -65,7 +65,7 @@ export default function EstrategiasPage() {
   };
   const { user } = useUserStore();
 
-  const filteredOptions = user?._id?.toString() === '68bf7ecfb5af2eae18ebed68'
+  const filteredOptions = (user?._id?.toString() === '68bf7ecfb5af2eae18ebed68' || user?._id?.toString() === '689f5a03058cfcec1444d1d5')
     ? integrationTypeOptions
     : integrationTypeOptions.filter(obj => obj.enabled)
 
