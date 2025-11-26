@@ -6,7 +6,7 @@ import { FormatPriceToUsdCurrencyString } from '@/lib/formatters/currency';
 import { useBitcoinStore } from '@/store';
 import { IInsurance } from '@/types/Insurances';
 import { IOptionStrategiesTypes } from '@/types/OptionStrategiesTypes';
-import { IUserIntegrations } from '@/types/UserIntegrations';
+import { IUserIntegrations, UserIntegrationTypeEnum } from '@/types/UserIntegrations';
 import { IUserOptionStrategies } from '@/types/UserOptionStrategies';
 import {
   AlertTriangleIcon,
@@ -46,6 +46,14 @@ export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: S
 
     return new Date(optionAExpiration).getTime() - new Date(optionBExpiration).getTime();
   }) : [null, null];
+
+  const source = strategy.userIntegration?.integrationId === '68a4851ed5d90156ef986794'
+    ? UserIntegrationTypeEnum.deribit
+    : UserIntegrationTypeEnum.bybit;
+  
+  const btcPriceMultiplier = source === UserIntegrationTypeEnum.deribit
+    ? (bitcoin?.btcUsd ?? 0)
+    : 1;
   
 
   const formatCurrency = (value: number) => {
@@ -145,7 +153,7 @@ export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: S
             <div>
               <p className="text-xs text-muted-foreground">Valor atual</p>
               <p className="text-sm font-medium">
-                {strategy?.currentCost ? formatCurrency(strategy?.currentCost * (bitcoin?.btcUsd ?? 0)) : '—'}
+                {strategy?.currentCost ? formatCurrency(strategy?.currentCost * btcPriceMultiplier) : '—'}
               </p>
             </div>
           </div>
@@ -206,7 +214,7 @@ export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: S
                   }`}
                 >
                   {strategy.currentProfit !== undefined
-                    ? FormatPriceToUsdCurrencyString(strategy.currentProfit * (bitcoin?.btcUsd ?? 0))
+                    ? FormatPriceToUsdCurrencyString(strategy.currentProfit * btcPriceMultiplier)
                     : '—'}
                 </p>
               </div>
@@ -218,7 +226,7 @@ export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: S
                 <p className="text-xs text-muted-foreground">Risco Atual</p>
                 <p className="text-sm font-medium">
                   {FormatPriceToUsdCurrencyString(
-                    (strategy.riskMax ?? 0) - (strategy.currentProfit ?? 0) * (bitcoin?.btcUsd ?? 0),
+                    (strategy.riskMax ?? 0) - (strategy.currentProfit ?? 0) * btcPriceMultiplier,
                   )}
                 </p>
               </div>

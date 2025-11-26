@@ -299,7 +299,7 @@ export default function GeneralData({ strategy, instrumentPrices }: GeneralDataP
                           }`}
                         >
                           Posição: {position.amount > 0 ? '+' : ''}
-                          {position.amount.toFixed(1)}
+                          {position.amount.toFixed(2)}
                         </p>
                         <div className="space-y-1">
                           <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">

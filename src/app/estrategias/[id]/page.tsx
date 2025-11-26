@@ -1011,8 +1011,18 @@ export default function EstrategiaDetailsPage() {
                           </Badge>
                         </TableCell>
                         <TableCell>{order.amount || '—'}</TableCell>
-                        <TableCell>{order.priceRequested ? `${order.priceRequested.toFixed(4)} BTC` : '—'}</TableCell>
-                        <TableCell>{order.priceExecuted ? `${order.priceExecuted.toFixed(4)} BTC` : '—'}</TableCell>
+                        {!order.instrumentName?.endsWith('USDT') && (
+                          <>
+                            <TableCell>{order.priceRequested ? `${order.priceRequested.toFixed(4)} BTC` : '—'}</TableCell>
+                            <TableCell>{order.priceExecuted ? `${order.priceExecuted.toFixed(4)} BTC` : '—'}</TableCell>
+                          </>
+                        )}
+                        {order.instrumentName?.endsWith('USDT') && (
+                          <>
+                            <TableCell>{order.priceRequested ? `${order.priceRequested.toFixed(2)} USD` : '—'}</TableCell>
+                            <TableCell>{order.priceExecuted ? `${order.priceExecuted.toFixed(2)} USD` : '—'}</TableCell>
+                          </>
+                        )}
                         <TableCell>{order.filledAmount || '—'}</TableCell>
                         <TableCell>
                           <Badge

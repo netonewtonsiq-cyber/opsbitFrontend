@@ -19,6 +19,7 @@ import { useUserInsurancesStore } from '@/store/userInsurances.store';
 import { IUserInsurances, UserInsurancesStatusEnum } from '@/types/UserInsurances';
 import { Check, DollarSign } from 'lucide-react';
 import { ModeEnum } from '../SeguroTab/components/ConfigurationsForm';
+import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
 
 function formatNumber(value?: number | null, digits?: number) {
   if (value === undefined || value === null) return '-';
@@ -156,6 +157,14 @@ export default function MyInsuranceTab() {
             const sellPriceUsd = u.sellPrice != null && bitcoin?.btcUsd != null ? u.sellPrice * bitcoin.btcUsd : null;
             const isActive = true; //|| (u.status === UserInsurancesStatusEnum.ACTIVE && !u.sellDate);
 
+            const source = u.source === UserIntegrationTypeEnum.deribit
+                ? UserIntegrationTypeEnum.deribit
+                : UserIntegrationTypeEnum.bybit;
+              
+            const btcPriceMultiplier = source === UserIntegrationTypeEnum.deribit
+              ? (bitcoin?.btcUsd ?? 0)
+              : 1;
+
             return (
               <Card key={u._id} className="h-full relative">
                 {u.status ? (
@@ -185,7 +194,7 @@ export default function MyInsuranceTab() {
                     <div className="text-xs text-blue-400">Preço do seguro ($)</div>
                     <div className="font-medium text-blue-600">
                       {/* {formatNumber(Number(u.buyPrice ?? 0) * Number(bitcoin?.btcUsd ?? 0))} USD */}
-                      {((u.currentInsuranceData as unknown as Record<string, number>).bid_price && bitcoin?.btcUsd && u?.contractsBought) ? `${formatNumber((u.currentInsuranceData as unknown as Record<string, number>).bid_price * bitcoin.btcUsd * u.contractsBought)} USD` : '-'}
+                      {((u.currentInsuranceData as unknown as Record<string, number>).bid_price && btcPriceMultiplier && u?.contractsBought) ? `${formatNumber((u.currentInsuranceData as unknown as Record<string, number>).bid_price * btcPriceMultiplier * u.contractsBought)} USD` : '-'}
                     </div>
                   </div>
 
@@ -196,7 +205,7 @@ export default function MyInsuranceTab() {
                   <div>
                     <div className="text-xs text-muted-foreground">Preço do contrato ($)</div>
                     <div className="font-medium">
-                      {`${formatNumber((u.buyPricePerContact ?? 0) * (bitcoin?.btcUsd ?? 0))} USD`}
+                      {`${formatNumber((u.buyPricePerContact ?? 0) * btcPriceMultiplier)} USD`}
                     </div>
                   </div>
 
@@ -231,7 +240,7 @@ export default function MyInsuranceTab() {
                   <div>
                     <div className="text-xs text-muted-foreground">Valor atual</div>
                     <div className="font-medium">
-                      {((u.currentInsuranceData as unknown as Record<string, number>).bid_price && bitcoin?.btcUsd && u?.contractsBought) ? `${formatNumber((u.currentInsuranceData as unknown as Record<string, number>).bid_price * bitcoin.btcUsd * u.contractsBought)} USD` : '-'}
+                      {((u.currentInsuranceData as unknown as Record<string, number>).bid_price && btcPriceMultiplier && u?.contractsBought) ? `${formatNumber((u.currentInsuranceData as unknown as Record<string, number>).bid_price * btcPriceMultiplier * u.contractsBought)} USD` : '-'}
                     </div>
                   </div>
 
