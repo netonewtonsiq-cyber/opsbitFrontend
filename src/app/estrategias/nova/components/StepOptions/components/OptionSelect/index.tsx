@@ -91,10 +91,15 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
       onlyCurrentStrike: !!values?.onlyCurrentStrike,
     };
 
+    if (!values.selectedIntegrationId) {
+      setOptionsData([]);
+      return;
+    }
+
     try {
       const options = await getOptionsByStrategyType({
         optionStrategyTypeId: values.selectedType._id,
-        userIntegrationId: (values.selectedIntegrationId && values.selectedIntegrationId !== 'ALL') ? values.selectedIntegrationId.toLowerCase() : undefined,
+        userIntegrationId: values.selectedIntegrationId.toLowerCase(),
         optionStrategyData,
       });
 

@@ -30,7 +30,7 @@ export default function StepOptions({ values, onChange, goNext, goPrev }: StepOp
     <div className="relative">
       <div className="space-y-6 pb-20">
         <IntegrationSelect
-          selectedIntegrationId={values.selectedIntegrationId || 'ALL'}
+          selectedIntegrationId={values.selectedIntegrationId || ''}
           onChange={handleIntegrationSelect}
         />
 
