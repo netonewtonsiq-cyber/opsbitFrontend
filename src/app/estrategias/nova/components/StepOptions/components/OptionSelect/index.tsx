@@ -71,46 +71,46 @@ export default function OptionSelect({ values, onChange }: StepOptionsProps) {
     autoSubscribe: true,
   });
 
-  // Fetch options data when strategy type and parameters are available
-  React.useEffect(() => {
-    const fetchOptions = async () => {
-      if (!values.selectedType?._id) return;
+  const fetchOptions = async () => {
+    if (!values.selectedType?._id) return;
 
-      // Build strategy data from form values
-      const optionStrategyData = {
-        maxExpiration: values.maxExpiration ? parseInt(values.maxExpiration) : undefined,
-        contractQuantity: values.contractQuantity ? Number(values.contractQuantity) : undefined,
-        maxStructuralRiskUsd: values.maxStructuralRiskUsd
-          ? Number(parseBrazilianCurrencyToNumber(values.maxStructuralRiskUsd))
-          : undefined,
-        optionType: values.optionType,
-        maxStrikeSoldPut: values.maxStrikeSoldPut
-          ? Number(parseBrazilianCurrencyToNumber(values.maxStrikeSoldPut))
-          : undefined,
-        minWeeksBetweenExpirations: values.minWeeksBetweenExpirations
-          ? parseInt(values.minWeeksBetweenExpirations)
-          : undefined,
-        onlyCurrentStrike: !!values?.onlyCurrentStrike,
-      };
-
-      try {
-        const options = await getOptionsByStrategyType({
-          optionStrategyTypeId: values.selectedType._id,
-          userIntegrationId: selectedIntegrationId !== 'ALL' ? selectedIntegrationId.toLowerCase() : undefined,
-          optionStrategyData,
-        });
-
-        if (options && Array.isArray(options)) {
-          setOptionsData(options as StrategyPair[]);
-        } else {
-          setOptionsData([]);
-        }
-      } catch (error) {
-        console.error('Error fetching options:', error);
-        setOptionsData([]);
-      }
+    // Build strategy data from form values
+    const optionStrategyData = {
+      maxExpiration: values.maxExpiration ? parseInt(values.maxExpiration) : undefined,
+      contractQuantity: values.contractQuantity ? Number(values.contractQuantity) : undefined,
+      maxStructuralRiskUsd: values.maxStructuralRiskUsd
+        ? Number(parseBrazilianCurrencyToNumber(values.maxStructuralRiskUsd))
+        : undefined,
+      optionType: values.optionType,
+      maxStrikeSoldPut: values.maxStrikeSoldPut
+        ? Number(parseBrazilianCurrencyToNumber(values.maxStrikeSoldPut))
+        : undefined,
+      minWeeksBetweenExpirations: values.minWeeksBetweenExpirations
+        ? parseInt(values.minWeeksBetweenExpirations)
+        : undefined,
+      onlyCurrentStrike: !!values?.onlyCurrentStrike,
     };
 
+    try {
+      const options = await getOptionsByStrategyType({
+        optionStrategyTypeId: values.selectedType._id,
+        userIntegrationId: (values.selectedIntegrationId && values.selectedIntegrationId !== 'ALL') ? values.selectedIntegrationId.toLowerCase() : undefined,
+        optionStrategyData,
+      });
+
+      if (options && Array.isArray(options)) {
+        setOptionsData(options as StrategyPair[]);
+      } else {
+        setOptionsData([]);
+      }
+    } catch (error) {
+      console.error('Error fetching options:', error);
+      setOptionsData([]);
+    }
+  };
+
+  // Fetch options data when strategy type and parameters are available
+  React.useEffect(() => {
     fetchOptions();
   }, [
     values.selectedType?._id,

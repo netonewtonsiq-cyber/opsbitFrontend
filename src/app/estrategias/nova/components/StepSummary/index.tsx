@@ -17,6 +17,7 @@ import { IInsurance } from '@/types/Insurances';
 import { ArrowRight, Calendar, Check, DollarSign, Edit2, XIcon } from 'lucide-react';
 import React, { useState } from 'react';
 import { StrategyFormState, StrategyPair } from '../../types';
+import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
 
 interface StepSummaryProps {
   values: StrategyFormState;
@@ -56,6 +57,16 @@ export default function StepSummary({ values }: StepSummaryProps) {
   const [isEditingPrice, setIsEditingPrice] = useState(false);
   const [customCostBtc, setCustomCostBtc] = useState<string>('');
   const originalCost = Math.abs(selectedPair.cost ?? 0);
+
+
+
+  const source = selectedPair
+      ? (selectedPair.shortOption?.source || selectedPair.longOption?.source || UserIntegrationTypeEnum.deribit)
+      : UserIntegrationTypeEnum.deribit;
+  
+  const btcPriceMultiplier = source === UserIntegrationTypeEnum.deribit
+    ? (bitcoin?.btcUsd ?? 0)
+    : 1;
 
   // Handler for short option order type change
   const handleShortOrderTypeChange = (value: 'market' | 'limit') => {
@@ -115,9 +126,10 @@ export default function StepSummary({ values }: StepSummaryProps) {
   const getInstrumentPrice = React.useCallback(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (option: any, priceType: 'market' | 'bid' | 'ask' | 'current' = 'market'): number => {
-      return getOptionPrice(option, instrumentPrices, bitcoin?.btcUsd ?? 0, priceType);
+      const btcPrice = source === UserIntegrationTypeEnum.bybit ? 1 : bitcoin?.btcUsd ?? 0;
+      return getOptionPrice(option, instrumentPrices, btcPrice, priceType);
     },
-    [instrumentPrices, bitcoin?.btcUsd],
+    [instrumentPrices, bitcoin?.btcUsd, source],
   );
 
   const isRealTimePrice = React.useCallback(
@@ -343,13 +355,13 @@ export default function StepSummary({ values }: StepSummaryProps) {
                               <span className="text-xs text-muted-foreground">Custo por contrato:</span>
                               <div className="flex flex-col items-end gap-1">
                                 <AnimatedCost
-                                  cost={getCurrentCost() * (bitcoin?.btcUsd ?? 0)}
+                                  cost={getCurrentCost() * btcPriceMultiplier}
                                   isPositive={selectedPair.cost != null && selectedPair.cost > 0}
                                 />
                                 <span className="text-xs text-muted-foreground">{getCurrentCost().toFixed(6)} BTC</span>
                                 {isCustomPricing && (
                                   <span className="text-xs text-muted-foreground italic">
-                                    Original: {FormatPriceToUsdCurrencyString(originalCost * (bitcoin?.btcUsd ?? 0))} (
+                                    Original: {FormatPriceToUsdCurrencyString(originalCost * btcPriceMultiplier)} (
                                     {originalCost.toFixed(6)} BTC)
                                   </span>
                                 )}
@@ -389,7 +401,7 @@ export default function StepSummary({ values }: StepSummaryProps) {
                                       ≈{' '}
                                       {FormatPriceToUsdCurrencyString(
                                         (parseFloat(customCostBtc) || 0) *
-                                          (bitcoin?.btcUsd ?? 0) *
+                                          btcPriceMultiplier *
                                           (Number(values?.contractQuantity) || 0),
                                       )}
                                     </span>
@@ -401,7 +413,7 @@ export default function StepSummary({ values }: StepSummaryProps) {
                                     <AnimatedCost
                                       cost={
                                         getCurrentCost() *
-                                        (bitcoin?.btcUsd ?? 0) *
+                                        btcPriceMultiplier *
                                         (Number(values?.contractQuantity) || 0)
                                       }
                                       isPositive={selectedPair.cost != null && selectedPair.cost > 0}
@@ -414,7 +426,7 @@ export default function StepSummary({ values }: StepSummaryProps) {
                                         Original:{' '}
                                         {FormatPriceToUsdCurrencyString(
                                           originalCost *
-                                            (bitcoin?.btcUsd ?? 0) *
+                                            btcPriceMultiplier *
                                             (Number(values?.contractQuantity) || 0),
                                         )}{' '}
                                         ({originalCost.toFixed(6)} BTC)
@@ -666,7 +678,7 @@ export default function StepSummary({ values }: StepSummaryProps) {
                               <dt className="text-muted-foreground">Lucro Máximo</dt>
                               <dd className="font-medium text-green-600">
                                 <PriceDisplay
-                                  price={selectedPair.riskReward.maxProfit * (bitcoin?.btcUsd ?? 0)}
+                                  price={selectedPair.riskReward.maxProfit * btcPriceMultiplier}
                                   formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
                                   showRealTimeIndicator={false}
                                   animationDuration={1500}
@@ -680,7 +692,7 @@ export default function StepSummary({ values }: StepSummaryProps) {
                               <dt className="text-muted-foreground">Perda Máxima</dt>
                               <dd className="font-medium text-red-600">
                                 <PriceDisplay
-                                  price={Math.abs(selectedPair.riskReward.maxLoss) * (bitcoin?.btcUsd ?? 0)}
+                                  price={Math.abs(selectedPair.riskReward.maxLoss) * btcPriceMultiplier}
                                   formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
                                   showRealTimeIndicator={false}
                                   animationDuration={1500}
@@ -694,7 +706,7 @@ export default function StepSummary({ values }: StepSummaryProps) {
                               <dt className="text-muted-foreground">Débito Líquido</dt>
                               <dd className="font-medium">
                                 <PriceDisplay
-                                  price={selectedPair.riskReward.netDebit * (bitcoin?.btcUsd ?? 0)}
+                                  price={selectedPair.riskReward.netDebit * btcPriceMultiplier}
                                   formatPrice={(p) => FormatPriceToUsdCurrencyString(p)}
                                   showRealTimeIndicator={false}
                                   animationDuration={1500}
