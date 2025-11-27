@@ -13,7 +13,6 @@ import { useUserOptionStrategiesStore } from '@/store/userOptionStrategies.store
 import * as React from 'react';
 import { integrationTypeOptions } from '@/constants/integrationTypes';
 import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
-import { useUserStore } from '@/store';
 
 export default function EstrategiasPage() {
   const router = useRouter();
@@ -63,11 +62,8 @@ export default function EstrategiasPage() {
     });
     router.push(`/estrategias/${strategyId}`);
   };
-  const { user } = useUserStore();
 
-  const filteredOptions = (user?._id?.toString() === '68bf7ecfb5af2eae18ebed68' || user?._id?.toString() === '689f5a03058cfcec1444d1d5')
-    ? integrationTypeOptions
-    : integrationTypeOptions.filter(obj => obj.enabled)
+  const filteredOptions = integrationTypeOptions.filter(obj => obj.enabled)
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
