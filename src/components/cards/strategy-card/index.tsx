@@ -28,6 +28,12 @@ export type StrategyWithDetails = IUserOptionStrategies & {
       shortOption: IInsurance;
       longOption: IInsurance;
     } & { cost: number };
+    selectedOptions: {
+      shortOption: string;
+      shortOptionId: IInsurance;
+      longOption: string;
+      longOptionId: IInsurance;
+    }
   };
 };
 
@@ -54,7 +60,10 @@ export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: S
   const btcPriceMultiplier = source === UserIntegrationTypeEnum.deribit
     ? (bitcoin?.btcUsd ?? 0)
     : 1;
-  
+
+  const currentValue = (!!strategy?.optionStrategyData?.selectedOptions?.longOptionId?.parsed && !!strategy?.optionStrategyData?.selectedOptions?.shortOptionId?.parsed && !!strategy.optionStrategyData.contractQuantity)
+    ? (strategy.optionStrategyData.selectedOptions.longOptionId.parsed.bid_price - strategy.optionStrategyData.selectedOptions.shortOptionId.parsed.ask_price) * strategy.optionStrategyData.contractQuantity
+    : null;
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('pt-BR', {
@@ -153,7 +162,7 @@ export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: S
             <div>
               <p className="text-xs text-muted-foreground">Valor atual</p>
               <p className="text-sm font-medium">
-                {strategy?.currentCost ? formatCurrency(strategy?.currentCost * btcPriceMultiplier) : '—'}
+                {typeof currentValue === 'number' ? formatCurrency(currentValue * btcPriceMultiplier) : '—'}
               </p>
             </div>
           </div>
@@ -226,7 +235,7 @@ export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: S
                 <p className="text-xs text-muted-foreground">Risco Atual</p>
                 <p className="text-sm font-medium">
                   {FormatPriceToUsdCurrencyString(
-                    (strategy.riskMax ?? 0) - (strategy.currentProfit ?? 0) * btcPriceMultiplier,
+                    ((strategy.riskMax ?? 0)/btcPriceMultiplier - (strategy.currentProfit ?? 0)) * btcPriceMultiplier,
                   )}
                 </p>
               </div>
