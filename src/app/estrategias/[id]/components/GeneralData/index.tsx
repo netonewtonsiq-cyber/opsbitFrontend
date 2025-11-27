@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { InstrumentPrice } from '@/hooks/useInstrumentSubscriptions';
 import { FormatBTCToUsdCurrencyString, FormatPriceToUsdCurrencyString } from '@/lib/formatters/currency';
 import { useBitcoinStore } from '@/store/bitcoin.store';
+import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
 import { IUserOptionStrategies } from '@/types/UserOptionStrategies';
 import {
   ActivityIcon,
@@ -26,6 +27,14 @@ interface GeneralDataProps {
 
 export default function GeneralData({ strategy, instrumentPrices }: GeneralDataProps) {
   const { bitcoin } = useBitcoinStore();
+
+  const source = strategy.balance && strategy.balance[0]?.instrument_name?.endsWith('-USDT')
+      ? UserIntegrationTypeEnum.bybit
+      : UserIntegrationTypeEnum.deribit;
+    
+  const btcPriceMultiplier = source === UserIntegrationTypeEnum.deribit
+    ? (bitcoin?.btcUsd ?? 0)
+    : 1;
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -117,7 +126,7 @@ export default function GeneralData({ strategy, instrumentPrices }: GeneralDataP
                   }`}
                 >
                   {strategy.currentProfit !== undefined
-                    ? FormatBTCToUsdCurrencyString(strategy.currentProfit, bitcoin?.btcUsd)
+                    ? FormatBTCToUsdCurrencyString(strategy.currentProfit, btcPriceMultiplier)
                     : '—'}
                 </p>
               </div>
