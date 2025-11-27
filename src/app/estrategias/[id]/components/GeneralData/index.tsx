@@ -160,7 +160,7 @@ export default function GeneralData({ strategy, instrumentPrices }: GeneralDataP
                 <p className="text-xs font-medium uppercase tracking-wide">Risco Atual</p>
                 <p className="text-lg font-bold mt-1">
                   {FormatPriceToUsdCurrencyString(
-                    (strategy.riskMax ?? 0) - (strategy.currentProfit ?? 0) * (bitcoin?.btcUsd ?? 0),
+                    (strategy.riskMax ?? 0) - (strategy.currentProfit ?? 0) * btcPriceMultiplier,
                   )}
                 </p>
               </div>
