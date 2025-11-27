@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { IInsurance } from '@/types/Insurances';
 import { Check, Crown, ShieldCheck } from 'lucide-react';
 import { ModeEnum } from '../ConfigurationsForm';
+import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
 
 function formatNumber(value?: number | null) {
   if (value === undefined || value === null) return '-';
@@ -82,7 +83,16 @@ export default function InsuranceCard({
   balance?: number;
   mode: ModeEnum;
 }) {
-  const ask_price = insurance.parsed?.ask_price ? insurance.parsed.ask_price * (btcUsd ?? 0) : null;
+  
+  const source = insurance?.source === UserIntegrationTypeEnum.deribit
+      ? UserIntegrationTypeEnum.deribit
+      : UserIntegrationTypeEnum.bybit;
+    
+  const btcPriceMultiplier = source === UserIntegrationTypeEnum.deribit
+    ? (btcUsd ?? 0)
+    : 1;
+
+  const ask_price = insurance.parsed?.ask_price ? insurance.parsed.ask_price * btcPriceMultiplier : null;
   const targetStr = insurance.parsed?.instrument_name?.split('-')[2];
   const targetUsd = targetStr !== undefined ? Number(targetStr) : NaN;
   const expiryCode = insurance.parsed?.instrument_name?.split('-')[1];

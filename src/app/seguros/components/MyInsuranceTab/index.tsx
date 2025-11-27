@@ -419,6 +419,14 @@ export default function MyInsuranceTab() {
               buyPriceUsd != null && remainingDays != null ? (buyPriceUsd / remainingDays) * 0.9 : null;
             // const perContractPriceUsd = (buyPriceUsd != null && contracts) ? buyPriceUsd / contracts : null;
 
+            const source = selectedInsurance?.source === UserIntegrationTypeEnum.deribit
+                ? UserIntegrationTypeEnum.deribit
+                : UserIntegrationTypeEnum.bybit;
+              
+            const btcPriceMultiplier = source === UserIntegrationTypeEnum.deribit
+              ? (bitcoin?.btcUsd ?? 0)
+              : 1;
+
             return (
               <div className="space-y-3 text-sm">
                 {/* <div className="flex items-center justify-between">
@@ -444,14 +452,14 @@ export default function MyInsuranceTab() {
                 <div className="flex items-center justify-between">
                   <span className="text-blue-400">Preço do seguro ($)</span>
                   <span className="font-medium text-blue-600">
-                    {((selectedInsurance?.currentInsuranceData as unknown as Record<string, number>)?.bid_price && bitcoin?.btcUsd && selectedInsurance?.contractsBought) ? `${formatNumber((selectedInsurance.currentInsuranceData as unknown as Record<string, number>).bid_price * bitcoin.btcUsd * selectedInsurance.contractsBought)} USD` : '-'}
+                    {((selectedInsurance?.currentInsuranceData as unknown as Record<string, number>)?.bid_price && btcPriceMultiplier && selectedInsurance?.contractsBought) ? `${formatNumber((selectedInsurance.currentInsuranceData as unknown as Record<string, number>).bid_price * btcPriceMultiplier * selectedInsurance.contractsBought)} USD` : '-'}
                     {/* {buyPriceUsd === null ? '-' : `${formatNumber(buyPriceUsd)} USD`} */}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Preço do contrato ($)</span>
                   <span className="font-medium">
-                    {selectedInsurance === null ? '-' : `${formatNumber((selectedInsurance.buyPricePerContact ?? 0) * (bitcoin?.btcUsd ?? 0))} USD`}
+                    {selectedInsurance === null ? '-' : `${formatNumber((selectedInsurance.buyPricePerContact ?? 0) * btcPriceMultiplier)} USD`}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
