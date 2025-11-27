@@ -28,6 +28,10 @@ export type StrategyWithDetails = IUserOptionStrategies & {
       shortOption: IInsurance;
       longOption: IInsurance;
     } & { cost: number };
+    selectedOptions: {
+      shortOption: IInsurance;
+      longOption: IInsurance;
+    }
   };
 };
 
@@ -55,8 +59,8 @@ export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: S
     ? (bitcoin?.btcUsd ?? 0)
     : 1;
 
-  const currentValue = (!!(strategy as any)?.selectedOptions?.longOption && !!(strategy as any)?.selectedOptions?.shortOption)
-    ? ((strategy as any).selectedOptions.longOption.parsed.bid_price) - ((strategy as any).selectedOptions.shortOption.parsed.ask_price)
+  const currentValue = (!!strategy?.optionStrategyData?.selectedOptions?.longOption?.parsed && !!strategy?.optionStrategyData?.selectedOptions?.shortOption?.parsed)
+    ? strategy.optionStrategyData.selectedOptions.longOption.parsed.bid_price - strategy.optionStrategyData.selectedOptions.shortOption.parsed.ask_price
     : null;
 
   const formatCurrency = (value: number) => {
