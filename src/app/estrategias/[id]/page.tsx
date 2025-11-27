@@ -409,6 +409,10 @@ export default function EstrategiaDetailsPage() {
     ? bitcoin?.btcUsd
     : 1;
 
+  const btcPriceDivisor = source === UserIntegrationTypeEnum.deribit
+    ? 1
+    : (bitcoin?.btcUsd || 1);
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
       <header className="mb-6 flex items-center gap-4">
@@ -876,7 +880,7 @@ export default function EstrategiaDetailsPage() {
                   <div className="p-4 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-800">
                     <p className="text-sm text-muted-foreground mb-1">Lucro Total (BTC)</p>
                     <p className="text-2xl font-bold text-green-600">
-                      {strategy.profits.reduce((acc, p) => acc + p.profit, 0).toFixed(8)} BTC
+                      {strategy.profits.reduce((acc, p) => acc + p.profit/btcPriceDivisor, 0).toFixed(8)} BTC
                     </p>
                   </div>
                   <div className="p-4 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-800">
@@ -884,7 +888,7 @@ export default function EstrategiaDetailsPage() {
                     <p className="text-2xl font-bold text-green-600">
                       {FormatBTCToUsdCurrencyString(
                         strategy.profits.reduce((acc, p) => acc + p.profit, 0),
-                        bitcoin?.btcUsd,
+                        btcPriceMultiplier,
                       )}
                     </p>
                   </div>
@@ -923,12 +927,12 @@ export default function EstrategiaDetailsPage() {
                             <TableCell>
                               <span className={`font-medium ${profit.profit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                                 {profit.profit >= 0 ? '+' : ''}
-                                {profit.profit.toFixed(8)} BTC
+                                {(profit.profit / btcPriceDivisor).toFixed(8)} BTC
                               </span>
                             </TableCell>
                             <TableCell>
                               <span className={`font-medium ${profit.profit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                                {FormatBTCToUsdCurrencyString(profit.profit, bitcoin?.btcUsd)}
+                                {FormatBTCToUsdCurrencyString(profit.profit, btcPriceMultiplier)}
                               </span>
                             </TableCell>
                           </TableRow>
@@ -943,7 +947,7 @@ export default function EstrategiaDetailsPage() {
                     <div>
                       <p className="text-sm text-muted-foreground mb-1">Lucro Médio por Rolagem</p>
                       <p className="text-lg font-bold text-blue-600">
-                        {(strategy.profits.reduce((acc, p) => acc + p.profit, 0) / strategy.profits.length).toFixed(8)}{' '}
+                        {(strategy.profits.reduce((acc, p) => acc + p.profit/btcPriceDivisor, 0) / strategy.profits.length).toFixed(8)}{' '}
                         BTC
                       </p>
                     </div>
@@ -952,7 +956,7 @@ export default function EstrategiaDetailsPage() {
                       <p className="text-lg font-bold text-blue-600">
                         {FormatBTCToUsdCurrencyString(
                           strategy.profits.reduce((acc, p) => acc + p.profit, 0) / strategy.profits.length,
-                          bitcoin?.btcUsd,
+                          btcPriceMultiplier,
                         )}
                       </p>
                     </div>
@@ -1200,7 +1204,7 @@ export default function EstrategiaDetailsPage() {
                           rollingEstimate.estimates.comboProfit >= 0 ? 'text-green-600' : 'text-red-600'
                         }`}
                       >
-                        {FormatBTCToUsdCurrencyString(rollingEstimate.estimates.comboProfit, bitcoin?.btcUsd)}
+                        {FormatBTCToUsdCurrencyString(rollingEstimate.estimates.comboProfit, btcPriceMultiplier)}
                       </span>
                     </div>
                   )}
