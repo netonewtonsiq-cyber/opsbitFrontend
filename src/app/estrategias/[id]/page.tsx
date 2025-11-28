@@ -229,10 +229,16 @@ export default function EstrategiaDetailsPage() {
   const handleSaveRolling = async () => {
     const instrumentDate = differentStrikeConfiguration?.date;
     const instrumentStrike = differentStrikeConfiguration?.strike;
+    
+    const source = strategy?.balance?.[0]?.instrument_name?.endsWith('-USDT')
+      ? UserIntegrationTypeEnum.bybit
+      : UserIntegrationTypeEnum.deribit;
+
+    const instrumentNameSuffix = source === UserIntegrationTypeEnum.bybit ? '-USDT' : '';
   
     const differentStrikeConfigurationPayload = {
       isActive: differentStrikeConfiguration?.isActive || false,
-      instrumentName: (instrumentDate && instrumentStrike) ? `BTC-${instrumentDate}-${instrumentStrike}-P` : ''
+      instrumentName: (instrumentDate && instrumentStrike) ? `BTC-${instrumentDate}-${instrumentStrike}-P${instrumentNameSuffix}` : ''
     }
 
     const success = await updateRollingConfig(strategyId, rollingConfig);
