@@ -1,6 +1,4 @@
-import { Button } from '@/components/ui/button';
 import { IOptionStrategiesTypes } from '@/types/OptionStrategiesTypes';
-import { ChevronRightIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import StrategyCard from '../StrategyCard';
 import Footer from '../Footer';

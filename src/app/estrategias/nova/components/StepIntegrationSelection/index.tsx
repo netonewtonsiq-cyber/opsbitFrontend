@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useIntegrationTypesStore } from '@/store/integrationTypes.store';
 import { useUserIntegrationsStore } from '@/store/userIntegrations.store';
 import { IUserIntegrations, UserIntegrationTypeEnum } from '@/types/UserIntegrations';
-import { Plus, Settings, User } from 'lucide-react';
+import { Plus, Settings } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useEffect } from 'react';
 
