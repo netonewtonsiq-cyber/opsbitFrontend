@@ -1,11 +1,9 @@
-import { AlertCircle, ChevronLeftIcon, ChevronRightIcon, FileQuestion } from 'lucide-react';
-
+import { AlertCircle, FileQuestion } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import TravaHorizontal from './TravaHorizontal';
-
-import { Button } from '@/components/ui/button';
 import { OptionStrategiesTypesEnum } from '@/types/OptionStrategiesTypes';
 import { StrategyFormState } from '../../types';
+import Footer from '../Footer';
 
 interface StepParametersProps {
   values: StrategyFormState;
@@ -88,14 +86,7 @@ export default function StepParameters({ values, onChange, goNext, goPrev }: Ste
       <div className="pb-20">
         {renderForm()}
       </div>
-      <footer className="fixed bottom-0 right-0 bg-background/95 backdrop-blur-sm border-t p-4 flex items-center justify-between z-[100]" style={{ left: 'var(--sidebar-width, 280px)' }}>
-        <Button variant="outline" onClick={goPrev}>
-          <ChevronLeftIcon /> Voltar
-        </Button>
-        <Button onClick={goNext}>
-          Continuar <ChevronRightIcon />
-        </Button>
-      </footer>
+      <Footer goPrev={goPrev} goNext={goNext} />
     </div>
   );
 }

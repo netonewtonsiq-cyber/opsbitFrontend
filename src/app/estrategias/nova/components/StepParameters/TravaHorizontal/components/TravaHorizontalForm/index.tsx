@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { formatToBrazilianCurrency } from '@/lib/formatters/currency';
 import { StrategyFormState } from '../../../../../types';
+import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
 
 interface TravaHorizontalFormProps {
   values: StrategyFormState;
@@ -12,6 +13,8 @@ interface TravaHorizontalFormProps {
 }
 
 export default function TravaHorizontalForm({ values, onChange }: TravaHorizontalFormProps) {
+  const source = values.selectedIntegrationType;
+
   return (
     <Card>
       <CardHeader>
@@ -52,7 +55,7 @@ export default function TravaHorizontalForm({ values, onChange }: TravaHorizonta
                 id="contractQuantity"
                 inputMode="decimal"
                 placeholder="Insira a quantidade de contratos"
-                step={0.01}
+                step={source === UserIntegrationTypeEnum.deribit ? 0.1 : 0.01}
                 value={values.contractQuantity.toString()}
                 onChange={(e) => {
                   onChange({ contractQuantity: e.target.value });

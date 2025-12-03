@@ -1,5 +1,6 @@
 import UserOptionStrategiesAPI from '@/api/UserOptionStrategies';
 import { IOptionOrders } from '@/types/OptionOrders';
+import { IOptionStrategiesTypes } from '@/types/OptionStrategiesTypes';
 import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
 import { IUserOptionStrategies } from '@/types/UserOptionStrategies';
 import { IUserOptionStrategiesTravaHorizontalData } from '@/types/UserOptionStrategies/strategies/TravaHorizontal';
@@ -50,12 +51,16 @@ interface UserOptionStrategiesState {
   count: number;
 }
 
+export interface IUserOptionStrategyPopulated extends Omit<IUserOptionStrategies, 'optionStrategyTypeId'> {
+    optionStrategyTypeId: IOptionStrategiesTypes;
+}
+
 interface UserOptionStrategiesActions {
   setUserOptionStrategies: (userOptionStrategies: IUserOptionStrategies[]) => void;
   setLoading: (loading: boolean) => void;
   setCount: (count: number) => void;
   get: (params?: { integrationTypes?: string[] }) => Promise<void>;
-  getById: (id: string) => Promise<{ strategy: IUserOptionStrategies; orders: IOptionOrders[], source: UserIntegrationTypeEnum } | null>;
+  getById: (id: string) => Promise<{ strategy: IUserOptionStrategyPopulated; orders: IOptionOrders[], source: UserIntegrationTypeEnum } | null>;
   create: (payload: IUserOptionStrategies) => Promise<boolean>;
   update: (payload: IUserOptionStrategies) => Promise<boolean>;
   remove: (id: string) => Promise<boolean>;
@@ -148,7 +153,7 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
   getById: async (id) => {
     try {
       const response = await UserOptionStrategiesAPI.getById(id);
-      const strategy = response.data.userOptionStrategy as IUserOptionStrategies;
+      const strategy = response.data.userOptionStrategy as IUserOptionStrategyPopulated;
       const orders = response.data.orders as IOptionOrders[];
       const source = response.data.source as UserIntegrationTypeEnum;
       return { strategy, orders, source };
@@ -336,6 +341,7 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
 
     const payload: IUserOptionStrategies = {
       ...existingStrategy,
+      optionStrategyTypeId: existingStrategy.optionStrategyTypeId._id,
       optionStrategyData: updatedData,
     };
 

@@ -33,4 +33,17 @@ export interface IUser {
     lastBillingDate?: Date;
     nextBillingDate?: Date;
   };
+
+  margins: {
+    'DERIBIT': {
+      userIntegrationId: string;
+      maintenanceMargin: number;
+      balance: number;
+    }
+    'BYBIT': {
+      userIntegrationId: string;
+      maintenanceMargin: number;
+      balance: number;
+    }
+  }
 }

@@ -24,6 +24,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useIsMobile } from '@/hooks/use-mobile';
 import {
   getRemainingSubscriptionDays,
@@ -48,6 +49,7 @@ import {
   HelpCircle,
   Home,
   LogOut,
+  MessageCircleWarningIcon,
   Settings,
   Shield,
   User,
@@ -217,6 +219,58 @@ export function AppSidebar() {
   const renderUserDropdown = () => {
     return (
       <div className="flex flex-col items-center gap-2">
+
+        {/* MARGINS */}
+        <div className='w-full flex flex-col gap-2 group-data-[collapsible=icon]:gap-4 group-data-[collapsible=icon]:mb-2'>
+          {user?.margins?.DERIBIT &&(
+            <div className={`p-2 border rounded relative group-data-[collapsible=icon]:border-none ${user.margins.DERIBIT.maintenanceMargin < 50 ? 'border-red-500' : ''}`}>
+              {user.margins.DERIBIT.maintenanceMargin < 50 && (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <div className='absolute top-1 right-1'>
+                        <MessageCircleWarningIcon className='text-red-500' />
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent className='bg-red-500 fill-red-500'>
+                      Sua margem está abaixo de 50%, por favor adicione margem à Deribit!
+                    </TooltipContent>
+                  </Tooltip>
+              </TooltipProvider>
+              )}
+              <div className='group-data-[collapsible=icon]:hidden'>
+                <p className='font-bold text-sm'>DERIBIT</p>
+                <p className='text-xs'>{`MM: ${user.margins.DERIBIT.maintenanceMargin.toFixed(2)} %`}</p>
+                <p className='text-xs'>{`Balance: ${user.margins.DERIBIT.balance.toFixed(4)} BTC`}</p>
+              </div>
+            </div>
+          )}
+
+          {user?.margins?.BYBIT &&(
+            <div className={`p-2 border rounded relative group-data-[collapsible=icon]:border-none ${user.margins.BYBIT.maintenanceMargin < 50 ? 'border-red-500' : ''}`}>
+              {user.margins.BYBIT.maintenanceMargin < 50 && (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <div className='absolute top-1 right-1'>
+                        <MessageCircleWarningIcon className='text-red-500' />
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent className='bg-red-500 fill-red-500'>
+                      Sua margem está abaixo de 50%, por favor adicione margem à Bybit!
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              )}
+              <div className='group-data-[collapsible=icon]:hidden'>
+                <p className='font-bold text-sm'>BYBIT</p>
+                <p className='text-xs'>{`MM: ${user.margins.BYBIT.maintenanceMargin.toFixed(2)} %`}</p>
+                <p className='text-xs'>{`Balance: ${user.margins.BYBIT.balance.toFixed(2)} USD`}</p>
+              </div>
+            </div>
+          )}
+        </div>
+
         <DropdownMenu>
           <DropdownMenuTrigger asChild className="group-data-[collapsible=icon]:border-none">
             <button className="flex items-center gap-3 w-full p-2 rounded-[0.5rem] bg-card hover:bg-muted/20 transition-colors cursor-pointer border border-border group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0">

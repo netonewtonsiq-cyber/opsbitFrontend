@@ -1,4 +1,5 @@
 import { IOptionStrategiesTypes } from '@/types/OptionStrategiesTypes';
+import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
 
 // Types aligned with API response (DERIBIT/BYBIT)
 interface StrategyOptionData {
@@ -72,4 +73,5 @@ export interface StrategyFormState {
 
   selectedPair: StrategyPair | object;
   selectedIntegrationId: string | null;
+  selectedIntegrationType: UserIntegrationTypeEnum | null;
 }
