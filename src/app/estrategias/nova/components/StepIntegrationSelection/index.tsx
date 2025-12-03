@@ -44,6 +44,7 @@ export default function StepIntegrationSelection({ values, onChange, goNext }: I
       selectedIntegrationId: integrationId === 'ALL' ? null : integrationId,
       selectedIntegrationType: (integrationType && integrationType.slug) ? integrationType.slug as unknown as UserIntegrationTypeEnum : null,
       contractQuantity: (integrationType && integrationType.slug && integrationType.slug === UserIntegrationTypeEnum.deribit) ? '0.1' : '0.01',
+      maxStructuralRiskUsd: (integrationType && integrationType.slug && integrationType.slug === UserIntegrationTypeEnum.deribit) ? '2500' : '250',
     });
   };
   
