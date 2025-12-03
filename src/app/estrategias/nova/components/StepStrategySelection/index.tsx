@@ -1,8 +1,7 @@
-import { Button } from '@/components/ui/button';
 import { IOptionStrategiesTypes } from '@/types/OptionStrategiesTypes';
-import { ChevronRightIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import StrategyCard from '../StrategyCard';
+import Footer from '../Footer';
 
 interface Step1StrategySelectionProps {
   isLoading: boolean;
@@ -10,6 +9,7 @@ interface Step1StrategySelectionProps {
   selectedId: string | null;
   onSelect: (type: IOptionStrategiesTypes) => void;
   goNext: () => void;
+  goPrev: () => void;
 }
 
 export default function Step1StrategySelection({
@@ -18,6 +18,7 @@ export default function Step1StrategySelection({
   selectedId,
   onSelect,
   goNext,
+  goPrev,
 }: Step1StrategySelectionProps) {
   const handleNext = () => {
     if (selectedId === null) {
@@ -55,12 +56,7 @@ export default function Step1StrategySelection({
           </div>
         )}
       </div>
-
-      <footer className="fixed bottom-0 right-0 bg-background/95 backdrop-blur-sm border-t p-4 flex items-center justify-end z-[100]" style={{ left: 'var(--sidebar-width, 280px)' }}>
-        <Button onClick={handleNext} disabled={selectedId === null}>
-          Continuar <ChevronRightIcon />
-        </Button>
-      </footer>
+      <Footer disabled={selectedId === null} goNext={handleNext} goPrev={goPrev} />
     </div>
   );
 }

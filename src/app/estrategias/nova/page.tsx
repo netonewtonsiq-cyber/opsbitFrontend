@@ -1,24 +1,15 @@
 'use client';
 
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
 import { Button } from '@/components/ui/button';
 import { parseBrazilianCurrencyToNumber } from '@/lib/formatters/currency';
 import { event, trackError } from '@/lib/google-analytics';
-import { cn } from '@/lib/utils';
 import { useBitcoinStore } from '@/store/bitcoin.store';
 import { useOptionStrategiesTypesStore } from '@/store/optionStrategiesTypes.store';
 import { useUserOptionStrategiesStore } from '@/store/userOptionStrategies.store';
 import { useUserStore } from '@/store/userStore';
 import { RollingFrequencyEnum, RollingModeEnum } from '@/types/UserOptionStrategies';
 import { IUserOptionStrategiesTravaHorizontalData } from '@/types/UserOptionStrategies/strategies/TravaHorizontal';
-import { CheckCircle2, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React from 'react';
 import { toast } from 'sonner';
@@ -27,27 +18,34 @@ import StepParameters from './components/StepParameters';
 import StepStrategySelection from './components/StepStrategySelection';
 import StepSummary from './components/StepSummary';
 import { StrategyFormState } from './types';
+import Header from './components/Header';
+import StepsNavigator from './components/StepsNavigator';
+import StepIntegrationSelection from './components/StepIntegrationSelection';
 
 const STEPS = [
-  { id: 1, title: 'Estratégia', description: 'Selecione um tipo de estratégia' },
-  { id: 2, title: 'Parâmetros', description: 'Defina os parâmetros e rolling' },
-  { id: 3, title: 'Opções', description: 'Selecione as melhores opções' },
-  { id: 4, title: 'Resumo', description: 'Revise e confirme' },
+  { id: 1, title: 'Integração', description: 'Selecione uma integração' },
+  { id: 2, title: 'Estratégia', description: 'Selecione um tipo de estratégia' },
+  { id: 3, title: 'Parâmetros', description: 'Defina os parâmetros e rolling' },
+  { id: 4, title: 'Opções', description: 'Selecione as melhores opções' },
+  { id: 5, title: 'Resumo', description: 'Revise e confirme' },
 ];
 
 export default function NovaEstrategiaPage() {
   const router = useRouter();
+
   const [currentStep, setCurrentStep] = React.useState<number>(1);
   const [isCreatingStrategy, setIsCreatingStrategy] = React.useState<boolean>(false);
   const { bitcoin } = useBitcoinStore();
+
   const [form, setForm] = React.useState<StrategyFormState>({
     selectedType: null,
-    maxExpiration: '6',
+    maxExpiration: '7',
     contractQuantity: '0.1',
     maxStructuralRiskUsd: '2500',
     optionType: 'PUT',
     onlyCurrentStrike: false,
-    maxStrikeSoldPut: (Math.round(((bitcoin?.btcUsd ?? 0) + 2000) / 1000) * 1000).toString(),
+    // maxStrikeSoldPut: (Math.round(((bitcoin?.btcUsd ?? 0) + 2000) / 1000) * 1000).toString(),
+    maxStrikeSoldPut: (Math.round(((bitcoin?.btcUsd ?? 0) + 0) / 1000) * 1000).toString(),
     minWeeksBetweenExpirations: '15',
     rolling: {
       mode: 'MANUAL',
@@ -56,7 +54,9 @@ export default function NovaEstrategiaPage() {
     },
     selectedPair: {},
     selectedIntegrationId: null,
+    selectedIntegrationType: null,
   });
+
   const { get, optionStrategiesTypes, isLoading } = useOptionStrategiesTypesStore();
   const { createTravaHorizontal } = useUserOptionStrategiesStore();
   const { user } = useUserStore();
@@ -67,7 +67,7 @@ export default function NovaEstrategiaPage() {
     }
   }, [optionStrategiesTypes.length, get]);
 
-  function goNext() {
+  const goNextStep = () => {
     if (currentStep === 1) {
       setForm((f) => ({
         ...f,
@@ -77,7 +77,7 @@ export default function NovaEstrategiaPage() {
     setCurrentStep((s) => Math.min(s + 1, STEPS.length));
   }
 
-  function goPrev() {
+  const goPrevStep = () => {
     if (currentStep === 1) {
       router.push('/estrategias');
     } else {
@@ -148,106 +148,61 @@ export default function NovaEstrategiaPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
-      <header className="mb-8 sm:mb-10">
-        <Breadcrumb className="mb-3">
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink href="/home">Início</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbLink href="/estrategias">Estratégias</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>Nova estratégia</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-        <h1 className="text-2xl leading-none font-semibold tracking-tight">Nova estratégia</h1>
-        <p className="text-muted-foreground mt-1 text-sm">Configure uma estratégia em 4 passos.</p>
-      </header>
+      <Header />
 
-      <nav aria-label="Progresso" className="mb-6">
-        <ol className="flex items-center gap-3">
-          {STEPS.map((step, index) => {
-            const isActive = currentStep === step.id;
-            const isDone = currentStep > step.id;
-            const isLast = index === STEPS.length - 1;
-            const connectorClass = cn(
-              'hidden h-[2px] flex-1 rounded-full sm:block',
-              currentStep > step.id ? 'bg-green-500' : currentStep === step.id ? 'bg-primary/40' : 'bg-border',
-            );
-            return (
-              <React.Fragment key={step.id}>
-                <li className="flex items-center gap-3">
-                  <div
-                    className={cn(
-                      'flex size-8 items-center justify-center rounded-full border text-sm',
-                      isDone && 'border-green-500 bg-green-500 text-white',
-                      isActive && !isDone && 'border-primary text-primary',
-                      !isActive && !isDone && 'text-muted-foreground',
-                    )}
-                    aria-current={isActive ? 'step' : undefined}
-                  >
-                    {isDone ? <CheckCircle2 className="size-5" /> : step.id}
-                  </div>
-                  <div className="hidden min-w-0 flex-1 sm:block">
-                    <div className={cn('text-sm font-medium', isActive ? 'text-foreground' : 'text-muted-foreground')}>
-                      {step.title}
-                    </div>
-                    <div className="text-muted-foreground/80 truncate text-xs">{step.description}</div>
-                  </div>
-                </li>
-                {!isLast && <li aria-hidden className={connectorClass} />}
-              </React.Fragment>
-            );
-          })}
-        </ol>
-      </nav>
+      <StepsNavigator currentStep={currentStep} steps={STEPS} />
 
       <section>
         {currentStep === 1 && (
+          <StepIntegrationSelection
+            values={form}
+            onChange={(partial) => setForm((f) => ({ ...f, ...partial }))}
+            goNext={goNextStep}
+          />
+        )}
+
+        {currentStep === 2 && (
           <StepStrategySelection
             isLoading={isLoading && optionStrategiesTypes.length === 0}
             types={optionStrategiesTypes}
             selectedId={form.selectedType?._id || null}
             onSelect={(value) => setForm((f) => ({ ...f, selectedType: value }))}
-            goNext={goNext}
-          />
-        )}
-
-        {currentStep === 2 && (
-          <StepParameters
-            values={form}
-            onChange={(partial) => setForm((f) => ({ ...f, ...partial }))}
-            goNext={goNext}
-            goPrev={goPrev}
+            goNext={goNextStep}
+            goPrev={goPrevStep}
           />
         )}
 
         {currentStep === 3 && (
-          <StepOptions
+          <StepParameters
             values={form}
             onChange={(partial) => setForm((f) => ({ ...f, ...partial }))}
-            goNext={goNext}
-            goPrev={goPrev}
+            goNext={goNextStep}
+            goPrev={goPrevStep}
           />
         )}
 
-        {currentStep === 4 && <StepSummary values={form} />}
+        {currentStep === 4 && (
+          <StepOptions
+            values={form}
+            onChange={(partial) => setForm((f) => ({ ...f, ...partial }))}
+            goNext={goNextStep}
+            goPrev={goPrevStep}
+          />
+        )}
+
+        {currentStep === 5 && <StepSummary values={form} />}
       </section>
 
-      {currentStep >= 4 && (
+      {currentStep >= 5 && (
         <footer
           className="fixed bottom-0 right-0 bg-background/95 backdrop-blur-sm border-t p-4 flex items-center justify-between z-[100]"
           style={{ left: 'var(--sidebar-width, 280px)' }}
         >
-          <Button variant="outline" onClick={goPrev} disabled={currentStep === 1}>
+          <Button variant="outline" onClick={goPrevStep} disabled={currentStep === 1}>
             <ChevronLeft /> Voltar
           </Button>
           {currentStep < 4 ? (
-            <Button onClick={goNext} disabled={currentStep === 1 && !canContinueFromStep1}>
+            <Button onClick={goNextStep} disabled={currentStep === 1 && !canContinueFromStep1}>
               Continuar
               <ChevronRight />
             </Button>

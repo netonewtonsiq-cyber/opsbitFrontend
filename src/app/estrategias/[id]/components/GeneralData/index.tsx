@@ -5,8 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { InstrumentPrice } from '@/hooks/useInstrumentSubscriptions';
 import { FormatBTCToUsdCurrencyString, FormatPriceToUsdCurrencyString } from '@/lib/formatters/currency';
 import { useBitcoinStore } from '@/store/bitcoin.store';
+import { IUserOptionStrategyPopulated } from '@/store/userOptionStrategies.store';
 import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
-import { IUserOptionStrategies } from '@/types/UserOptionStrategies';
 import {
   ActivityIcon,
   AlertTriangleIcon,
@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 
 interface GeneralDataProps {
-  strategy: IUserOptionStrategies;
+  strategy: IUserOptionStrategyPopulated;
   instrumentPrices?: Map<string, InstrumentPrice>;
 }
 
@@ -90,21 +90,6 @@ export default function GeneralData({ strategy, instrumentPrices }: GeneralDataP
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {/* <div className="group relative overflow-hidden rounded-xl p-4 border hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg">
-                <DollarSignIcon className="w-5 h-5 text-white" />
-              </div>
-              <div className="flex-1">
-                <p className="text-xs font-medium uppercase tracking-wide">Custo Inicial</p>
-                <p className="text-lg font-bold mt-1">
-                  {strategy.initialCost !== undefined ? FormatPriceToUsdCurrencyString(strategy.initialCost) : '—'}
-                </p>
-              </div>
-            </div>
-            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-          </div> */}
-
           <div className="group relative overflow-hidden rounded-xl p-4 border transition-all duration-300 hover:shadow-lg hover:scale-[1.02]">
             <div className="flex items-center gap-4">
               <div

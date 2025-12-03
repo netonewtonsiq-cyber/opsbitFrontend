@@ -4,7 +4,6 @@ import * as React from 'react';
 
 import { ArrowRight } from 'lucide-react';
 
-import IntegrationSelect from '@/app/estrategias/nova/components/StepOptions/components/IntegrationSelect';
 import { Button } from '@/components/ui/button';
 import { FloatButton } from '@/components/ui/float-button';
 import { FormatPriceToUsdCurrencyString } from '@/lib/formatters/currency';
@@ -15,6 +14,7 @@ import { IIntegrationTypes } from '@/types/IntegrationTypes';
 import ConfigurationsForm, { ModeEnum } from './components/ConfigurationsForm';
 import InsuranceCard from './components/InsuranceCard';
 import InsuranceConfirmDialog from './components/InsuranceConfirmDialog';
+import IntegrationSelect from './components/IntegrationSelect';
 
 export default function SeguroTab() {
   const {
