@@ -77,7 +77,7 @@ export default function TravaHorizontalForm({ values, onChange }: TravaHorizonta
               <Input
                 id="maxStructuralRiskUsd"
                 inputMode="decimal"
-                placeholder="1.000,00"
+                placeholder="Insira o valor do risco estrutural máximo"
                 value={(() => {
                   const numericValue = values.maxStructuralRiskUsd;
 
