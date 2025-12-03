@@ -53,6 +53,7 @@ function calculateDiscountedPrice(
   discountType: string | null,
   discountValue: number | null,
 ): number | undefined {
+
   if (!originalPrice || !discountType || !discountValue) return originalPrice;
 
   if (discountType === 'PERCENTAGE') {
@@ -122,6 +123,8 @@ export default function AssinaturaPage() {
 
   const orderedPlans = useMemo(() => sortPlans(plans), [plans]);
 
+  const couponIsBLINDADO10X = couponCode?.trim() === 'BLINDADO10X';
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
       <div className="mb-8">
@@ -130,14 +133,16 @@ export default function AssinaturaPage() {
       </div>
 
       {/* Pending Invoice Alert */}
-      {isCheckingPendingInvoice ? (
+      {isCheckingPendingInvoice && (
         <div className="mb-6 rounded-lg border border-yellow-200 bg-yellow-50 p-4">
           <div className="flex items-center gap-2">
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-yellow-600 border-t-transparent"></div>
             <span className="text-sm text-yellow-800">Verificando pagamentos pendentes...</span>
           </div>
         </div>
-      ) : pendingInvoice ? (
+      )}
+
+      {(!isCheckingPendingInvoice && pendingInvoice) && (
         <div className="mb-6 rounded-lg border border-orange-200 bg-orange-50 p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -163,9 +168,9 @@ export default function AssinaturaPage() {
             </Button>
           </div>
         </div>
-      ) : null}
+      )}
 
-      {isLoading ? (
+      {isLoading && (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
             <Card key={i} className="animate-pulse">
@@ -186,9 +191,13 @@ export default function AssinaturaPage() {
             </Card>
           ))}
         </div>
-      ) : orderedPlans.length === 0 ? (
+      )}
+
+      {(!isLoading && orderedPlans.length === 0) && (
         <div className="text-muted-foreground">Nenhum plano disponível no momento.</div>
-      ) : (
+      )}
+
+      {(!isLoading && orderedPlans.length > 0) && (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {orderedPlans.map((plan) => {
             const priceBlock = plan.price?.brl;
@@ -196,7 +205,13 @@ export default function AssinaturaPage() {
 
             // Calculate discounted price if coupon is applied
             const originalPrice = priceBlock?.price;
-            const discountedPrice = calculateDiscountedPrice(originalPrice, discountType, discountValue);
+
+            const discountedPrice = calculateDiscountedPrice(
+              originalPrice,
+              couponIsBLINDADO10X ? "FIXED" : discountType,
+              discountValue
+            );
+
             const hasDiscount = discountedPrice !== originalPrice && originalPrice && discountedPrice;
 
             return (
@@ -337,7 +352,13 @@ export default function AssinaturaPage() {
                   <div className="flex flex-col items-end">
                     {(() => {
                       const originalPrice = selectedPlan?.price?.brl?.price;
-                      const discountedPrice = calculateDiscountedPrice(originalPrice, discountType, discountValue);
+
+                      const discountedPrice = calculateDiscountedPrice(
+                        originalPrice,
+                        couponIsBLINDADO10X ? "FIXED" : discountType,
+                        discountValue
+                      );
+
                       const hasDiscount = discountedPrice !== originalPrice && originalPrice && discountedPrice;
 
                       if (hasDiscount) {
