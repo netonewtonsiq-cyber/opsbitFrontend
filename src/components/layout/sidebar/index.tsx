@@ -265,7 +265,7 @@ export function AppSidebar() {
               <div className='group-data-[collapsible=icon]:hidden'>
                 <p className='font-bold text-sm'>BYBIT</p>
                 <p className='text-xs'>{`MM: ${user.margins.BYBIT.maintenanceMargin.toFixed(2)} %`}</p>
-                <p className='text-xs'>{`Balance: ${user.margins.BYBIT.balance.toFixed(2)} USD`}</p>
+                <p className='text-xs'>{`Balance: ${user.margins.BYBIT.balance.toFixed(2)} USDT`}</p>
               </div>
             </div>
           )}
