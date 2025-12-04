@@ -15,6 +15,8 @@ import { useUserInsurancesStore } from '@/store/userInsurances.store';
 import { IInsurance } from '@/types/Insurances';
 import { Check } from 'lucide-react';
 import { ModeEnum } from '../ConfigurationsForm';
+import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
+import { useBitcoinStore } from '@/store';
 
 interface InsuranceConfirmDialogProps {
   open: boolean;
@@ -39,6 +41,8 @@ export default function InsuranceConfirmDialog({
   mode
 }: InsuranceConfirmDialogProps) {
   const { buy } = useUserInsurancesStore();
+  const { bitcoin } = useBitcoinStore();
+  
   const [isSubmitting, setIsSubmitting] = React.useState<boolean>(false);
   const [isSuccessOpen, setIsSuccessOpen] = React.useState<boolean>(false);
 
@@ -92,21 +96,26 @@ export default function InsuranceConfirmDialog({
   const pricePerDay = askPriceTotal !== null && remainingDays !== null ? askPriceTotal / remainingDays : null;
   const targetStr = insurance?.parsed?.instrument_name?.split('-')[2];
   const targetUsd = targetStr !== undefined ? Number(targetStr) : NaN;
+
+  const ceilNumber = insurance.source === UserIntegrationTypeEnum.deribit
+    ? 10
+    : 100;
+
   let contracts =
     protectionPercent && balance && settlementPriceUsd
       ? Math.ceil(
           (((protectionPercent / 100) * (balance / 100_000_000) * settlementPriceUsd) /
             (targetUsd - settlementPriceUsd)) *
-            10,
-        ) / 10
+            ceilNumber,
+        ) / ceilNumber
       : 0;
 
   if (mode === ModeEnum.USD_M_ORDENS) {
     contracts =
     protectionPercent && balance && settlementPriceUsd
       ? Math.ceil(
-          ((protectionPercent / 100) * (balance) / (targetUsd - settlementPriceUsd)) *10,
-        ) / 10
+          ((protectionPercent / 100) * (balance) / (targetUsd - settlementPriceUsd)) * ceilNumber,
+        ) / ceilNumber
       : 0;
   }
 
@@ -116,10 +125,14 @@ export default function InsuranceConfirmDialog({
     return typeof value === 'number' ? value : null;
   }
 
+  const btcPriceMultiplier = insurance.source === UserIntegrationTypeEnum.deribit
+      ? (bitcoin?.btcUsd || 0)
+      : 1;
+
   const pricePerDayAdditional = getAdditionalNumber(insurance?.additionalData, 'pricePerDay');
-  const askPriceAdditional = getAdditionalNumber(insurance?.additionalData, 'ask_price');
+  // const askPriceAdditional = getAdditionalNumber(insurance?.additionalData, 'ask_price');
   const pricePerDayDisplay = pricePerDayAdditional ?? pricePerDay;
-  const askPriceTotalDisplay = askPriceAdditional ?? askPriceTotal;
+  const askPriceTotalDisplay = askPriceRaw ? askPriceRaw * btcPriceMultiplier : null;
 
   const handleConfirm = async () => {
     if (!insurance) return;
@@ -182,7 +195,8 @@ export default function InsuranceConfirmDialog({
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Valor protegido (USD)</span>
               <span className="font-medium">
-                {formatNumber((targetUsd * settlementPriceUsd) / settlementPriceUsd)} USD
+                {/* {formatNumber((targetUsd * settlementPriceUsd) / settlementPriceUsd)} USD */}
+                {formatNumber(balance)} USD
               </span>
             </div>
           </div>
