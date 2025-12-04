@@ -31,20 +31,20 @@ export default function DropdownMultiSelect({ options, value = [], onChange }: P
   }, [value]);
 
   const toggle = (value: string, checked: boolean | "mixed") => {
-    setSelected((prev) => {
-      const exists = prev.includes(value);
+      const exists = selected.includes(value);
 
       let next: string[] = [];
 
       if (checked) {
-        next = exists ? prev : [...prev, value];
+        next = exists ? selected : [...selected, value];
       } else {
-        next = prev.filter((v) => v !== value);
+        next = selected.filter((v) => v !== value);
       }
+  
 
-      onChange(next);
-      return next;
-    });
+
+    setSelected(next);
+    onChange(next);
   };
 
   const count = selected.length;

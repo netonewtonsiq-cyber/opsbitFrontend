@@ -4,9 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { InstrumentPrice } from '@/hooks/useInstrumentSubscriptions';
 import { FormatBTCToUsdCurrencyString, FormatPriceToUsdCurrencyString } from '@/lib/formatters/currency';
-import { useBitcoinStore } from '@/store/bitcoin.store';
 import { IUserOptionStrategyPopulated } from '@/store/userOptionStrategies.store';
-import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
 import {
   ActivityIcon,
   AlertTriangleIcon,
@@ -23,19 +21,11 @@ import {
 interface GeneralDataProps {
   strategy: IUserOptionStrategyPopulated;
   instrumentPrices?: Map<string, InstrumentPrice>;
+  btcPriceMultiplier: number;
+  btcPriceDivisor: number;
 }
 
-export default function GeneralData({ strategy, instrumentPrices }: GeneralDataProps) {
-  const { bitcoin } = useBitcoinStore();
-
-  const source = strategy.balance && strategy.balance[0]?.instrument_name?.endsWith('-USDT')
-      ? UserIntegrationTypeEnum.bybit
-      : UserIntegrationTypeEnum.deribit;
-    
-  const btcPriceMultiplier = source === UserIntegrationTypeEnum.deribit
-    ? (bitcoin?.btcUsd ?? 0)
-    : 1;
-
+export default function GeneralData({ strategy, instrumentPrices, btcPriceDivisor, btcPriceMultiplier }: GeneralDataProps) {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'ACTIVE':
@@ -309,16 +299,16 @@ export default function GeneralData({ strategy, instrumentPrices }: GeneralDataP
                                 if (position.amount > 0) {
                                   // Long position: use bid price (what we can sell for)
                                   const currentValue = position.amount * bidPrice;
-                                  return FormatBTCToUsdCurrencyString(Math.abs(currentValue), bitcoin?.btcUsd);
+                                  return FormatBTCToUsdCurrencyString(Math.abs(currentValue), btcPriceMultiplier);
                                 } else if (position.amount < 0) {
                                   // Short position: use ask price (what we need to buy back for)
                                   const currentValue = Math.abs(position.amount) * askPrice;
-                                  return FormatBTCToUsdCurrencyString(currentValue, bitcoin?.btcUsd);
+                                  return FormatBTCToUsdCurrencyString(currentValue, btcPriceMultiplier);
                                 }
                               }
 
                               // Fallback to original calculation if no real-time data
-                              return FormatBTCToUsdCurrencyString(Math.abs(position.amount), bitcoin?.btcUsd);
+                              return FormatBTCToUsdCurrencyString(Math.abs(position.amount), btcPriceMultiplier);
                             })()}
                           </p>
                           <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">
@@ -330,17 +320,17 @@ export default function GeneralData({ strategy, instrumentPrices }: GeneralDataP
 
                                 if (position.amount > 0) {
                                   // Long position: use bid price (what we can sell for)
-                                  const currentValue = position.amount * bidPrice;
+                                  const currentValue = (position.amount * bidPrice) / btcPriceDivisor;
                                   return `${currentValue.toFixed(4)} BTC`;
                                 } else if (position.amount < 0) {
                                   // Short position: use ask price (what we need to buy back for)
-                                  const currentValue = Math.abs(position.amount) * askPrice;
+                                  const currentValue = (Math.abs(position.amount) * askPrice) / btcPriceDivisor;
                                   return `${currentValue.toFixed(4)} BTC`;
                                 }
                               }
 
                               // Fallback to original calculation if no real-time data
-                              return `${Math.abs(position.amount).toFixed(4)} BTC`;
+                              return `${(Math.abs(position.amount) / btcPriceDivisor).toFixed(4)} BTC`;
                             })()}
                           </p>
                         </div>
