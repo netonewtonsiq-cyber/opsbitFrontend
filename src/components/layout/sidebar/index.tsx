@@ -223,7 +223,7 @@ export function AppSidebar() {
         {/* MARGINS */}
         <div className='w-full flex flex-col gap-2 group-data-[collapsible=icon]:gap-4 group-data-[collapsible=icon]:mb-2'>
           {user?.margins?.DERIBIT &&(
-            <div className={`p-2 border rounded relative group-data-[collapsible=icon]:border-none ${user.margins.DERIBIT.maintenanceMargin > 50 ? 'border-red-500' : ''}`}>
+            <div className={`p-2 border border-blue-500 text-blue-400 rounded relative group-data-[collapsible=icon]:border-none ${user.margins.DERIBIT.maintenanceMargin > 50 ? 'border-red-500 text-red-400' : ''}`}>
               {user.margins.DERIBIT.maintenanceMargin > 50 && (
                 <TooltipProvider>
                   <Tooltip>
@@ -247,7 +247,7 @@ export function AppSidebar() {
           )}
 
           {user?.margins?.BYBIT &&(
-            <div className={`p-2 border rounded relative group-data-[collapsible=icon]:border-none ${user.margins.BYBIT.maintenanceMargin > 50 ? 'border-red-500' : ''}`}>
+            <div className={`p-2 border rounded border-blue-500 text-blue-400 relative group-data-[collapsible=icon]:border-none ${user.margins.BYBIT.maintenanceMargin > 50 ? 'border-red-500 text-red-400' : ''}`}>
               {user.margins.BYBIT.maintenanceMargin > 50 && (
                 <TooltipProvider>
                   <Tooltip>
