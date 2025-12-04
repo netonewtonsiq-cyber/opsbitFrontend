@@ -97,21 +97,24 @@ export default function InsuranceCard({
   const targetUsd = targetStr !== undefined ? Number(targetStr) : NaN;
   const expiryCode = insurance.parsed?.instrument_name?.split('-')[1];
   const expiryDate = parseDeribitExpiry(expiryCode);
+
+  const ceilNumber = source === UserIntegrationTypeEnum.deribit ? 10 : 100;
+
   let contracts =
     protectionPercent && balance && settlementPriceUsd
       ? Math.ceil(
           (((protectionPercent / 100) * (balance / 100_000_000) * settlementPriceUsd) /
             (targetUsd - settlementPriceUsd)) *
-            10,
-        ) / 10
+            ceilNumber,
+        ) / ceilNumber
       : 0;
 
   if (mode === ModeEnum.USD_M_ORDENS) {
     contracts =
     protectionPercent && balance && settlementPriceUsd
       ? Math.ceil(
-          ((protectionPercent / 100) * (balance) / (targetUsd - settlementPriceUsd)) *10,
-        ) / 10
+          ((protectionPercent / 100) * (balance) / (targetUsd - settlementPriceUsd)) * ceilNumber,
+        ) / ceilNumber
       : 0;
   }
 
