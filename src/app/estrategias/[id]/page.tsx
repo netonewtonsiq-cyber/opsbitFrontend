@@ -181,7 +181,12 @@ export default function Strategy() {
       />
 
       <div className="space-y-6">
-        <GeneralData strategy={strategy} instrumentPrices={instrumentPrices} />
+        <GeneralData
+          strategy={strategy}
+          instrumentPrices={instrumentPrices}
+          btcPriceDivisor={btcPriceDivisor}
+          btcPriceMultiplier={btcPriceMultiplier}
+        />
 
         {strategy.status === 'ACTIVE' && (
           <RollingEstimate
