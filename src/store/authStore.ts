@@ -69,6 +69,7 @@ export const useAuthStore = create<AuthState>()(
             });
 
             useUserStore.getState().setUser(user);
+            useUserStore.getState().getMe();
           } else {
             throw new Error(response?.data?.message || 'Email ou senha incorretos.');
           }
