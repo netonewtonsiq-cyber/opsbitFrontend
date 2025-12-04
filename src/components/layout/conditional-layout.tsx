@@ -131,6 +131,18 @@ export function ConditionalLayout({ children }: ConditionalLayoutProps) {
           {/* Page Content */}
           <div className="flex-1 overflow-auto bg-background max-w-screen-xl">{children}</div>
         </SidebarInset>
+
+        
+        <a
+          href="https://wa.me/551151981457"
+          target="_blank"
+          className='fixed bottom-5 right-5 z-10'
+        >
+          <Button className='flex items-center gap-1 justify-center'>
+            <Image src="/whatsapp-icon.svg" alt="Logo Opsbit" width={25} height={25} />
+            <span>Fale conosco</span>
+          </Button>
+        </a>
       </SidebarProvider>
     </WebSocketProvider>
   );

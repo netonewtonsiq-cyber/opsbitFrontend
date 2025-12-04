@@ -6,8 +6,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BookOpen, ChevronDown, HelpCircle, Mail, MessageSquareText, Search } from 'lucide-react';
+import { BookOpen, ChevronDown, HelpCircle, MessageSquareText, Search } from 'lucide-react';
 import * as React from 'react';
+import Image from 'next/image';
 
 type FaqItem = {
   id: string;
@@ -225,9 +226,18 @@ export default function SuportePage() {
               <CardDescription>Fale com a nossa equipe de suporte.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <a href="mailto:opsbitclientservices@gmail.com" className="block">
+              {/* <a href="mailto:opsbitclientservices@gmail.com" className="block">
                 <Button className="w-full rounded-[0.5rem]">
                   <Mail className="w-4 h-4 mr-2" /> opsbitclientservices@gmail.com
+                </Button>
+              </a> */}
+              <a
+                href="https://wa.me/551151981457"
+                target="_blank"
+              >
+                <Button className='w-full flex items-center gap-1 justify-center'>
+                  <Image src="/whatsapp-icon.svg" alt="Logo Opsbit" width={25} height={25} />
+                  <span>Fale conosco</span>
                 </Button>
               </a>
               <Separator />
