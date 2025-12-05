@@ -193,10 +193,9 @@ export default function InsuranceConfirmDialog({
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Valor protegido (USD)</span>
+              <span className="text-muted-foreground">Valor protegido</span>
               <span className="font-medium">
-                {/* {formatNumber((targetUsd * settlementPriceUsd) / settlementPriceUsd)} USD */}
-                {formatNumber(balance)} USD
+                {formatNumber(balance)}{' '}{mode !== ModeEnum.USD_M_ORDENS ? 'sats' : 'USD'}
               </span>
             </div>
           </div>

@@ -186,6 +186,7 @@ export default function Strategy() {
           instrumentPrices={instrumentPrices}
           btcPriceDivisor={btcPriceDivisor}
           btcPriceMultiplier={btcPriceMultiplier}
+          source={source}
         />
 
         {strategy.status === 'ACTIVE' && (
