@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { InstrumentPrice } from '@/hooks/useInstrumentSubscriptions';
 import { FormatBTCToUsdCurrencyString, FormatPriceToUsdCurrencyString } from '@/lib/formatters/currency';
 import { IUserOptionStrategyPopulated } from '@/store/userOptionStrategies.store';
+import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
 import {
   ActivityIcon,
   AlertTriangleIcon,
@@ -23,9 +24,10 @@ interface GeneralDataProps {
   instrumentPrices?: Map<string, InstrumentPrice>;
   btcPriceMultiplier: number;
   btcPriceDivisor: number;
+  source?: UserIntegrationTypeEnum;
 }
 
-export default function GeneralData({ strategy, instrumentPrices, btcPriceDivisor, btcPriceMultiplier }: GeneralDataProps) {
+export default function GeneralData({ strategy, instrumentPrices, btcPriceDivisor, btcPriceMultiplier, source }: GeneralDataProps) {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'ACTIVE':
@@ -245,10 +247,10 @@ export default function GeneralData({ strategy, instrumentPrices, btcPriceDiviso
                               <div className="flex items-center gap-2">
                                 <span>
                                   Preço:{' '}
-                                  {realTimePrice?.marketPrice?.toFixed(4) ||
-                                    realTimePrice?.currentPrice?.toFixed(4) ||
-                                    '—'}{' '}
-                                  BTC
+                                  {(realTimePrice?.marketPrice || realTimePrice?.currentPrice)
+                                    ? (realTimePrice?.marketPrice || realTimePrice?.currentPrice || 0).toFixed(4)
+                                    : '—'
+                                  }{' '}{source === UserIntegrationTypeEnum.bybit ? 'USD' : 'BTC'}
                                 </span>
                                 {realTimePrice?.priceChanged && (
                                   <span
