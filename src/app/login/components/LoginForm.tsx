@@ -109,7 +109,7 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
             <Input
               id="password"
               type={showPassword ? 'text' : 'password'}
-              placeholder="********"
+              placeholder="Insira sua senha"
               {...register('password', {
                 required: 'Senha é obrigatória',
                 minLength: {

@@ -77,7 +77,7 @@ export default function TravaHorizontalRollingForm({ values, onChange }: TravaHo
                   <Input
                     id="rollingValueUsd"
                     inputMode="decimal"
-                    placeholder="100"
+                    placeholder="Insira o valor em USD"
                     value={rollingData.valueUsd?.toString() || ''}
                     onChange={(e) => updateRollingData({ valueUsd: parseFloat(e.target.value) || 0 })}
                   />
@@ -95,7 +95,7 @@ export default function TravaHorizontalRollingForm({ values, onChange }: TravaHo
                   <Input
                     id="minDaysBeforeExpiration"
                     inputMode="numeric"
-                    placeholder="7"
+                    placeholder="Insira o número de dias mínimos antes do vencimento"
                     value={rollingData.minDaysBeforeExpiration?.toString() || ''}
                     onChange={(e) => updateRollingData({ minDaysBeforeExpiration: parseInt(e.target.value) || 0 })}
                   />
@@ -105,26 +105,6 @@ export default function TravaHorizontalRollingForm({ values, onChange }: TravaHo
                 </div>
                 <p className="text-xs text-muted-foreground">Quantos dias antes do vencimento executar o rolling</p>
               </div>
-
-              {/* <div className="grid gap-2">
-                <Label htmlFor="rollingFrequency">Frequência</Label>
-                <Select
-                  value={rollingData.frequency || ''}
-                  onValueChange={(value) =>
-                    updateRollingData({ frequency: value as 'DAILY' | 'WEEKLY' | 'BIWEEKLY' | 'MONTHLY' })
-                  }
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Selecione a frequência" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="DAILY">Diário</SelectItem>
-                    <SelectItem value="WEEKLY">Semanal</SelectItem>
-                    <SelectItem value="BIWEEKLY">Quinzenal</SelectItem>
-                    <SelectItem value="MONTHLY">Mensal</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div> */}
 
               <div className="col-span-2 grid grid-cols-2 gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
@@ -147,7 +127,7 @@ export default function TravaHorizontalRollingForm({ values, onChange }: TravaHo
                     <Input
                       id="partialPercentage"
                       inputMode="numeric"
-                      placeholder="50"
+                      placeholder="Insira o percentual parcial"
                       min={0}
                       max={100}
                       value={rollingData.partialPercentage?.toString() || ''}

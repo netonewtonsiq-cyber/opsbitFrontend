@@ -380,7 +380,7 @@ export default function StepSummary({ values }: StepSummaryProps) {
                                       type="number"
                                       value={customCostBtc}
                                       onChange={(e) => setCustomCostBtc(e.target.value)}
-                                      placeholder="0.000000"
+                                      placeholder="Insira o custo em BTC"
                                       step="0.000001"
                                       min="0"
                                       className="w-32 h-8 text-sm"

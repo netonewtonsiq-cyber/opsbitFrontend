@@ -157,7 +157,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
             <Input
               id="email"
               type="email"
-              placeholder="seu@email.com"
+              placeholder="Insira seu email"
               {...register('email', {
                 validate: validateEmail,
               })}
@@ -179,7 +179,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
             <Input
               id="password"
               type={showPassword ? 'text' : 'password'}
-              placeholder="********"
+              placeholder="Insira uma senha"
               {...register('password', {
                 validate: validatePassword,
               })}

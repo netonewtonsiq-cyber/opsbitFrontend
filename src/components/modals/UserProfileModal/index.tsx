@@ -93,7 +93,7 @@ export default function UserProfileModal({ open, onOpenChange }: UserProfileModa
         <form onSubmit={handleSubmit} className="space-y-4 mt-2">
           <div className="space-y-2">
             <Label htmlFor="name">Nome</Label>
-            <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" />
+            <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Insira seu nome" />
           </div>
 
           <div className="space-y-2">
@@ -103,7 +103,7 @@ export default function UserProfileModal({ open, onOpenChange }: UserProfileModa
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="seu@email.com"
+              placeholder="Insira seu email"
               disabled={true}
             />
           </div>
