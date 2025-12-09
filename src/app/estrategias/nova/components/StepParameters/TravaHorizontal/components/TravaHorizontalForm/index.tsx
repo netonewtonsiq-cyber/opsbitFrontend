@@ -127,7 +127,7 @@ export default function TravaHorizontalForm({ values, onChange }: TravaHorizonta
               <Input
                 id="maxStrikeSoldPut"
                 inputMode="decimal"
-                placeholder="95.000,00"
+                placeholder="Insira o strike máximo da put vendida"
                 value={(() => {
                   const numericValue = values.maxStrikeSoldPut;
 
@@ -168,7 +168,7 @@ export default function TravaHorizontalForm({ values, onChange }: TravaHorizonta
               <Input
                 id="minWeeksBetweenExpirations"
                 inputMode="numeric"
-                placeholder="2"
+                placeholder="Insira o número de semanas mínimas entre vencimentos"
                 value={values.minWeeksBetweenExpirations.toString()}
                 onChange={(e) => onChange({ minWeeksBetweenExpirations: e.target.value })}
               />
