@@ -1,8 +1,9 @@
 import UserOptionStrategiesAPI from '@/api/UserOptionStrategies';
+import { IInsurance } from '@/types/Insurances';
 import { IOptionOrders } from '@/types/OptionOrders';
 import { IOptionStrategiesTypes } from '@/types/OptionStrategiesTypes';
 import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
-import { IUserOptionStrategies } from '@/types/UserOptionStrategies';
+import { IUserOptionStrategies, IUserOptionStrategiesBalance } from '@/types/UserOptionStrategies';
 import { IUserOptionStrategiesTravaHorizontalData } from '@/types/UserOptionStrategies/strategies/TravaHorizontal';
 import { toast } from 'sonner';
 import { create } from 'zustand';
@@ -51,8 +52,13 @@ interface UserOptionStrategiesState {
   count: number;
 }
 
-export interface IUserOptionStrategyPopulated extends Omit<IUserOptionStrategies, 'optionStrategyTypeId'> {
+interface BalanceWithInsurance extends IUserOptionStrategiesBalance {
+  insurance: IInsurance;
+}
+
+export interface IUserOptionStrategyPopulated extends Omit<IUserOptionStrategies, 'optionStrategyTypeId' | 'balance'> {
     optionStrategyTypeId: IOptionStrategiesTypes;
+    balance: BalanceWithInsurance[];
 }
 
 interface UserOptionStrategiesActions {

@@ -9,12 +9,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { FormatBTCToUsdCurrencyString } from '@/lib/formatters/currency';
-import { useUserOptionStrategiesStore } from '@/store/userOptionStrategies.store';
+import { IUserOptionStrategyPopulated, useUserOptionStrategiesStore } from '@/store/userOptionStrategies.store';
 import { useUserStore } from '@/store';
-import { StrategyWithDetails } from '@/components/cards/strategy-card';
 
 interface IProps {
-  strategy: StrategyWithDetails;
+  strategy: IUserOptionStrategyPopulated;
   btcPriceMultiplier: number;
 }
 
