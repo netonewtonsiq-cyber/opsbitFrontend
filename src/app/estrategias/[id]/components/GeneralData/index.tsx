@@ -41,7 +41,7 @@ export default function GeneralData({ strategy, instrumentPrices, btcPriceDiviso
         return (
           <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200 border-gray-200 dark:border-gray-700">
             <ClockIcon className="w-3 h-3 mr-1" />
-            Inativa
+            Inativa {`${strategy.inactivationReason === 'No corresponding positions found' ? `- Estratégia inativada por não possuir as posições correspondentes na corretora` : ''}`}
           </Badge>
         );
       case 'CANCELLED':

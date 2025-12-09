@@ -7,7 +7,7 @@ import { useBitcoinStore } from '@/store';
 import { IInsurance } from '@/types/Insurances';
 import { IOptionStrategiesTypes } from '@/types/OptionStrategiesTypes';
 import { IUserIntegrations, UserIntegrationTypeEnum } from '@/types/UserIntegrations';
-import { IUserOptionStrategies } from '@/types/UserOptionStrategies';
+import { IUserOptionStrategies, IUserOptionStrategiesBalance } from '@/types/UserOptionStrategies';
 import {
   AlertTriangleIcon,
   CalendarIcon,
@@ -19,6 +19,11 @@ import {
   TrendingUpIcon,
 } from 'lucide-react';
 import Image from 'next/image';
+
+interface IBalanceWithInsurance extends IUserOptionStrategiesBalance {
+  insurance?: IInsurance;
+}
+
 
 export type StrategyWithDetails = IUserOptionStrategies & {
   optionStrategyType?: IOptionStrategiesTypes;
@@ -35,6 +40,7 @@ export type StrategyWithDetails = IUserOptionStrategies & {
       longOptionId: IInsurance;
     }
   };
+  balance: IBalanceWithInsurance[];
 };
 
 interface StrategyCardProps {
