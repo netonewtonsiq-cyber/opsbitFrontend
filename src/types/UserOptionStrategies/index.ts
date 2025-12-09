@@ -86,6 +86,7 @@ export interface IUserOptionStrategies {
       instrumentName: string;
       isActive: boolean;
   }
+  inactivationReason?: string;
   createdAt?: Date;
   updatedAt?: Date;
 }

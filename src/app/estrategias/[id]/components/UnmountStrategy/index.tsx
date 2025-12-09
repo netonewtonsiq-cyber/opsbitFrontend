@@ -66,6 +66,14 @@ export default function UnmountStrategy({ strategy, btcPriceMultiplier }: IProps
     return null;
   }
 
+  strategy?.balance?.sort((a, b) => a.amount - b.amount);
+
+  const [shortLeg, longLeg] = strategy?.balance || [];
+
+  const unmountCost = (shortLeg?.insurance?.parsed && longLeg?.insurance?.parsed && strategy.optionStrategyData?.contractQuantity)
+    ? (longLeg.insurance.parsed.bid_price - longLeg.insurance.parsed.ask_price) * strategy.optionStrategyData.contractQuantity
+    : null;
+
   return (
     <>
       <Card>
@@ -84,14 +92,9 @@ export default function UnmountStrategy({ strategy, btcPriceMultiplier }: IProps
               {strategy.status !== 'INACTIVE' && (
                 <div className="text-sm bg-muted px-4 py-1 rounded-md border border-muted-foreground/10">
                   <p className="text-muted-foreground">Custo de desmontagem:</p>
-                  {strategy?.optionStrategyData?.selectedPair?.longOption?.parsed?.bid_price &&
-                  strategy?.optionStrategyData?.selectedPair?.shortOption?.parsed?.ask_price &&
-                  strategy?.optionStrategyData?.contractQuantity ? (
+                  {unmountCost ? (
                     (() => {
-                      const cost =
-                        (strategy?.optionStrategyData?.selectedPair?.longOption?.parsed?.bid_price ??
-                          0 - (strategy?.optionStrategyData?.selectedPair?.shortOption?.parsed?.ask_price ?? 0)) *
-                        (strategy?.optionStrategyData?.contractQuantity ?? 0);
+                      const cost = unmountCost;
                       const isPositive = cost >= 0;
                       return (
                         <div className="space-y-1">
