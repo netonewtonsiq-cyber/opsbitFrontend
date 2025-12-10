@@ -17,7 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useBitcoinStore } from '@/store/bitcoin.store';
 import { useUserInsurancesStore } from '@/store/userInsurances.store';
 import { IUserInsurances, UserInsurancesStatusEnum } from '@/types/UserInsurances';
-import { Check, DollarSign } from 'lucide-react';
+import { Check, DollarSign, User } from 'lucide-react';
 import { ModeEnum } from '../SeguroTab/components/ConfigurationsForm';
 import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
 
@@ -329,15 +329,24 @@ export default function MyInsuranceTab() {
                       </tr>
                     </thead>
                     <tbody className="divide-y">
-                      {userInsurances.sort((a, b) => new Date(b.createdAt || '').getTime() - new Date(a.createdAt || '').getTime()).map((u: ICustomUserInsurances) => {
-                        const data = (u.insuranceData || {}) as { instrument_name?: string; volume?: number };
-                        const parts = (data.instrument_name || '').split('-');
+                      {userInsurances.sort((a, b) => new Date(b.createdAt || '').getTime() - new Date(a.createdAt || '').getTime()).map((u: ICustomUserInsurances) => {                        
+                        const data = (u.insuranceData || {}) as { instrument_name?: string; volume?: number; symbol?: string; };
+
+                        const source =  (data.instrument_name || data.symbol || '').endsWith('-USDT')
+                          ? UserIntegrationTypeEnum.bybit
+                          : UserIntegrationTypeEnum.deribit;
+
+                        const btcPriceMultiplier = source === UserIntegrationTypeEnum.deribit
+                          ? (bitcoin?.btcUsd ?? 0)
+                          : 1;
+
+                        const parts = (data.instrument_name || data.symbol || '').split('-');
                         const expiryCode = parts[1] || '-';
                         const targetStr = parts[2];
                         const targetUsd = targetStr ? Number(targetStr) : NaN;
                         const contracts = (u as unknown as Record<string, number>).contracts ?? (u as unknown as Record<string, number>).contractsBought ?? data.volume ?? 0;
-                        const buyPriceUsd = u.buyPrice != null && bitcoin?.btcUsd != null ? u.buyPrice * bitcoin.btcUsd : null;
-                        const sellPriceUsd = u.sellPrice != null && bitcoin?.btcUsd != null ? u.sellPrice * bitcoin.btcUsd : null;
+                        const buyPriceUsd = u.buyPrice != null && btcPriceMultiplier ? u.buyPrice * btcPriceMultiplier : null;
+                        const sellPriceUsd = u.sellPrice != null && btcPriceMultiplier ? u.sellPrice * btcPriceMultiplier : null;
                         // Show valorVenda only when the insurance was sold (sellDate or explicit sellPrice)
                         const wasSold = !!u.sellDate || u.sellPrice != null;
                         const valorVenda = wasSold ? sellPriceUsd : null;
