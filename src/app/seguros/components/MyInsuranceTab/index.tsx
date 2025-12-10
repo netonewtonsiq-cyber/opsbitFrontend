@@ -17,7 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useBitcoinStore } from '@/store/bitcoin.store';
 import { useUserInsurancesStore } from '@/store/userInsurances.store';
 import { IUserInsurances, UserInsurancesStatusEnum } from '@/types/UserInsurances';
-import { Check, DollarSign, User } from 'lucide-react';
+import { Check, DollarSign } from 'lucide-react';
 import { ModeEnum } from '../SeguroTab/components/ConfigurationsForm';
 import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
 

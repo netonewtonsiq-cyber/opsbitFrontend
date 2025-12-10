@@ -253,16 +253,38 @@ export default function RollingConfiguration({ source, rollingEstimate, strategy
                 </div> */}
 
                 <div className="grid gap-2">
-                    <Label htmlFor="rollingValueUsd">Lucro USD</Label>
+                    <div className='flex items-center gap-2'>
+                      <Label htmlFor="rollingValueUsd">Lucro USD</Label>
+                      <TooltipProvider>
+                          <Tooltip>
+                          <TooltipTrigger asChild>
+                              <InfoIcon className='w-4 h-4 text-blue-500' />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                              <p>O valor inserido aqui deve levar em consideração o total de contratos que você possui.</p>
+                              <br></br>
+                              <p>Sabe-se que se o preço do BTC estiver próximo do strike da sua put vendida, o lucro esperado 1 semana antes do vencimento é:</p>
+                              <p className='ml-2'>100 USD para 0.1 contratos </p>
+                              <p className='ml-2'>10 USD para 0.01 contratos</p>
+                              <br></br>
+                              <p>Caso você possua mais contratos, efetuar a proporcionalidade de acordo com o desejado. Exemplo caso você busque esses mesmos ganhos com mais contratos:</p>
+                              <p>200 USD para 0.2 contratos</p>
+                              <p>20 USD para 0.02 contratos</p>
+                              <p>400 USD para 0.4 contratos</p>
+                              <p>40 USD para 0.04 contratos</p>
+                          </TooltipContent>
+                          </Tooltip>
+                      </TooltipProvider>
+                    </div>
                     <Input
-                    id="rollingValueUsd"
-                    type="number"
-                    step="0.01"
-                    placeholder="Insira o valor do lucro almejado"
-                    value={rollingConfig?.valueUsd}
-                    onChange={(e) =>
-                        setRollingConfig((prev) => ({ ...prev, valueUsd: parseFloat(e.target.value) }))
-                    }
+                      id="rollingValueUsd"
+                      type="number"
+                      step="0.01"
+                      placeholder="Insira o valor do lucro almejado"
+                      value={rollingConfig?.valueUsd}
+                      onChange={(e) =>
+                          setRollingConfig((prev) => ({ ...prev, valueUsd: parseFloat(e.target.value) }))
+                      }
                     />
                 </div>
 
@@ -380,17 +402,17 @@ export default function RollingConfiguration({ source, rollingEstimate, strategy
                 </div>
                 <div>
                     <div className='flex items-center gap-2'>
-                    <Label className="text-sm font-medium">Valor USD</Label>
-                    <TooltipProvider>
-                        <Tooltip>
-                        <TooltipTrigger asChild>
-                            <InfoIcon className='w-4 h-4 text-blue-500' />
-                        </TooltipTrigger>
-                        <TooltipContent>
-                            Caso o valor da ordem seja menor ou igual a 5 usd para cada 0,1 contratos, a OpsBit tentará rolar imediatamente por este valor!
-                        </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
+                      <Label className="text-sm font-medium">Valor USD</Label>
+                      <TooltipProvider>
+                          <Tooltip>
+                          <TooltipTrigger asChild>
+                              <InfoIcon className='w-4 h-4 text-blue-500' />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                              Caso o valor da ordem seja menor ou igual a 5 usd para cada 0,1 contratos, a OpsBit tentará rolar imediatamente por este valor!
+                          </TooltipContent>
+                          </Tooltip>
+                      </TooltipProvider>
                     </div>
                     <p className="text-sm text-muted-foreground">${rollingConfig?.valueUsd}</p>
                 </div>
