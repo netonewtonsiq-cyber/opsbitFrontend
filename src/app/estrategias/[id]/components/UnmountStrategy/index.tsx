@@ -71,7 +71,7 @@ export default function UnmountStrategy({ strategy, btcPriceMultiplier }: IProps
   const [shortLeg, longLeg] = strategy?.balance || [];
 
   const unmountCost = (shortLeg?.insurance?.parsed && longLeg?.insurance?.parsed && strategy.optionStrategyData?.contractQuantity)
-    ? (longLeg.insurance.parsed.bid_price - longLeg.insurance.parsed.ask_price) * strategy.optionStrategyData.contractQuantity
+    ? (longLeg.insurance.parsed.bid_price - shortLeg.insurance.parsed.ask_price) * strategy.optionStrategyData.contractQuantity
     : null;
 
   return (
