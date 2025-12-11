@@ -294,7 +294,7 @@ export default function ResultadosPage() {
                   <div key={`${profit.strategyId}-${profit.rollNumber}-${index}`} className="border rounded-lg p-3">
                     <div className="flex justify-between items-start mb-2">
                       <div>
-                        <p className="text-sm font-medium">Rolagem #{profit.rollNumber}</p>
+                        <p className="text-sm font-medium">Estratégia #...{profit.strategyId.substring(18)} / Rolagem #{profit.rollNumber}</p>
                         <p className="text-xs text-muted-foreground">
                           {new Date(profit.rollDate).toLocaleDateString('pt-BR', {
                             day: '2-digit',
