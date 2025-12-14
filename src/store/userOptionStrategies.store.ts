@@ -50,6 +50,9 @@ interface UserOptionStrategiesState {
   userOptionStrategies: IUserOptionStrategies[];
   isLoading: boolean;
   count: number;
+  filter: {
+    userIntegrationIds?: string[];
+  }
 }
 
 interface BalanceWithInsurance extends IUserOptionStrategiesBalance {
@@ -65,6 +68,7 @@ interface UserOptionStrategiesActions {
   setUserOptionStrategies: (userOptionStrategies: IUserOptionStrategies[]) => void;
   setLoading: (loading: boolean) => void;
   setCount: (count: number) => void;
+  setFilter: (filter: UserOptionStrategiesState['filter']) => void;
   get: (params?: { integrationTypes?: string[] }) => Promise<void>;
   getById: (id: string) => Promise<{ strategy: IUserOptionStrategyPopulated; orders: IOptionOrders[], source: UserIntegrationTypeEnum } | null>;
   create: (payload: IUserOptionStrategies) => Promise<boolean>;
@@ -123,11 +127,15 @@ export const useUserOptionStrategiesStore = create<UserOptionStrategiesStore>((s
   userOptionStrategies: [],
   isLoading: false,
   count: 0,
+  filter: {
+    userIntegrationIds: [],
+  },
 
   // Actions
   setUserOptionStrategies: (userOptionStrategies) => set({ userOptionStrategies }),
   setLoading: (isLoading) => set({ isLoading }),
   setCount: (count) => set({ count }),
+  setFilter: (filter) => set({ filter }),
 
   // API Actions
   get: async (params) => {

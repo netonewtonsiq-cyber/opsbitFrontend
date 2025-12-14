@@ -8,7 +8,6 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuCheckboxItem,
-  DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 
@@ -47,18 +46,16 @@ export default function DropdownMultiSelect({ options, value = [], onChange }: P
     onChange(next);
   };
 
-  const count = selected.length;
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" className="flex items-center gap-2">
           <Filter className="size-4" />
-          {count > 0 ? `${count} ${count > 1 ? 'integrações' : 'integração'} selecionada${count > 1 ? 's' : ''}` : 'Filtrar por integrações'}
+          Filtro
         </Button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent sideOffset={8} className="w-56">
+      <DropdownMenuContent className="w-56" align='start'>
         {/* <DropdownMenuLabel inset className="font-bold">Tipos de integrações</DropdownMenuLabel> */}
         {options.map((opt, index) => (
           <DropdownMenuCheckboxItem
@@ -69,7 +66,7 @@ export default function DropdownMultiSelect({ options, value = [], onChange }: P
             {opt.label}
           </DropdownMenuCheckboxItem>
         ))}
-        <DropdownMenuSeparator />
+        {/* <DropdownMenuSeparator /> */}
       </DropdownMenuContent>
     </DropdownMenu>
   );

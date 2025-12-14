@@ -123,7 +123,7 @@ export default function AssinaturaPage() {
 
   const orderedPlans = useMemo(() => sortPlans(plans), [plans]);
 
-  const couponIsBLINDADO10X = couponCode?.trim() === 'BLINDADO10X';
+  const couponIsBLINDADO10X = couponCode?.trim().toUpperCase() === 'BLINDADO10X';
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
@@ -294,7 +294,7 @@ export default function AssinaturaPage() {
         <div className="flex items-center gap-2">
           <Input
             value={coupon}
-            onChange={(e) => setCoupon(e.target.value)}
+            onChange={(e) => setCoupon(e.target.value?.toLocaleUpperCase())}
             placeholder="Cupom"
             className="w-40 sm:w-56"
           />
