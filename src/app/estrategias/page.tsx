@@ -1,6 +1,6 @@
 'use client';
 
-import { Plus } from 'lucide-react';
+import { CircleX, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import DropdownMultiSelect from '../../components/inputs/DropdownMultiSelect';
@@ -16,10 +16,10 @@ import { UserIntegrationTypeEnum } from '@/types/UserIntegrations';
 
 export default function EstrategiasPage() {
   const router = useRouter();
-  const { get: getUserStrategies, userOptionStrategies, isLoading: isLoadingUser } = useUserOptionStrategiesStore();
+  const { get: getUserStrategies, userOptionStrategies, isLoading: isLoadingUser, filter, setFilter } = useUserOptionStrategiesStore();
   const { get: getTypes, optionStrategiesTypes, isLoading: isLoadingTypes } = useOptionStrategiesTypesStore();
 
-  const [selectedIntegrationTypes, setSelectedIntegrationTypes] = React.useState<UserIntegrationTypeEnum[]>([UserIntegrationTypeEnum.deribit]);
+  const selectedIntegrationTypes = filter.userIntegrationIds as UserIntegrationTypeEnum[];
 
   React.useEffect(() => {
     getUserStrategies({ integrationTypes: selectedIntegrationTypes });
@@ -67,19 +67,13 @@ export default function EstrategiasPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
-      <header className="mb-6 flex flex-col md:flex-row items-start justify-between gap-4">
+      <header className="mb-3 flex flex-col md:flex-row items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold leading-none tracking-tight">Estratégias</h1>
           <p className="text-muted-foreground mt-1 text-sm">Gerencie e acompanhe suas estratégias.</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <DropdownMultiSelect
-            options={filteredOptions.map(obj => ({ label: obj.label, value: obj.value }))}
-            value={selectedIntegrationTypes}
-            onChange={(values) => setSelectedIntegrationTypes(values as unknown as UserIntegrationTypeEnum[])}
-          />
-
           <Button asChild onClick={handleNewStrategyClick}>
             <Link href="/estrategias/nova">
               <Plus /> Nova Estratégia
@@ -87,6 +81,27 @@ export default function EstrategiasPage() {
           </Button>
         </div>
       </header>
+
+      <div className='mb-6 flex items-center gap-4'>
+        <DropdownMultiSelect
+          options={filteredOptions.map(obj => ({ label: obj.label, value: obj.value }))}
+          value={selectedIntegrationTypes}
+          onChange={(values) => setFilter({ ...filter, userIntegrationIds: values as unknown as UserIntegrationTypeEnum[] })}
+        />
+        <div className='flex justify-start items-center gap-2'>
+          {selectedIntegrationTypes.map((item, index) => (
+            <div key={index} className='bg-gray-300 rounded-full px-4 py-2 text-sm text-gray-800 flex items-center justify-center'>
+              <div>
+                <CircleX className='size-4 mr-2 cursor-pointer' onClick={() => {
+                  const newValues = selectedIntegrationTypes.filter(v => v !== item);
+                  setFilter({ ...filter, userIntegrationIds: newValues as unknown as UserIntegrationTypeEnum[] });
+                }} />
+              </div>
+              <div>{item}</div>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {isLoading && <div className="py-8 text-sm text-muted-foreground">Carregando estratégias...</div>}
       {(!isLoading && hasItems) && (
