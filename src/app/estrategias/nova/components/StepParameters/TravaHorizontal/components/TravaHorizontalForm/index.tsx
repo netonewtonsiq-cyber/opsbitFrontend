@@ -56,6 +56,8 @@ export default function TravaHorizontalForm({ values, onChange }: TravaHorizonta
                 inputMode="decimal"
                 placeholder="Insira a quantidade de contratos"
                 step={source === UserIntegrationTypeEnum.deribit ? 0.1 : 0.01}
+                min={source === UserIntegrationTypeEnum.deribit ? 0.1 : 0.01}
+                max={10}
                 value={values.contractQuantity.toString()}
                 onChange={(e) => {
                   onChange({ contractQuantity: e.target.value });
