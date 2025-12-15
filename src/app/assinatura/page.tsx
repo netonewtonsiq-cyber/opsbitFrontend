@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock } from 'lucide-react';
+import { Clock, InfoIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 import SubscriptionsAPI from '@/api/Subscriptions';
@@ -325,6 +325,11 @@ export default function AssinaturaPage() {
             </Badge>
           ) : null}
         </div>
+      </div>
+
+      <div className='mt-8 flex items-center gap-2'>
+        <InfoIcon className='text-blue-500' />
+        <div className='font-medium text-lg text-orange-400'>PARA PAGAMENTO POR PIX, ENTRE EM CONTATO PELO NOSSO WHATSAPP</div>
       </div>
 
       <Dialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
