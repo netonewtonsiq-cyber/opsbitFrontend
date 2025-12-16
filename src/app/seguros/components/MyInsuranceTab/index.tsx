@@ -17,7 +17,7 @@ interface ICustomUserInsurances extends IUserInsurances {
 }
 
 export default function MyInsuranceTab() {
-  const { userInsurances, isLoading, get, sell } = useUserInsurancesStore();
+  const { userInsurances, isLoading, get } = useUserInsurancesStore();
   const [openSellId, setOpenSellId] = React.useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState<boolean>(false);
   const [isSellSuccessOpen, setIsSellSuccessOpen] = React.useState<boolean>(false);
