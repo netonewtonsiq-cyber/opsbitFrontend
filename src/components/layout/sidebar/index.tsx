@@ -216,6 +216,9 @@ export function AppSidebar() {
     .join('')
     .toUpperCase();
 
+  const deribitMaintenanceMargin = user?.margins?.DERIBIT?.maintenanceMargin || 0;
+  const bybitMaintenanceMargin = user?.margins?.BYBIT?.maintenanceMargin || 0;
+
   const renderUserDropdown = () => {
     return (
       <div className="flex flex-col items-center gap-2">
@@ -240,7 +243,7 @@ export function AppSidebar() {
               )}
               <div className='group-data-[collapsible=icon]:hidden'>
                 <p className='font-bold text-sm'>DERIBIT</p>
-                <p className='text-xs'>{`MM: ${user.margins.DERIBIT.maintenanceMargin.toFixed(2)} %`}</p>
+                <p className='text-xs'>{`MM: ${deribitMaintenanceMargin.toFixed(2)} %`}</p>
                 <p className='text-xs'>{`Balance: ${user.margins.DERIBIT.balance.toFixed(4)} BTC`}</p>
               </div>
             </div>
@@ -264,7 +267,7 @@ export function AppSidebar() {
               )}
               <div className='group-data-[collapsible=icon]:hidden'>
                 <p className='font-bold text-sm'>BYBIT</p>
-                <p className='text-xs'>{`MM: ${user.margins.BYBIT.maintenanceMargin.toFixed(2)} %`}</p>
+                <p className='text-xs'>{`MM: ${bybitMaintenanceMargin.toFixed(2)} %`}</p>
                 <p className='text-xs'>{`Balance: ${user.margins.BYBIT.balance.toFixed(2)} USDT`}</p>
               </div>
             </div>
