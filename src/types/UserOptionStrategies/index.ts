@@ -89,7 +89,7 @@ export interface IUserOptionStrategies {
   inactivationReason?: string;
   automaticModeDisabledReason?: string;
   isRolling?: boolean;
-  isRollingByCombo: boolean;
+  isRollingByCombo?: boolean;
   isRollingInOrphanLegCondition?: boolean;
   afterRollingConditions?: {
       disableDifferentStrikeConfiguration: boolean;
