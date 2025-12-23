@@ -87,6 +87,15 @@ export interface IUserOptionStrategies {
       isActive: boolean;
   }
   inactivationReason?: string;
+  automaticModeDisabledReason?: string;
+  isRolling?: boolean;
+  isRollingByCombo: boolean;
+  isRollingInOrphanLegCondition?: boolean;
+  afterRollingConditions?: {
+      disableDifferentStrikeConfiguration: boolean;
+      disableAutomaticMode: boolean;
+      disableAutomaticModeReason: string;
+  };
   createdAt?: Date;
   updatedAt?: Date;
 }

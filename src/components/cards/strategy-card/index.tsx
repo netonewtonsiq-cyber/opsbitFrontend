@@ -53,10 +53,12 @@ export function StrategyCard({ strategy, onClick, minimumFractionDigits = 2 }: S
   const { bitcoin } = useBitcoinStore();
 
   const [shortOption, longOption] = (strategy.balance && strategy.balance.length === 2) ? strategy.balance.sort((a, b) => {
-    const optionAExpiration = a.instrument_name.split('-')[1];
-    const optionBExpiration = b.instrument_name.split('-')[1];
+    // const optionAExpiration = a.instrument_name.split('-')[1];
+    // const optionBExpiration = b.instrument_name.split('-')[1];
 
-    return new Date(optionAExpiration).getTime() - new Date(optionBExpiration).getTime();
+    // return new Date(optionAExpiration).getTime() - new Date(optionBExpiration).getTime();
+
+    return a.amount - b.amount;
   }) : [null, null];
 
   const source = strategy.userIntegration?.integrationId === '68a4851ed5d90156ef986794'

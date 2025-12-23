@@ -124,17 +124,19 @@ export default function UnmountStrategy({ strategy, btcPriceMultiplier }: IProps
               )}
 
               <div className="flex flex-row justify-end gap-3">
-                <Button
-                  onClick={handleDeleteClick}
-                  disabled={isUpdating}
-                  variant="outline"
-                  size="lg"
-                  className="flex items-center gap-2 hover:text-red-500 border-none bg-transparent"
-                >
-                  <Trash2 size={16} />
-                  {isUpdating ? 'Excluindo...' : 'Excluir Estratégia'}
-                </Button>
-                {strategy.status !== 'INACTIVE' && (
+                {!(strategy.isRolling && !strategy.isRollingByCombo) && (
+                  <Button
+                    onClick={handleDeleteClick}
+                    disabled={isUpdating}
+                    variant="outline"
+                    size="lg"
+                    className="flex items-center gap-2 hover:text-red-500 border-none bg-transparent"
+                  >
+                    <Trash2 size={16} />
+                    {isUpdating ? 'Excluindo...' : 'Excluir Estratégia'}
+                  </Button>
+                )}
+                {(strategy.status !== 'INACTIVE' && !strategy.isRolling) && (
                   <Button
                     onClick={handleUnmountClick}
                     disabled={isUpdating}

@@ -67,15 +67,45 @@ export default function GeneralData({ strategy, instrumentPrices, btcPriceDiviso
     }
   };
 
+  const getWarningBadge = () => {
+    if (strategy.isRollingInOrphanLegCondition) {
+      return (
+        <Badge className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 border-red-200 dark:border-red-700">
+          <AlertTriangleIcon className="w-3 h-3 mr-1" />
+          A rolagem foi parcialmente concluída e uma opção ficou sem par. Acione o suporte!
+        </Badge>
+      );
+    } else if (strategy.isRolling) {
+      return (
+        <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200 border-orange-200 dark:border-orange-700">
+          <AlertTriangleIcon className="w-3 h-3 mr-1" />
+          A rolagem está em processamento
+        </Badge>
+      );
+    }
+    
+    // else if (strategy.automaticModeDisabledReason) {
+    //   return (
+    //     <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200 border-orange-200 dark:border-orange-700">
+    //       <AlertTriangleIcon className="w-3 h-3 mr-1" />
+    //       {strategy.automaticModeDisabledReason === 'Different strike configuration invalid - not active' && 'A configuração para strike diferente está inativa'}
+    //       {strategy.automaticModeDisabledReason === 'Different strike configuration invalid - expiration invalid' && 'A configuração para strike diferente não é válida pois o vencimento é menor que o vencimento atual'}
+    //       {strategy.automaticModeDisabledReason === 'Different strike configuration invalid - instrument not found' && 'A configuração para strike diferente não é válida pois não há linha correspondente na corretora'}
+    //     </Badge>
+    //   );
+    // }
+  }
+
   return (
     <Card className="overflow-hidden">
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
             <CardTitle className="text-xl font-bold">Informações Gerais</CardTitle>
-            <CardDescription className="text-sm text-muted-foreground mt-1">
+            <CardDescription className="text-sm text-muted-foreground mt-1 mb-3">
               Dados básicos da estratégia
             </CardDescription>
+            {getWarningBadge()}
           </div>
           {getStatusBadge(strategy?.status ?? '')}
         </div>

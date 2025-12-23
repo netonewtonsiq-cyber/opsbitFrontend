@@ -74,17 +74,19 @@ export default function RollingEstimate({ strategy, source, rollingEstimate, btc
             </div>
             <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm" onClick={refreshEstimate} disabled={isLoading}>
-                {isLoadingEstimate ? 'Atualizando...' : 'Atualizar'}
+                    {isLoadingEstimate ? 'Atualizando...' : 'Atualizar'}
                 </Button>
-                <Button
-                    onClick={openRollDialog}
-                    disabled={isUpdating || (rollingEstimate ? !rollingEstimate.canRoll : false)}
-                    variant="outline"
-                    className="flex items-center gap-2 bg-red-500/30 hover:bg-red-500/50 transition-colors"
-                >
-                    <RotateCcw size={16} />
-                    {isUpdating ? 'Processando...' : 'Rolar Estratégia'}
-                </Button>
+                {!strategy?.isRolling && (
+                    <Button
+                        onClick={openRollDialog}
+                        disabled={isUpdating || (rollingEstimate ? !rollingEstimate.canRoll : false)}
+                        variant="outline"
+                        className="flex items-center gap-2 bg-red-500/30 hover:bg-red-500/50 transition-colors"
+                    >
+                        <RotateCcw size={16} />
+                        {isUpdating ? 'Processando...' : 'Rolar Estratégia'}
+                    </Button>
+                )}
             </div>
             </div>
         </CardHeader>

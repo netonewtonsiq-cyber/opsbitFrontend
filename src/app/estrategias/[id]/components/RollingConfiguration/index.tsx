@@ -200,7 +200,7 @@ export default function RollingConfiguration({ source, rollingEstimate, strategy
                 <CardTitle>Configuração de Rolling</CardTitle>
                 <CardDescription>Configure as regras de rolling para a estratégia.</CardDescription>
             </div>
-            {!isEditingRolling && (
+            {(!isEditingRolling && !(strategy.isRolling && !strategy.isRollingByCombo)) && (
                 <Button variant="outline" size="sm" onClick={() => setIsEditingRolling(true)}>
                 <Edit3 /> Editar
                 </Button>
@@ -228,29 +228,6 @@ export default function RollingConfiguration({ source, rollingEstimate, strategy
                     </SelectContent>
                     </Select>
                 </div>
-
-                {/* <div className="grid gap-2">
-                <Label htmlFor="rollingFrequency">Frequência</Label>
-                <Select
-                    value={rollingConfig?.frequency}
-                    onValueChange={(value) =>
-                    setRollingConfig((prev) => ({
-                        ...prev,
-                        frequency: value as RollingFrequencyEnum,
-                    }))
-                    }
-                >
-                    <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Selecione a frequência" />
-                    </SelectTrigger>
-                    <SelectContent>
-                    <SelectItem value="DAILY">Diário</SelectItem>
-                    <SelectItem value="WEEKLY">Semanal</SelectItem>
-                    <SelectItem value="BIWEEKLY">Quinzenal</SelectItem>
-                    <SelectItem value="MONTHLY">Mensal</SelectItem>
-                    </SelectContent>
-                </Select>
-                </div> */}
 
                 <div className="grid gap-2">
                     <div className='flex items-center gap-2'>
